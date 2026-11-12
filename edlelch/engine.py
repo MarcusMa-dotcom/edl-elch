@@ -38,6 +38,7 @@ class Engine:
         self.program_log: deque = deque(maxlen=500)   # jeder gemeldete Programmwechsel mit Herkunft
         self._stop = threading.Event()
         self.recovered: list[dict] = []    # Aufnahmen, die beim Start nach einem Absturz abgeschlossen wurden
+        self._last_toggle = -1e9
         self.web = {"host": "127.0.0.1", "port": 8765}     # worauf die Web-App gerade lauscht (setzt __main__)
 
         sessions = self.store.sessions()
@@ -312,6 +313,25 @@ class Engine:
             return Reading(r.frames % self._rate.day_frames, self._rate, r.state, r.frac)
         return r
 
+    def toggle_recording(self) -> bool:
+        """Umschalten für Steuerungen, die nur eine Adresse kennen (Stream Deck).
+
+        Ein zweites Umschalten innerhalb einer halben Sekunde wird übergangen, damit ein doppelt
+        gesendeter Tastendruck die Aufnahme nicht sofort wieder beendet. Gibt zurück, ob umgeschaltet wurde.
+        """
+        with self._lock:
+            now = time.monotonic()
+            if now - self._last_toggle < 0.5:
+                log.warning("Umschalten der Aufnahme übergangen: zweiter Aufruf nach %.0f ms",
+                            (now - self._last_toggle) * 1000)
+                return False
+            self._last_toggle = now
+            if self.recording:
+                self.stop_recording()
+            else:
+                self.start_recording()
+            return True
+
     def start_recording(self) -> None:
         with self._lock:
             if self.recording:
@@ -534,26 +554,29 @@ class Engine:
                                     "timecode": [RATES[x].label for x in RECORD_FORMATS.get(k, ())]}
                                    for k in ("tc", *RECORD_FORMATS)]},
             "data_dir": str(self.data_dir), "export_dir": str(self.data_dir / "exports"),
-            "formats": [{"key": k, **{x: v[x] for x in ("label", "ext", "nle")}} for k, v in export.FORMATS.items()],
+            "formats": [{"key": k, **{x: v[x] for x in ("label", "ext", "nle")},
+                         "multicam": k in export.MULTICAM_FORMATS} for k, v in export.FORMATS.items()],
         }
 
     # ---- Export ------------------------------------------------------------
-    def export(self, fmt: str, session_id: int | None = None) -> tuple[str, str]:
+    def export(self, fmt: str, session_id: int | None = None, multicam: bool = False) -> tuple[str, str]:
         session, tl = self.timeline(session_id)
-        result = export.render(fmt, session["name"], tl)
-        log.info("Export %s der Session „%s“: %s, %s Clips, %s Marker", fmt, session["name"], result[0],
-                 len(tl.clips), len(tl.markers))
+        result = export.render(fmt, session["name"], tl, multicam)
+        log.info("Export %s%s der Session „%s“: %s, %s Clips, %s Marker", fmt,
+                 " als Multicam-Sequenz" if multicam and fmt in export.MULTICAM_FORMATS else "", session["name"],
+                 result[0], len(tl.clips), len(tl.markers))
         return result
 
-    def export_all(self, session_id: int | None = None) -> list[str]:
+    def export_all(self, session_id: int | None = None, multicam: bool = False) -> list[str]:
         session, tl = self.timeline(session_id)
         folder = self.data_dir / "exports" / export.safe_name(session["name"])
         folder.mkdir(parents=True, exist_ok=True)
         paths = []
         for fmt in export.FORMATS:
-            filename, text = export.render(fmt, session["name"], tl)
+            filename, text = export.render(fmt, session["name"], tl, multicam)
             path = folder / filename
             path.write_text(text, encoding="utf-8", newline="")
             paths.append(str(path))
-        log.info("Alle Exportdateien der Session „%s“ geschrieben nach %s", session["name"], folder)
+        log.info("Alle Exportdateien der Session „%s“ geschrieben nach %s%s", session["name"], folder,
+                 ", XML als Multicam-Sequenz" if multicam else "")
         return paths

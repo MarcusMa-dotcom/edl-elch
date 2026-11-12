@@ -102,7 +102,7 @@ label { display: block; color: var(--muted); font-size: 12px; margin: 10px 0 3px
 <script>
 const $ = id => document.getElementById(id);
 const esc = s => String(s ?? "").replace(/[&<>"']/g, c => ({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
-let state = null, data = null, rev = -1, focusNext = null;
+let state = null, data = null, rev = -1, focusNext = null, lastCombo = "", lastComboAt = -1e9;
 const rows = new Map();     // Marker-Zeilen nach Ereignisnummer, damit eine Notiz beim Tippen nicht neu gezeichnet wird
 
 async function api(method, url, body) {
@@ -207,8 +207,10 @@ document.addEventListener("keydown", e => {
   const typing = /INPUT|SELECT|TEXTAREA/.test(e.target.tagName);
   if (typing && !(e.ctrlKey || e.altKey || e.metaKey || /^F\d+$/.test(e.code))) return;
   const c = (e.ctrlKey ? "Ctrl+" : "") + (e.altKey ? "Alt+" : "") + (e.shiftKey ? "Shift+" : "") + (e.metaKey ? "Meta+" : "") + (e.code || "Key:" + e.key);
+  const now = performance.now();
+  if (c === lastCombo && now - lastComboAt < 250) { e.preventDefault(); return; }     // Prellen, doppelte Zustellung
   const i = data.types.findIndex(m => m.key && m.key === c);
-  if (i >= 0) { setMarker(i + 1); e.preventDefault(); }
+  if (i >= 0) { lastCombo = c; lastComboAt = now; setMarker(i + 1); e.preventDefault(); }
 });
 
 /* Wer ist angemeldet */

@@ -354,7 +354,11 @@ def test_web_api(tmp_path):
     assert "EDL-Elch" in client.get("/").get_data(as_text=True)
     assert client.get("/api/marker/1").status_code == 409          # Aufnahme läuft nicht
     assert client.get("/api/cut/1").json == {"program": 1}
-    assert client.get("/api/record/toggle").json == {"recording": True}
+    assert client.get("/api/record/toggle").json == {"recording": True, "switched": True}
+    # doppelt gesendeter Tastendruck (Stream Deck prellt): zählt als einer, die Aufnahme läuft weiter
+    assert client.get("/api/record/toggle").json == {"recording": True, "switched": False}
+    assert client.post("/api/record/start").json == {"recording": True}      # start bei laufender Aufnahme: ohne Wirkung
+    assert [e.kind for e in engine.store.events(engine.session_id)] == ["start"]
     time.sleep(0.15)
     client.post("/api/cut/4")
     assert client.get("/api/marker/2?note=Applaus").status_code == 200

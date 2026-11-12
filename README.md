@@ -13,7 +13,8 @@ gegen den LTC-Timecode und gibt daraus Schnittlisten für Premiere, Avid, Resolv
 - **Protokoll:** ausführliche Mitschrift aller Vorgänge, als ZIP herunterladbar
 - **Sessions:** anlegen, wieder öffnen, als Datei sichern und laden, löschen mit Papierkorb. Jeder Wechsel wird bestätigt
 - **Absturzsicher:** jedes Ereignis wird sofort gespeichert, nach einem Absturz ist die Aufnahme bis dahin vollständig
-- **Export:** EDL (CMX 3600), FCP-7-XML, FCPXML, ALE, Marker-Listen, CSV
+- **Export:** EDL (CMX 3600), FCP-7-XML, FCPXML, ALE, Marker-Listen, CSV. Die XML-Dateien wahlweise als Multicam-Sequenz,
+  in der sich die Kamera an jedem Schnitt umschalten lässt
 
 Die ausführliche Anleitung steht im Handbuch: **[docs/EDL-Elch-Handbuch.pdf](docs/EDL-Elch-Handbuch.pdf)**
 (Aufbau, Bedienung, Funktionsweise, Import in Premiere, Resolve, Avid und Final Cut, Fehlersuche).
@@ -74,7 +75,8 @@ probelauf/probelauf.sh laufD udp auto --dauer 180 --aussetzer 3 --seed 1 --dve -
 ```
 
 - `probelauf/media/`: vier ISO-Testclips mit eingebettetem und eingeblendetem Timecode ab 09:59:30:00
-- `probelauf/exports/`: alle Exportdateien des Probelaufs D samt Schnittplan, passend zu den Testclips
+- `probelauf/exports/`: alle Exportdateien des Probelaufs D samt Schnittplan, passend zu den Testclips, dazu die
+  Multicam-Fassungen `…_Multicam.xml` und `…_Multicam.fcpxml`
 
 ## Web-App, Nutzer und Rollen
 
@@ -99,16 +101,17 @@ bei Tally mit Spannung einen Optokoppler dazwischen. Einzelheiten im Handbuch, A
 
 ## Stand
 
-- Geprüft: 101 automatische Tests, darunter die Rechte beider Rollen an jeder Adresse der Schnittstelle; Probelauf mit
+- Geprüft: 107 automatische Tests, darunter die Rechte beider Rollen an jeder Adresse der Schnittstelle; Probelauf mit
   Aufnahmeformat 50p auf das einzelne Bild genau; Probeläufe mit simuliertem LTC und TSL bildgenau; Import der FCP-7-XML in
-  Premiere Pro 2027 mit Schnitten, Kamera-Offsets, Blenden und Markern; harter Abbruch der gebauten App mitten in der
+  Premiere Pro 2027 mit Schnitten, Kamera-Offsets, Blenden und Markern, als normale Sequenz und als Multicam-Sequenz
+  (Winkel, aktive Kamera, Offsets, Umschalten, Blende); harter Abbruch der gebauten App mitten in der
   Aufnahme ohne Verlust; Arduino-Sketch auf dem Rechner übersetzt und mit prellenden Kontakten geprüft.
 - Noch nicht geprüft: echte Hardware (Focusrite, TSL von einem echten Mischer, ATEM, Arduino), Import in Resolve, Avid und
-  Final Cut, Import der EDL in Premiere, 50p mit echten Aufnahmen und im Schnittprogramm, Zugriff auf die Web-App von einem
+  Final Cut (auch die Multicam-FCPXML), Import der EDL in Premiere, 50p mit echten Aufnahmen und im Schnittprogramm, Zugriff auf die Web-App von einem
   zweiten Gerät.
 - Blenden und DVE erkennen die Quellen TSL und GPIO, der ATEM noch nicht.
 - Die Tasten für Marker und Aufnahme wirken nur, solange das Fenster im Vordergrund ist.
-- Noch nicht gebaut: Tally direkt an den GPIO-Pins eines Raspberry Pi, systemweite Tastenkürzel, Multicam-Clip in der XML, AAF.
+- Noch nicht gebaut: Tally direkt an den GPIO-Pins eines Raspberry Pi, systemweite Tastenkürzel, Gruppenclip für Avid (AAF).
 
 ## Hersteller und Lizenz
 

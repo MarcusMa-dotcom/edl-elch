@@ -306,6 +306,10 @@ code { font-family: var(--mono); background: #121416; padding: 1px 5px; border-r
   <div class="panel">
     <h2>Export der aktuellen Session</h2>
     <p class="fmt" id="expNote"></p>
+    <div class="row" style="max-width:520px"><div><label>Sequenz in den XML-Dateien anlegen als</label>
+      <select id="expMode"><option value="">Normale Sequenz: fertige Schnittfolge auf einer Spur</option>
+        <option value="1">Multicam-Sequenz: Kamera an jedem Schnitt umschaltbar</option></select></div></div>
+    <p class="hint" id="expModeHint"></p>
     <div class="exp" id="exp"></div>
     <div class="actions"><button class="btn primary" id="expAll">Alle Dateien in den Export-Ordner schreiben</button><span id="expMsg"></span></div>
   </div>
@@ -432,7 +436,7 @@ function onState(s) {
   cs.querySelector(".dot").className = "dot " + (src.connected ? "green" : "red");
   cs.querySelector(".txt").textContent = src.label || "";
   cs.title = src.info || "";
-  const rec = $("rec"); rec.classList.toggle("on", s.recording); rec.textContent = s.recording ? "Aufnahme stoppen" : "Aufnahme starten";
+  showRecording();
   document.querySelectorAll(".cam").forEach(el => el.classList.toggle("air", Number(el.dataset.input) === s.program));
   document.querySelectorAll("#marks .mark").forEach(el => el.disabled = !s.recording);
   $("camHint").textContent = src.info || "";
@@ -501,7 +505,10 @@ async function loadDetail() {
       <td style="width:50%">${m.type < 0 ? esc(m.note) : `<input class="note" data-id="${m.event_id}" value="${esc(m.note)}" placeholder="Notiz">`}</td>
       <td><button class="x" data-id="${m.event_id}" title="Marker löschen">×</button></td></tr>`).join("") + "</tbody></table>"
     : `<div class="empty">Noch keine Marker.</div>`;
-  document.querySelectorAll("#markers .note").forEach(el => el.onchange = () => api("PUT", `/api/events/${el.dataset.id}/note`, {note: el.value}));
+  document.querySelectorAll("#markers .note").forEach(el => {
+    el.onchange = () => api("PUT", `/api/events/${el.dataset.id}/note`, {note: el.value});
+    el.onkeydown = e => { if (e.key === "Enter" || e.key === "Escape") el.blur(); };     // Feld verlassen: Tasten wirken wieder
+  });
   if (keep) {             // eine Notiz, die gerade getippt wird, übersteht das Neuzeichnen der Liste
     const el = document.querySelector(`#markers .note[data-id="${keep.id}"]`);
     if (el) { el.value = keep.value; el.focus(); el.setSelectionRange(keep.a, keep.b); }
@@ -517,7 +524,27 @@ async function loadDetail() {
 }
 $("noticeOk").onclick = () => api("POST", "/api/recovered/dismiss");
 async function setMarker(n) { try { await api("POST", "/api/marker/" + n); } catch (e) { $("counts").textContent = e.message; } }
-$("rec").onclick = async () => { try { await api("POST", "/api/record/toggle"); } catch (e) { $("counts").textContent = e.message; } };
+function showRecording() {
+  const rec = $("rec"), on = !!(state && state.recording), text = on ? "Aufnahme stoppen" : "Aufnahme starten";
+  rec.classList.toggle("on", on);
+  if (rec.textContent !== text) rec.textContent = text;
+}
+/* Aufnahme starten oder stoppen, per Klick oder Taste. Gesendet wird ausdrücklich "start" oder "stop" nach dem
+   Stand im Augenblick des Drucks, nie "umschalten": Ein doppelt ausgelöster Druck (Taste prellt, wird gehalten oder
+   kommt zweimal an) kann die Aufnahme so nicht gleich wieder beenden. Bis die Antwort da ist und kurz danach
+   wird ein weiterer Druck übergangen. */
+let recBusy = false, recLast = -1e9;
+async function toggleRecord() {
+  if (!state || recBusy || performance.now() - recLast < 700) return;
+  recBusy = true; recLast = performance.now();
+  const action = state.recording ? "stop" : "start";
+  try {
+    const r = await api("POST", "/api/record/" + action);
+    state.recording = r.recording; showRecording();      // sofort zeigen, nicht erst mit der nächsten Abfrage
+  } catch (e) { $("counts").textContent = e.message; }
+  finally { recBusy = false; recLast = performance.now(); }
+}
+$("rec").onclick = toggleRecord;
 
 /* ---- Tastenkürzel ---- */
 const MODKEYS = ["Shift", "Control", "Alt", "Meta", "AltGraph", "CapsLock", "Dead", "Fn", "OS"];
@@ -541,6 +568,7 @@ function comboLabel(e) {  // dieselbe Taste so, wie sie auf der Tastatur heißt
   return (e.ctrlKey ? "Ctrl+" : "") + (e.altKey ? (mac ? "Option+" : "Alt+") : "") + (e.shiftKey ? "Umschalt+" : "") + (e.metaKey ? (mac ? "Cmd+" : "Win+") : "") + key;
 }
 let learning = null;      // Tastenfeld, das gerade auf einen Tastendruck wartet
+let lastCombo = "", lastComboAt = -1e9;
 function keyBox(key, label) {
   return `<button type="button" class="keybtn${key ? "" : " none"}" data-key="${esc(key || "")}" data-label="${esc(label || "")}" title="Klicken, dann Taste drücken">${key ? esc(label || key) : "keine Taste"}</button>`
        + `<button type="button" class="x" title="Taste entfernen">×</button>`;
@@ -571,16 +599,21 @@ document.addEventListener("keydown", e => {
     const other = [...document.querySelectorAll(".keybtn")].find(b => b !== learning && b.dataset.key === c);
     if (other) { setKey(other, "", ""); flash($("cfgMsg"), "Die Taste war schon vergeben und wurde dort entfernt"); }
     learning.dataset.key = c; learning.dataset.label = comboLabel(e);
+    if (!(e.ctrlKey || e.altKey || e.metaKey || /^F\d+$/.test(e.code)))
+      flash($("cfgMsg"), "Hinweis: Eine einzelne Buchstaben- oder Zifferntaste wirkt nicht, solange der Cursor in einem Textfeld steht, etwa in einer Notiz. Eine Funktionstaste oder eine Kombination wirkt immer.");
     stopLearning();
     return;
   }
   if (e.repeat || !detail) return;
+  // Dieselbe Taste zweimal innerhalb einer Viertelsekunde: als ein Druck werten (Prellen, doppelte Zustellung)
+  const nowKey = performance.now();
+  if (c === lastCombo && nowKey - lastComboAt < 250) { e.preventDefault(); return; }
   // Beim Tippen in ein Feld gelten nur Kombinationen und Funktionstasten, keine einzelnen Buchstaben oder Ziffern.
   const typing = /INPUT|SELECT|TEXTAREA/.test(e.target.tagName);
   if (typing && !(e.ctrlKey || e.altKey || e.metaKey || /^F\d+$/.test(e.code))) return;
   const i = detail.config.markers.findIndex(m => m.key && m.key === c);
-  if (i >= 0) { setMarker(i + 1); e.preventDefault(); }
-  else if (detail.config.record_key && detail.config.record_key === c) { $("rec").click(); e.preventDefault(); }
+  if (i >= 0) { lastCombo = c; lastComboAt = nowKey; setMarker(i + 1); e.preventDefault(); }
+  else if (detail.config.record_key && detail.config.record_key === c) { lastCombo = c; lastComboAt = nowKey; toggleRecord(); e.preventDefault(); }
 }, true);
 
 /* ---- Einrichtung ---- */
@@ -843,15 +876,21 @@ function fillExport() {
   const groups = [["Avid Media Composer", ["edl", "ale", "avid_markers"]], ["Adobe Premiere Pro", ["fcp7xml", "edl"]],
                   ["DaVinci Resolve", ["edl", "fcp7xml", "resolve_markers"]], ["Final Cut Pro", ["fcpxml"]], ["Sonstiges", ["csv"]]];
   const f = Object.fromEntries(detail.formats.map(x => [x.key, x]));
+  const mc = $("expMode").value === "1";
   $("exp").innerHTML = groups.map(([name, keys]) => `<div><b>${name}</b>` + keys.map(k =>
-    `<a href="/api/export/${k}" download>${esc(f[k].label)}<small>.${f[k].ext}</small></a>`).join("") + "</div>").join("");
+    `<a href="/api/export/${k}${mc && f[k].multicam ? "?multicam=1" : ""}" download>${esc(f[k].label)}${mc && f[k].multicam ? " als Multicam-Sequenz" : ""}<small>.${f[k].ext}</small></a>`).join("") + "</div>").join("");
+  $("expModeHint").textContent = mc
+    ? "FCP-7-XML und FCPXML enthalten einen Multicam-Clip mit allen Kameras der Session als Winkel. Jeder Schnitt zeigt die protokollierte Kamera und lässt sich im Schnittprogramm auf eine andere umschalten. Die Offsets der Kameras stecken in der Synchronisation der Winkel. EDL, ALE und Marker-Listen kennen kein Multicam und bleiben, wie sie sind."
+    : "Jeder Schnitt ist ein eigener Clip der jeweiligen ISO-Aufnahme.";
   const base = "http://127.0.0.1:" + (location.port || "80");
   const rows = detail.config.markers.map((m, i) => [`Marker „${m.label}“` + (m.key ? ` (Taste ${m.key_label || m.key})` : ""), `${base}/api/marker/${i + 1}`])
     .concat([["Aufnahme starten oder stoppen", `${base}/api/record/toggle`], ["Schnitt auf Eingang 1 (Quelle „Manuell“)", `${base}/api/cut/1`]]);
   $("urls").innerHTML = rows.map(([a, b]) => `<tr><td>${esc(a)}</td><td><code>${esc(b)}</code></td></tr>`).join("");
 }
+$("expMode").onchange = () => { try { localStorage.setItem("edlelch.multicam", $("expMode").value); } catch (e) {} fillExport(); };
+try { $("expMode").value = localStorage.getItem("edlelch.multicam") || ""; } catch (e) {}
 $("expAll").onclick = async () => {
-  try { const r = await api("POST", "/api/export-all"); flash($("expMsg"), `${r.files.length} Dateien geschrieben nach ${detail.export_dir}`); }
+  try { const r = await api("POST", "/api/export-all", {multicam: $("expMode").value === "1"}); flash($("expMsg"), `${r.files.length} Dateien geschrieben nach ${detail.export_dir}`); }
   catch (e) { flash($("expMsg"), e.message, true); }
 };
 

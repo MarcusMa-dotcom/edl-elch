@@ -80,7 +80,7 @@ def test_this_machine_is_admin_without_login(world):
     assert c.get("/api/me").json == {"name": "", "role": "admin", "role_label": "Admin", "local": True,
                                      "version": c.get("/api/me").json["version"]}
     assert c.get("/").status_code == 200 and c.get("/api/users").status_code == 200
-    assert c.get("/api/record/toggle").json == {"recording": True}    # Stream Deck am selben Rechner
+    assert c.get("/api/record/toggle").json["recording"] is True      # Stream Deck am selben Rechner
     assert c.get("/api/marker/1").status_code == 200
     # angemeldet gilt auch hier die Rolle des Nutzers, zum Ausprobieren der Redaktionsansicht
     c.post("/login", data={"name": "Redaktion", "password": PW_RED})

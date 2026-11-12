@@ -1,0 +1,252 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!DOCTYPE fcpxml>
+<fcpxml version="1.9">
+  <resources>
+    <format id="r1" name="FFVideoFormat1080p25" frameDuration="1/25s" width="1920" height="1080" />
+    <asset id="r2" name="CAM1_ISO.mov" start="0s" duration="2160000/25s" hasVideo="1" format="r1" videoSources="1">
+      <media-rep kind="original-media" src="file:///EDL-Elch/CAM1_ISO.mov" />
+    </asset>
+    <asset id="r3" name="CAM2_ISO.mov" start="0s" duration="2160000/25s" hasVideo="1" format="r1" videoSources="1">
+      <media-rep kind="original-media" src="file:///EDL-Elch/CAM2_ISO.mov" />
+    </asset>
+    <asset id="r4" name="CAM3_ISO.mov" start="0s" duration="2160000/25s" hasVideo="1" format="r1" videoSources="1">
+      <media-rep kind="original-media" src="file:///EDL-Elch/CAM3_ISO.mov" />
+    </asset>
+    <asset id="r5" name="CAM4_ISO.mov" start="0s" duration="2160000/25s" hasVideo="1" format="r1" videoSources="1">
+      <media-rep kind="original-media" src="file:///EDL-Elch/CAM4_ISO.mov" />
+    </asset>
+    <media id="r6" name="EDL-Elch Probelauf Multicam">
+      <multicam format="r1" tcStart="0s" tcFormat="NDF">
+        <mc-angle name="Kamera 1" angleID="cam1">
+          <asset-clip ref="r2" name="CAM1_ISO.mov" offset="0/25s" start="0/25s" duration="2160000/25s" tcFormat="NDF" />
+        </mc-angle>
+        <mc-angle name="Kamera 2" angleID="cam2">
+          <asset-clip ref="r3" name="CAM2_ISO.mov" offset="1/25s" start="0/25s" duration="2159999/25s" tcFormat="NDF" />
+        </mc-angle>
+        <mc-angle name="Kamera 3" angleID="cam3">
+          <asset-clip ref="r4" name="CAM3_ISO.mov" offset="2/25s" start="0/25s" duration="2159998/25s" tcFormat="NDF" />
+        </mc-angle>
+        <mc-angle name="Kamera 4" angleID="cam4">
+          <asset-clip ref="r5" name="CAM4_ISO.mov" offset="0/25s" start="1/25s" duration="2159999/25s" tcFormat="NDF" />
+        </mc-angle>
+      </multicam>
+    </media>
+    <effect id="r7" name="Cross Dissolve" uid="FxPlug:4731E73A-8DAC-4113-9A30-AE85B1761265" />
+  </resources>
+  <library>
+    <event name="EDL-Elch Probelauf">
+      <project name="EDL-Elch Probelauf">
+        <sequence format="r1" duration="4375/25s" tcStart="900100/25s" tcFormat="NDF">
+          <spine>
+            <mc-clip ref="r6" name="EDL-Elch Probelauf Multicam" offset="900100/25s" start="900100/25s" duration="56/25s">
+              <mc-source angleID="cam1" srcEnable="all" />
+            </mc-clip>
+            <mc-clip ref="r6" name="EDL-Elch Probelauf Multicam" offset="900156/25s" start="900156/25s" duration="125/25s">
+              <mc-source angleID="cam3" srcEnable="all" />
+              <marker start="900161/25s" duration="1/25s" value="Highlight" note="" />
+              <marker start="900206/25s" duration="40/25s" value="DVE" note="Kameras 1, 2, 3: mehr als zwei Kameras rot, nicht abbildbar" />
+            </mc-clip>
+            <mc-clip ref="r6" name="EDL-Elch Probelauf Multicam" offset="900281/25s" start="900281/25s" duration="12/25s">
+              <mc-source angleID="cam2" srcEnable="all" />
+            </mc-clip>
+            <mc-clip ref="r6" name="EDL-Elch Probelauf Multicam" offset="900293/25s" start="900293/25s" duration="38/25s">
+              <mc-source angleID="cam3" srcEnable="all" />
+            </mc-clip>
+            <mc-clip ref="r6" name="EDL-Elch Probelauf Multicam" offset="900331/25s" start="900331/25s" duration="11/25s">
+              <mc-source angleID="cam2" srcEnable="all" />
+              <marker start="900333/25s" duration="1/25s" value="Sonstiges" note="" />
+            </mc-clip>
+            <mc-clip ref="r6" name="EDL-Elch Probelauf Multicam" offset="900342/25s" start="900342/25s" duration="122/25s">
+              <mc-source angleID="cam4" srcEnable="all" />
+              <marker start="900350/25s" duration="1/25s" value="Sehr gut" note="" />
+            </mc-clip>
+            <mc-clip ref="r6" name="EDL-Elch Probelauf Multicam" offset="900464/25s" start="900464/25s" duration="111/25s">
+              <mc-source angleID="cam2" srcEnable="all" />
+            </mc-clip>
+            <mc-clip ref="r6" name="EDL-Elch Probelauf Multicam" offset="900575/25s" start="900575/25s" duration="203/25s">
+              <mc-source angleID="cam1" srcEnable="all" />
+            </mc-clip>
+            <mc-clip ref="r6" name="EDL-Elch Probelauf Multicam" offset="900778/25s" start="900778/25s" duration="10/25s">
+              <mc-source angleID="cam4" srcEnable="all" />
+            </mc-clip>
+            <mc-clip ref="r6" name="EDL-Elch Probelauf Multicam" offset="900788/25s" start="900788/25s" duration="79/25s">
+              <mc-source angleID="cam3" srcEnable="all" />
+              <marker start="900800/25s" duration="1/25s" value="Audio-Fehler" note="" />
+            </mc-clip>
+            <mc-clip ref="r6" name="EDL-Elch Probelauf Multicam" offset="900867/25s" start="900867/25s" duration="100/25s">
+              <mc-source angleID="cam4" srcEnable="all" />
+            </mc-clip>
+            <mc-clip ref="r6" name="EDL-Elch Probelauf Multicam" offset="900967/25s" start="900967/25s" duration="29/25s">
+              <mc-source angleID="cam2" srcEnable="all" />
+            </mc-clip>
+            <mc-clip ref="r6" name="EDL-Elch Probelauf Multicam" offset="900996/25s" start="900996/25s" duration="71/25s">
+              <mc-source angleID="cam3" srcEnable="all" />
+              <marker start="901010/25s" duration="1/25s" value="Highlight" note="" />
+            </mc-clip>
+            <mc-clip ref="r6" name="EDL-Elch Probelauf Multicam" offset="901067/25s" start="901067/25s" duration="36/25s">
+              <mc-source angleID="cam4" srcEnable="all" />
+            </mc-clip>
+            <mc-clip ref="r6" name="EDL-Elch Probelauf Multicam" offset="901103/25s" start="901103/25s" duration="7/25s">
+              <mc-source angleID="cam2" srcEnable="all" />
+            </mc-clip>
+            <mc-clip ref="r6" name="EDL-Elch Probelauf Multicam" offset="901110/25s" start="901110/25s" duration="118/25s">
+              <mc-source angleID="cam4" srcEnable="all" />
+            </mc-clip>
+            <mc-clip ref="r6" name="EDL-Elch Probelauf Multicam" offset="901228/25s" start="901228/25s" duration="103/25s">
+              <mc-source angleID="cam1" srcEnable="all" />
+            </mc-clip>
+            <mc-clip ref="r6" name="EDL-Elch Probelauf Multicam" offset="901331/25s" start="901331/25s" duration="54/25s">
+              <mc-source angleID="cam4" srcEnable="all" />
+            </mc-clip>
+            <mc-clip ref="r6" name="EDL-Elch Probelauf Multicam" offset="901385/25s" start="901385/25s" duration="179/25s">
+              <mc-source angleID="cam1" srcEnable="all" />
+            </mc-clip>
+            <mc-clip ref="r6" name="EDL-Elch Probelauf Multicam" offset="901564/25s" start="901564/25s" duration="59/25s">
+              <mc-source angleID="cam3" srcEnable="all" />
+            </mc-clip>
+            <mc-clip ref="r6" name="EDL-Elch Probelauf Multicam" offset="901623/25s" start="901623/25s" duration="7/25s">
+              <mc-source angleID="cam4" srcEnable="all" />
+            </mc-clip>
+            <mc-clip ref="r6" name="EDL-Elch Probelauf Multicam" offset="901630/25s" start="901630/25s" duration="32/25s">
+              <mc-source angleID="cam3" srcEnable="all" />
+            </mc-clip>
+            <mc-clip ref="r6" name="EDL-Elch Probelauf Multicam" offset="901662/25s" start="901662/25s" duration="50/25s">
+              <mc-source angleID="cam2" srcEnable="all" />
+            </mc-clip>
+            <mc-clip ref="r6" name="EDL-Elch Probelauf Multicam" offset="901712/25s" start="901712/25s" duration="90/25s">
+              <mc-source angleID="cam4" srcEnable="all" />
+            </mc-clip>
+            <transition name="Cross Dissolve" offset="901790/25s" duration="25/25s">
+              <filter-video ref="r7" name="Cross Dissolve" />
+            </transition>
+            <mc-clip ref="r6" name="EDL-Elch Probelauf Multicam" offset="901802/25s" start="901802/25s" duration="74/25s">
+              <mc-source angleID="cam2" srcEnable="all" />
+            </mc-clip>
+            <transition name="Cross Dissolve" offset="901873/25s" duration="6/25s">
+              <filter-video ref="r7" name="Cross Dissolve" />
+            </transition>
+            <mc-clip ref="r6" name="EDL-Elch Probelauf Multicam" offset="901876/25s" start="901876/25s" duration="45/25s">
+              <mc-source angleID="cam4" srcEnable="all" />
+            </mc-clip>
+            <mc-clip ref="r6" name="EDL-Elch Probelauf Multicam" offset="901921/25s" start="901921/25s" duration="57/25s">
+              <mc-source angleID="cam1" srcEnable="all" />
+            </mc-clip>
+            <mc-clip ref="r6" name="EDL-Elch Probelauf Multicam" offset="901978/25s" start="901978/25s" duration="5/25s">
+              <mc-source angleID="cam2" srcEnable="all" />
+            </mc-clip>
+            <mc-clip ref="r6" name="EDL-Elch Probelauf Multicam" offset="901983/25s" start="901983/25s" duration="104/25s">
+              <mc-source angleID="cam3" srcEnable="all" />
+              <marker start="901987/25s" duration="1/25s" value="Schlecht" note="" />
+            </mc-clip>
+            <mc-clip ref="r6" name="EDL-Elch Probelauf Multicam" offset="902087/25s" start="902087/25s" duration="46/25s">
+              <mc-source angleID="cam1" srcEnable="all" />
+              <marker start="902094/25s" duration="1/25s" value="Audio-Fehler" note="" />
+            </mc-clip>
+            <mc-clip ref="r6" name="EDL-Elch Probelauf Multicam" offset="902133/25s" start="902133/25s" duration="83/25s">
+              <mc-source angleID="cam4" srcEnable="all" />
+            </mc-clip>
+            <mc-clip ref="r6" name="EDL-Elch Probelauf Multicam" offset="902216/25s" start="902216/25s" duration="11/25s">
+              <mc-source angleID="cam3" srcEnable="all" />
+            </mc-clip>
+            <mc-clip ref="r6" name="EDL-Elch Probelauf Multicam" offset="902227/25s" start="902227/25s" duration="38/25s">
+              <mc-source angleID="cam2" srcEnable="all" />
+            </mc-clip>
+            <mc-clip ref="r6" name="EDL-Elch Probelauf Multicam" offset="902265/25s" start="902265/25s" duration="51/25s">
+              <mc-source angleID="cam3" srcEnable="all" />
+            </mc-clip>
+            <mc-clip ref="r6" name="EDL-Elch Probelauf Multicam" offset="902316/25s" start="902316/25s" duration="78/25s">
+              <mc-source angleID="cam4" srcEnable="all" />
+            </mc-clip>
+            <transition name="Cross Dissolve" offset="902391/25s" duration="6/25s">
+              <filter-video ref="r7" name="Cross Dissolve" />
+            </transition>
+            <mc-clip ref="r6" name="EDL-Elch Probelauf Multicam" offset="902394/25s" start="902394/25s" duration="76/25s">
+              <mc-source angleID="cam1" srcEnable="all" />
+            </mc-clip>
+            <mc-clip ref="r6" name="EDL-Elch Probelauf Multicam" offset="902470/25s" start="902470/25s" duration="113/25s">
+              <mc-source angleID="cam4" srcEnable="all" />
+            </mc-clip>
+            <mc-clip ref="r6" name="EDL-Elch Probelauf Multicam" offset="902583/25s" start="902583/25s" duration="10/25s">
+              <mc-source angleID="cam3" srcEnable="all" />
+            </mc-clip>
+            <mc-clip ref="r6" name="EDL-Elch Probelauf Multicam" offset="902593/25s" start="902593/25s" duration="9/25s">
+              <mc-source angleID="cam4" srcEnable="all" />
+            </mc-clip>
+            <mc-clip ref="r6" name="EDL-Elch Probelauf Multicam" offset="902602/25s" start="902602/25s" duration="189/25s">
+              <mc-source angleID="cam1" srcEnable="all" />
+              <marker start="902652/25s" duration="21/25s" value="DVE" note="Kameras 1, 2, 3: mehr als zwei Kameras rot, nicht abbildbar" />
+            </mc-clip>
+            <mc-clip ref="r6" name="EDL-Elch Probelauf Multicam" offset="902791/25s" start="902791/25s" duration="5/25s">
+              <mc-source angleID="cam4" srcEnable="all" />
+            </mc-clip>
+            <mc-clip ref="r6" name="EDL-Elch Probelauf Multicam" offset="902796/25s" start="902796/25s" duration="222/25s">
+              <mc-source angleID="cam3" srcEnable="all" />
+            </mc-clip>
+            <mc-clip ref="r6" name="EDL-Elch Probelauf Multicam" offset="903018/25s" start="903018/25s" duration="11/25s">
+              <mc-source angleID="cam4" srcEnable="all" />
+              <marker start="903026/25s" duration="1/25s" value="Audio-Fehler" note="" />
+            </mc-clip>
+            <mc-clip ref="r6" name="EDL-Elch Probelauf Multicam" offset="903029/25s" start="903029/25s" duration="88/25s">
+              <mc-source angleID="cam3" srcEnable="all" />
+              <marker start="903032/25s" duration="1/25s" value="Highlight" note="" />
+            </mc-clip>
+            <mc-clip ref="r6" name="EDL-Elch Probelauf Multicam" offset="903117/25s" start="903117/25s" duration="152/25s">
+              <mc-source angleID="cam1" srcEnable="all" />
+              <marker start="903167/25s" duration="22/25s" value="DVE" note="Kameras 1, 2, 3: mehr als zwei Kameras rot, nicht abbildbar" />
+            </mc-clip>
+            <mc-clip ref="r6" name="EDL-Elch Probelauf Multicam" offset="903269/25s" start="903269/25s" duration="95/25s">
+              <mc-source angleID="cam3" srcEnable="all" />
+            </mc-clip>
+            <mc-clip ref="r6" name="EDL-Elch Probelauf Multicam" offset="903364/25s" start="903364/25s" duration="123/25s">
+              <mc-source angleID="cam2" srcEnable="all" />
+            </mc-clip>
+            <mc-clip ref="r6" name="EDL-Elch Probelauf Multicam" offset="903487/25s" start="903487/25s" duration="7/25s">
+              <mc-source angleID="cam4" srcEnable="all" />
+            </mc-clip>
+            <mc-clip ref="r6" name="EDL-Elch Probelauf Multicam" offset="903494/25s" start="903494/25s" duration="122/25s">
+              <mc-source angleID="cam1" srcEnable="all" />
+            </mc-clip>
+            <mc-clip ref="r6" name="EDL-Elch Probelauf Multicam" offset="903616/25s" start="903616/25s" duration="68/25s">
+              <mc-source angleID="cam3" srcEnable="all" />
+            </mc-clip>
+            <mc-clip ref="r6" name="EDL-Elch Probelauf Multicam" offset="903684/25s" start="903684/25s" duration="128/25s">
+              <mc-source angleID="cam1" srcEnable="all" />
+            </mc-clip>
+            <transition name="Cross Dissolve" offset="903800/25s" duration="25/25s">
+              <filter-video ref="r7" name="Cross Dissolve" />
+            </transition>
+            <mc-clip ref="r6" name="EDL-Elch Probelauf Multicam" offset="903812/25s" start="903812/25s" duration="65/25s">
+              <mc-source angleID="cam3" srcEnable="all" />
+            </mc-clip>
+            <mc-clip ref="r6" name="EDL-Elch Probelauf Multicam" offset="903877/25s" start="903877/25s" duration="7/25s">
+              <mc-source angleID="cam1" srcEnable="all" />
+            </mc-clip>
+            <mc-clip ref="r6" name="EDL-Elch Probelauf Multicam" offset="903884/25s" start="903884/25s" duration="8/25s">
+              <mc-source angleID="cam3" srcEnable="all" />
+              <marker start="903890/25s" duration="1/25s" value="Highlight" note="" />
+            </mc-clip>
+            <mc-clip ref="r6" name="EDL-Elch Probelauf Multicam" offset="903892/25s" start="903892/25s" duration="222/25s">
+              <mc-source angleID="cam4" srcEnable="all" />
+              <marker start="903896/25s" duration="1/25s" value="Audio-Fehler" note="" />
+            </mc-clip>
+            <mc-clip ref="r6" name="EDL-Elch Probelauf Multicam" offset="904114/25s" start="904114/25s" duration="62/25s">
+              <mc-source angleID="cam1" srcEnable="all" />
+            </mc-clip>
+            <mc-clip ref="r6" name="EDL-Elch Probelauf Multicam" offset="904176/25s" start="904176/25s" duration="30/25s">
+              <mc-source angleID="cam2" srcEnable="all" />
+              <marker start="904191/25s" duration="1/25s" value="Sehr gut" note="" />
+            </mc-clip>
+            <mc-clip ref="r6" name="EDL-Elch Probelauf Multicam" offset="904206/25s" start="904206/25s" duration="82/25s">
+              <mc-source angleID="cam1" srcEnable="all" />
+              <marker start="904226/25s" duration="1/25s" value="Highlight" note="" />
+            </mc-clip>
+            <mc-clip ref="r6" name="EDL-Elch Probelauf Multicam" offset="904288/25s" start="904288/25s" duration="187/25s">
+              <mc-source angleID="cam2" srcEnable="all" />
+              <marker start="904293/25s" duration="1/25s" value="Highlight" note="" />
+            </mc-clip>
+          </spine>
+        </sequence>
+      </project>
+    </event>
+  </library>
+</fcpxml>

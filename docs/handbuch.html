@@ -5,7 +5,7 @@
 <title>EDL-Elch Handbuch</title>
 <style>
 @page { size: A4; margin: 22mm 19mm 20mm 19mm;
-  @bottom-left { content: "EDL-Elch Handbuch, Version 0.3.0"; font: 8pt "Helvetica Neue", Helvetica, Arial, sans-serif; color: #666; }
+  @bottom-left { content: "EDL-Elch Handbuch, Version 0.4.0"; font: 8pt "Helvetica Neue", Helvetica, Arial, sans-serif; color: #666; }
   @bottom-right { content: counter(page); font: 8pt "Helvetica Neue", Helvetica, Arial, sans-serif; color: #666; } }
 @page :first { @bottom-left { content: ""; } @bottom-right { content: ""; } }
 * { box-sizing: border-box; }
@@ -51,7 +51,7 @@ figcaption { font-size: 8.5pt; color: #444; margin-top: 3pt; }
   <div class="meta">
     <p>Handbuch: Aufbau, Bedienung, Funktionsweise, Import in die Schnittprogramme</p>
     <p>Hersteller: MCS TEAM GmbH. Proprietäre Software, alle Rechte vorbehalten.</p>
-    <p>Version 0.3.0, Stand 12. November 2026</p>
+    <p>Version 0.4.0, Stand 12. November 2026</p>
   </div>
 </div>
 
@@ -274,7 +274,9 @@ T 01000000           Stand aller Eingänge, erstes Zeichen = Eingang 1, 1 = gesc
   <li>Mit <b>Session, Kameras, Marker und Tasten speichern</b> übernehmen.</li>
 </ol>
 <p>Jede Taste gibt es nur einmal. War sie schon vergeben, wird sie an der alten Stelle entfernt. Sessions aus einer älteren Version behalten die Tasten 1 bis 5. Die Tasten gehören zur Session und gehen in neue Sessions mit.</p>
-<p>Die Tasten wirken in allen drei Reitern, solange das Fenster von EDL-Elch im Vordergrund ist. Während in einem Textfeld getippt wird, gelten nur Funktionstasten und Kombinationen mit Ctrl, Option oder Cmd, damit eine Ziffer in einer Notiz keinen Marker setzt. Systemweite Tasten gibt es nicht: Ist ein anderes Programm vorn, die Adressen aus Abschnitt 5.3 verwenden.</p>
+<p>Die Taste für die Aufnahme und die Schaltfläche senden ausdrücklich „starten“ oder „stoppen“, nie „umschalten“. Ein doppelt ausgelöster Druck, etwa weil die Taste prellt oder gehalten wird, beendet eine gerade gestartete Aufnahme deshalb nicht. Nach jedem Druck wird 0,7 Sekunden lang kein weiterer angenommen. Dieselbe Marker-Taste zweimal innerhalb einer Viertelsekunde zählt als ein Marker.</p>
+<p>Die Tasten wirken in allen Reitern, solange das Fenster von EDL-Elch im Vordergrund ist. Eine einzelne Buchstaben- oder Zifferntaste wirkt nicht, solange der Cursor in einem Textfeld steht, zum Beispiel in einer Notiz: Dort wird sie als Text getippt. Die Eingabetaste verlässt das Notizfeld, danach wirken die Tasten wieder. Für die Aufnahme empfiehlt sich deshalb eine Funktionstaste oder eine Kombination, die immer wirkt.</p>
+<p> Während in einem Textfeld getippt wird, gelten nur Funktionstasten und Kombinationen mit Ctrl, Option oder Cmd, damit eine Ziffer in einer Notiz keinen Marker setzt. Systemweite Tasten gibt es nicht: Ist ein anderes Programm vorn, die Adressen aus Abschnitt 5.3 verwenden.</p>
 
 <h2>4.6 Aufnahmeformat: 50p bei 25er Timecode</h2>
 <p>LTC zählt höchstens 30 Bilder pro Sekunde. Nehmen die Kameras mit 50 oder 60 Bildern auf, gilt jede Timecode-Nummer für zwei Bilder. Ohne weitere Angabe weiß EDL-Elch nicht, auf welches der beiden ein Schnitt fiel, und der Schnitt kann in einer 50p-Sequenz um ein Bild danebenliegen.</p>
@@ -409,6 +411,22 @@ Source-Timecode = Record-Timecode + Offset der Kamera</pre>
   <tr><td>Marker-EDL, <span class="mono">.edl</span></td><td>Resolve</td><td>Marker mit Farbe, Text und Dauer.</td></tr>
   <tr><td>Tabelle, <span class="mono">.csv</span></td><td>Excel, Numbers</td><td>Alle Schnitte und Marker als Liste.</td></tr>
 </table>
+<h3>Normale Sequenz oder Multicam-Sequenz</h3>
+<p>Über der Dateiliste steht die Auswahl <b>Sequenz in den XML-Dateien anlegen als</b>. Sie gilt für die einzelnen Schaltflächen und für „Alle Dateien in den Export-Ordner schreiben“. Die Dateien einer Multicam-Sequenz tragen den Zusatz <span class="mono">_Multicam</span> im Namen.</p>
+<table>
+  <tr><th style="width:27%">Auswahl</th><th>Ergebnis im Schnittprogramm</th></tr>
+  <tr><td>Normale Sequenz</td><td>Die fertige Schnittfolge auf einer Spur. Jeder Schnitt ist ein eigener Clip der jeweiligen ISO-Aufnahme.</td></tr>
+  <tr><td>Multicam-Sequenz</td><td>Jeder Schnitt ist ein Stück desselben Multicam-Clips mit der protokollierten Kamera als aktivem Winkel. Die Winkel sind alle Kameras der Session, auch solche, auf die nie geschnitten wurde. An jedem Schnitt lässt sich die Kamera umschalten. Blenden und Marker bleiben. Die Offsets der Kameras stecken in der Synchronisation der Winkel.</td></tr>
+</table>
+<table>
+  <tr><th style="width:27%">Schnittprogramm</th><th style="width:22%">Datei</th><th>Stand</th></tr>
+  <tr><td>Adobe Premiere Pro</td><td>FCP-7-XML</td><td>In Premiere Pro 2027 geprüft, siehe Abschnitt 8.1.</td></tr>
+  <tr><td>DaVinci Resolve</td><td>FCPXML oder FCP-7-XML</td><td>Nicht geprüft. Resolve ließ sich auf dem Prüfrechner nicht starten.</td></tr>
+  <tr><td>Final Cut Pro</td><td>FCPXML</td><td>Nicht geprüft, Final Cut war nicht verfügbar. Die Datei folgt dem Aufbau von FCPXML 1.9 mit Multicam-Clip.</td></tr>
+  <tr><td>Avid Media Composer</td><td>keine</td><td>Über EDL und ALE lässt sich kein Gruppenclip übergeben. Im Avid die ISO-Clips nach Timecode gruppieren und die EDL als Schnittfolge laden.</td></tr>
+</table>
+<p>EDL, ALE, Marker-Listen und die Tabelle kennen kein Multicam und bleiben bei beiden Einstellungen gleich.</p>
+
 <h3>Wie die XML-Formate auf die Medien verweisen</h3>
 <p>EDL-Elch kennt die ISO-Dateien nicht, nur ihren Timecode. Die XML-Dateien beschreiben deshalb je Kamera eine Quelle, die bei 00:00:00:00 beginnt und 24 Stunden dauert. In und Out eines Clips entsprechen so direkt dem Timecode der ISO-Aufnahme. Im Schnittprogramm werden die Clips mit den echten Dateien verknüpft, und zwar <b>über den Timecode</b>. Darauf kommt es beim Import an.</p>
 
@@ -452,6 +470,27 @@ Source-Timecode = Record-Timecode + Offset der Kamera</pre>
 </table>
 <p>Als Gegenprobe über alle Clips wurde die importierte Sequenz aus Premiere wieder als EDL ausgegeben. Sie stimmt in allen 63 Ereigniszeilen mit der EDL von EDL-Elch überein. Premiere schreibt die Blenden dabei als <span class="mono">W000</span> statt <span class="mono">D</span>, mit denselben Zeiten.</p>
 <p>Der Import der EDL (statt der XML) in Premiere ist noch nicht geprüft.</p>
+<h3>Multicam-Sequenz in Premiere</h3>
+<p>Mit der Auswahl „Multicam-Sequenz“ im Reiter „Export“ entsteht die Datei <span class="mono">&lt;Session&gt;_Multicam.xml</span>. Der Import läuft wie oben: Datei importieren, dann die Clips verknüpfen.</p>
+<ol class="steps">
+  <li><b>Datei &gt; Importieren</b>, die Multicam-XML wählen. Premiere legt die Sequenz, eine Multicam-Quellsequenz und die Ablage „Wiederhergestellte Clips“ mit einem Clip je Kamera an.</li>
+  <li>Die Ablage „Wiederhergestellte Clips“ auswählen, <b>Datei &gt; Medien verknüpfen</b>. „Timecode ausrichten“ muss angehakt sein. Die Datei der angezeigten Kamera wählen, die anderen findet Premiere im selben Ordner.</li>
+  <li>Im Schnittfenster stehen die Schnitte als Multicam-Clips, zum Beispiel <span class="mono">[MC3] Kamera 3</span>. Zum Umschalten den Clip auswählen und <b>Clip &gt; Multi-Kamera</b> die gewünschte Kamera wählen, oder die Multi-Kamera-Ansicht des Programmmonitors verwenden.</li>
+</ol>
+<figure><img src="bilder/premiere-6-multicam.jpg" alt="Multicam-Sequenz in Premiere">
+<figcaption>Multicam-Sequenz nach dem Verknüpfen. Die Clips tragen den aktiven Winkel im Namen. Bei 10:00:12:12 zeigt Kamera 3 das Bild 10:00:12:10, ihr Offset −2 ist eingerechnet.</figcaption></figure>
+<table>
+  <tr><th style="width:26%">Sequenz-Timecode</th><th style="width:34%">Programm zeigt</th><th>Bedeutung</th></tr>
+  <tr><td class="mono">10:00:04:00</td><td>Kamera 1, 10:00:04:00</td><td>Anfang, Offset 0</td></tr>
+  <tr><td class="mono">10:00:06:05</td><td>Kamera 1, 10:00:06:05</td><td>letztes Bild vor dem Schnitt</td></tr>
+  <tr><td class="mono">10:00:06:06</td><td>Kamera 3, 10:00:06:04</td><td>Schnitt, Offset −2 stimmt</td></tr>
+  <tr><td class="mono">10:00:11:06</td><td>Kamera 2, 10:00:11:05</td><td>Schnitt, Offset −1 stimmt</td></tr>
+  <tr><td class="mono">10:00:13:17</td><td>Kamera 4, 10:00:13:18</td><td>Schnitt, Offset +1 stimmt</td></tr>
+  <tr><td class="mono">10:00:08:00</td><td>nach Umschalten auf Kamera 2: 10:00:07:24</td><td>anderer Winkel, ebenfalls mit seinem Offset</td></tr>
+  <tr><td class="mono">10:01:12:02</td><td>Kamera 4 und 2 überlagert</td><td>mitten in der Blende</td></tr>
+  <tr><td class="mono">10:01:12:15</td><td>Kamera 2, 10:01:12:14</td><td>nach der Blende</td></tr>
+</table>
+<div class="note">Premiere richtet die Winkel am Anfang der Medien aus und übernimmt keine Verschiebung innerhalb eines Winkels. EDL-Elch legt den Offset jeder Kamera deshalb in den Timecode-Anfang ihrer Quelle. Das wirkt nur, wenn beim Verknüpfen „Timecode ausrichten“ angehakt ist. In der Multicam-Quellsequenz beginnen die Kameras dadurch scheinbar um wenige Bilder versetzt, das ist beabsichtigt.</div>
 
 <h2>8.2 DaVinci Resolve</h2>
 <p class="state">Noch nicht im Programm geprüft</p>
@@ -579,6 +618,7 @@ Source-Timecode = Record-Timecode + Offset der Kamera</pre>
 </table>
 
 <p>Während einer laufenden Aufnahme lehnt die Schnittstelle das Wechseln, Laden und Löschen der geöffneten Session ab.</p>
+<p>Multicam: <code>/api/export/fcp7xml?multicam=1</code> und <code>/api/export/fcpxml?multicam=1</code> liefern die Multicam-Sequenz, <code>POST /api/export-all</code> nimmt dafür das Feld <span class="mono">multicam</span>.</p>
 <p>Rechte: Ein Redakteur darf <code>/api/state</code>, <code>/api/redaktion</code>, <code>/api/marker/&lt;1-5&gt;</code>, <code>/api/events/&lt;Nr&gt;/note</code> und <code>/api/marker-labels</code> aufrufen, alles andere nur ein Admin. Von anderen Geräten gehen ändernde Aufrufe nur per POST, PUT oder DELETE nach der Anmeldung. Die GET-Adressen für Aufnahme, Marker und Schnitt gelten nur am eigenen Rechner. Weitere Adressen: <code>/api/users</code> (Nutzer), <code>/api/network</code> (Schalter für den Zugriff), <code>/api/log</code> und <code>/api/log/download</code> (Protokoll).</p>
 
 <h2>11.3 Dateien und Ordner</h2>
@@ -614,7 +654,7 @@ Source-Timecode = Record-Timecode + Offset der Kamera</pre>
 <ul>
   <li>Mit echter Hardware noch nicht erprobt: Focusrite, TSL von einem echten Mischer, ATEM, Arduino. Alle Prüfungen liefen mit simuliertem LTC, simuliertem Mischer und simuliertem seriellen Anschluss.</li>
   <li>Die Latenz von Soundkarte und Netzwerk ist nicht gemessen. Dafür ist der globale Offset da.</li>
-  <li>Im Schnittprogramm geprüft ist nur der Import der FCP-7-XML in Premiere Pro 2027.</li>
+  <li>Im Schnittprogramm geprüft ist nur der Import der FCP-7-XML in Premiere Pro 2027, als normale Sequenz und als Multicam-Sequenz. Die Multicam-FCPXML für Final Cut und Resolve ist in keinem Programm geprüft.</li>
   <li>Blenden und DVE erkennen nur die Quellen TSL und GPIO.</li>
   <li>Die Tasten für Marker und Aufnahme wirken nur, solange das Fenster von EDL-Elch im Vordergrund ist.</li>
   <li>Aufnahmeformate mit doppelter Bildrate sind nur im Probelauf geprüft, nicht mit echten 50p-Aufnahmen und nicht im Schnittprogramm.</li>
@@ -622,7 +662,7 @@ Source-Timecode = Record-Timecode + Offset der Kamera</pre>
   <li>Anmeldung und Rollen sind mit automatischen Tests und im Browser am selben Rechner geprüft. Der Zugriff von einem zweiten Gerät über das Netzwerk ist noch nicht ausprobiert.</li>
   <li>DVE-Effekte, Wischblenden und Keys lassen sich nicht abbilden. Ein DVE erscheint als Hinweis-Marker.</li>
   <li>Die Mac-App läuft nur auf Macs mit Apple-Chip und ist nicht bei Apple signiert.</li>
-  <li>Noch nicht gebaut: Tally direkt an den GPIO-Pins eines Raspberry Pi (ohne Arduino), systemweite Tastenkürzel, Multicam-Clip in der XML, AAF.</li>
+  <li>Noch nicht gebaut: Tally direkt an den GPIO-Pins eines Raspberry Pi (ohne Arduino), systemweite Tastenkürzel, Gruppenclip für Avid (AAF).</li>
 </ul>
 
 <h1>12 Web-App, Nutzer und Rollen</h1>

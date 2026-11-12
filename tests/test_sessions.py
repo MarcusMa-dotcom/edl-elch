@@ -281,3 +281,13 @@ def test_session_api(tmp_path):
     assert isinstance(client.get("/api/serial-ports").json, list)
     assert client.post("/api/recovered/dismiss").status_code == 200
     engine.shutdown()
+
+
+def test_toggle_twice_in_a_row_counts_once(engine):
+    """Umschalten für Steuerungen mit nur einer Adresse: Prellen beendet die Aufnahme nicht."""
+    engine.on_program(1)
+    assert engine.toggle_recording() is True and engine.recording
+    assert engine.toggle_recording() is False and engine.recording          # sofort noch einmal: übergangen
+    time.sleep(0.55)
+    assert engine.toggle_recording() is True and not engine.recording       # später: stoppt wie gewünscht
+    assert [e.kind for e in engine.store.events(engine.session_id)] == ["start", "stop"]

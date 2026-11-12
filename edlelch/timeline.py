@@ -15,7 +15,7 @@ abbilden lässt: Es bleibt beim letzten Stand, dazu kommt ein Hinweis-Marker.
 """
 from __future__ import annotations
 
-from dataclasses import dataclass, replace
+from dataclasses import dataclass, field, replace
 
 from .store import Event
 from .timecode import DEFAULT_RATE, RATES, Rate, doubled, frames_to_tc, record_factor
@@ -67,6 +67,7 @@ class Timeline:
     tc_rate: Rate | None = None
     factor: int = 1
     problem: str = ""        # gewähltes Aufnahmeformat passt nicht zum Timecode
+    cameras: list[dict] = field(default_factory=list)    # alle Kameras der Session, auch ungenutzte
 
     def __post_init__(self):
         if self.tc_rate is None:
@@ -104,7 +105,7 @@ class Timeline:
             clips.append(replace(c, index=len(clips) + 1, rec_in=rec_in, rec_out=rec_out, src_in=src_in,
                                  src_out=(src_in + duration) % day, duration=duration, transition=transition))
         markers = [replace(m, frames=m.frames // k, duration=max(1, -(-m.duration // k))) for m in self.markers]
-        return Timeline(self.tc_rate, clips, markers, self.tc_rate, 1, self.problem)
+        return Timeline(self.tc_rate, clips, markers, self.tc_rate, 1, self.problem, self.cameras)
 
     def incoming(self, i: int) -> int:
         """Dauer der Blende, mit der Clip i beginnt (0 = Schnitt)."""
@@ -217,4 +218,5 @@ def build_timeline(events: list[Event], config: dict, now_frames: int | None = N
                        t.get("label", "Marker"), t.get("color", "blue"), ev.note)
     if current is not None and now_frames is not None:
         close(now_frames, still_open=True)
-    return Timeline(rate, clips, markers, tc_rate, factor, problem)
+    return Timeline(rate, clips, markers, tc_rate, factor, problem,
+                    [dict(c) for c in config.get("cameras", [])])

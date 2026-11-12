@@ -253,7 +253,8 @@ def create_app(engine: Engine) -> Flask:
     @need("admin")
     def record(action: str):
         if action == "toggle":
-            action = "stop" if engine.recording else "start"
+            switched = engine.toggle_recording()      # ein zweiter Aufruf innerhalb einer halben Sekunde zählt nicht
+            return {"recording": engine.recording, "switched": switched}
         if action == "start":
             engine.start_recording()
         elif action == "stop":
@@ -376,12 +377,13 @@ def create_app(engine: Engine) -> Flask:
     @app.get("/api/export/<fmt>")
     @need("admin")
     def export_file(fmt: str):
-        return download(*engine.export(fmt, request.args.get("session", type=int)))
+        return download(*engine.export(fmt, request.args.get("session", type=int),
+                                       request.args.get("multicam", "") in ("1", "true")))
 
     @app.post("/api/export-all")
     @need("admin")
     def export_all():
-        return {"files": engine.export_all()}
+        return {"files": engine.export_all(multicam=bool(body().get("multicam")))}
 
     # ---- Einstellungen: Nutzer und Netzwerk --------------------------------
     @app.get("/api/users")
