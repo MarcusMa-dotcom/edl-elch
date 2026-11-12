@@ -1,0 +1,134 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!DOCTYPE fcpxml>
+<fcpxml version="1.9">
+  <resources>
+    <format id="r1" name="FFVideoFormat1080p25" frameDuration="1/25s" width="1920" height="1080" />
+    <asset id="r2" name="CAM1_ISO.mov" start="0s" duration="2160000/25s" hasVideo="1" format="r1" videoSources="1">
+      <media-rep kind="original-media" src="file:///EDL-Elch/CAM1_ISO.mov" />
+    </asset>
+    <asset id="r3" name="CAM3_ISO.mov" start="0s" duration="2160000/25s" hasVideo="1" format="r1" videoSources="1">
+      <media-rep kind="original-media" src="file:///EDL-Elch/CAM3_ISO.mov" />
+    </asset>
+    <asset id="r4" name="CAM2_ISO.mov" start="0s" duration="2160000/25s" hasVideo="1" format="r1" videoSources="1">
+      <media-rep kind="original-media" src="file:///EDL-Elch/CAM2_ISO.mov" />
+    </asset>
+    <asset id="r5" name="CAM4_ISO.mov" start="0s" duration="2160000/25s" hasVideo="1" format="r1" videoSources="1">
+      <media-rep kind="original-media" src="file:///EDL-Elch/CAM4_ISO.mov" />
+    </asset>
+    <effect id="r6" name="Cross Dissolve" uid="FxPlug:4731E73A-8DAC-4113-9A30-AE85B1761265" />
+  </resources>
+  <library>
+    <event name="EDL-Elch Probelauf">
+      <project name="EDL-Elch Probelauf">
+        <sequence format="r1" duration="4375/25s" tcStart="900100/25s" tcFormat="NDF">
+          <spine>
+            <asset-clip ref="r2" name="CAM1_ISO.mov" offset="900100/25s" start="900100/25s" duration="56/25s" tcFormat="NDF" />
+            <asset-clip ref="r3" name="CAM3_ISO.mov" offset="900156/25s" start="900154/25s" duration="125/25s" tcFormat="NDF">
+              <marker start="900159/25s" duration="1/25s" value="Highlight" note="" />
+              <marker start="900204/25s" duration="40/25s" value="DVE" note="Kameras 1, 2, 3: mehr als zwei Kameras rot, nicht abbildbar" />
+            </asset-clip>
+            <asset-clip ref="r4" name="CAM2_ISO.mov" offset="900281/25s" start="900280/25s" duration="12/25s" tcFormat="NDF" />
+            <asset-clip ref="r3" name="CAM3_ISO.mov" offset="900293/25s" start="900291/25s" duration="38/25s" tcFormat="NDF" />
+            <asset-clip ref="r4" name="CAM2_ISO.mov" offset="900331/25s" start="900330/25s" duration="11/25s" tcFormat="NDF">
+              <marker start="900332/25s" duration="1/25s" value="Sonstiges" note="" />
+            </asset-clip>
+            <asset-clip ref="r5" name="CAM4_ISO.mov" offset="900342/25s" start="900343/25s" duration="122/25s" tcFormat="NDF">
+              <marker start="900351/25s" duration="1/25s" value="Sehr gut" note="" />
+            </asset-clip>
+            <asset-clip ref="r4" name="CAM2_ISO.mov" offset="900464/25s" start="900463/25s" duration="111/25s" tcFormat="NDF" />
+            <asset-clip ref="r2" name="CAM1_ISO.mov" offset="900575/25s" start="900575/25s" duration="203/25s" tcFormat="NDF" />
+            <asset-clip ref="r5" name="CAM4_ISO.mov" offset="900778/25s" start="900779/25s" duration="10/25s" tcFormat="NDF" />
+            <asset-clip ref="r3" name="CAM3_ISO.mov" offset="900788/25s" start="900786/25s" duration="79/25s" tcFormat="NDF">
+              <marker start="900798/25s" duration="1/25s" value="Audio-Fehler" note="" />
+            </asset-clip>
+            <asset-clip ref="r5" name="CAM4_ISO.mov" offset="900867/25s" start="900868/25s" duration="100/25s" tcFormat="NDF" />
+            <asset-clip ref="r4" name="CAM2_ISO.mov" offset="900967/25s" start="900966/25s" duration="29/25s" tcFormat="NDF" />
+            <asset-clip ref="r3" name="CAM3_ISO.mov" offset="900996/25s" start="900994/25s" duration="71/25s" tcFormat="NDF">
+              <marker start="901008/25s" duration="1/25s" value="Highlight" note="" />
+            </asset-clip>
+            <asset-clip ref="r5" name="CAM4_ISO.mov" offset="901067/25s" start="901068/25s" duration="36/25s" tcFormat="NDF" />
+            <asset-clip ref="r4" name="CAM2_ISO.mov" offset="901103/25s" start="901102/25s" duration="7/25s" tcFormat="NDF" />
+            <asset-clip ref="r5" name="CAM4_ISO.mov" offset="901110/25s" start="901111/25s" duration="118/25s" tcFormat="NDF" />
+            <asset-clip ref="r2" name="CAM1_ISO.mov" offset="901228/25s" start="901228/25s" duration="103/25s" tcFormat="NDF" />
+            <asset-clip ref="r5" name="CAM4_ISO.mov" offset="901331/25s" start="901332/25s" duration="54/25s" tcFormat="NDF" />
+            <asset-clip ref="r2" name="CAM1_ISO.mov" offset="901385/25s" start="901385/25s" duration="179/25s" tcFormat="NDF" />
+            <asset-clip ref="r3" name="CAM3_ISO.mov" offset="901564/25s" start="901562/25s" duration="59/25s" tcFormat="NDF" />
+            <asset-clip ref="r5" name="CAM4_ISO.mov" offset="901623/25s" start="901624/25s" duration="7/25s" tcFormat="NDF" />
+            <asset-clip ref="r3" name="CAM3_ISO.mov" offset="901630/25s" start="901628/25s" duration="32/25s" tcFormat="NDF" />
+            <asset-clip ref="r4" name="CAM2_ISO.mov" offset="901662/25s" start="901661/25s" duration="50/25s" tcFormat="NDF" />
+            <asset-clip ref="r5" name="CAM4_ISO.mov" offset="901712/25s" start="901713/25s" duration="90/25s" tcFormat="NDF" />
+            <transition name="Cross Dissolve" offset="901790/25s" duration="25/25s">
+              <filter-video ref="r6" name="Cross Dissolve" />
+            </transition>
+            <asset-clip ref="r4" name="CAM2_ISO.mov" offset="901802/25s" start="901801/25s" duration="74/25s" tcFormat="NDF" />
+            <transition name="Cross Dissolve" offset="901873/25s" duration="6/25s">
+              <filter-video ref="r6" name="Cross Dissolve" />
+            </transition>
+            <asset-clip ref="r5" name="CAM4_ISO.mov" offset="901876/25s" start="901877/25s" duration="45/25s" tcFormat="NDF" />
+            <asset-clip ref="r2" name="CAM1_ISO.mov" offset="901921/25s" start="901921/25s" duration="57/25s" tcFormat="NDF" />
+            <asset-clip ref="r4" name="CAM2_ISO.mov" offset="901978/25s" start="901977/25s" duration="5/25s" tcFormat="NDF" />
+            <asset-clip ref="r3" name="CAM3_ISO.mov" offset="901983/25s" start="901981/25s" duration="104/25s" tcFormat="NDF">
+              <marker start="901985/25s" duration="1/25s" value="Schlecht" note="" />
+            </asset-clip>
+            <asset-clip ref="r2" name="CAM1_ISO.mov" offset="902087/25s" start="902087/25s" duration="46/25s" tcFormat="NDF">
+              <marker start="902094/25s" duration="1/25s" value="Audio-Fehler" note="" />
+            </asset-clip>
+            <asset-clip ref="r5" name="CAM4_ISO.mov" offset="902133/25s" start="902134/25s" duration="83/25s" tcFormat="NDF" />
+            <asset-clip ref="r3" name="CAM3_ISO.mov" offset="902216/25s" start="902214/25s" duration="11/25s" tcFormat="NDF" />
+            <asset-clip ref="r4" name="CAM2_ISO.mov" offset="902227/25s" start="902226/25s" duration="38/25s" tcFormat="NDF" />
+            <asset-clip ref="r3" name="CAM3_ISO.mov" offset="902265/25s" start="902263/25s" duration="51/25s" tcFormat="NDF" />
+            <asset-clip ref="r5" name="CAM4_ISO.mov" offset="902316/25s" start="902317/25s" duration="78/25s" tcFormat="NDF" />
+            <transition name="Cross Dissolve" offset="902391/25s" duration="6/25s">
+              <filter-video ref="r6" name="Cross Dissolve" />
+            </transition>
+            <asset-clip ref="r2" name="CAM1_ISO.mov" offset="902394/25s" start="902394/25s" duration="76/25s" tcFormat="NDF" />
+            <asset-clip ref="r5" name="CAM4_ISO.mov" offset="902470/25s" start="902471/25s" duration="113/25s" tcFormat="NDF" />
+            <asset-clip ref="r3" name="CAM3_ISO.mov" offset="902583/25s" start="902581/25s" duration="10/25s" tcFormat="NDF" />
+            <asset-clip ref="r5" name="CAM4_ISO.mov" offset="902593/25s" start="902594/25s" duration="9/25s" tcFormat="NDF" />
+            <asset-clip ref="r2" name="CAM1_ISO.mov" offset="902602/25s" start="902602/25s" duration="189/25s" tcFormat="NDF">
+              <marker start="902652/25s" duration="21/25s" value="DVE" note="Kameras 1, 2, 3: mehr als zwei Kameras rot, nicht abbildbar" />
+            </asset-clip>
+            <asset-clip ref="r5" name="CAM4_ISO.mov" offset="902791/25s" start="902792/25s" duration="5/25s" tcFormat="NDF" />
+            <asset-clip ref="r3" name="CAM3_ISO.mov" offset="902796/25s" start="902794/25s" duration="222/25s" tcFormat="NDF" />
+            <asset-clip ref="r5" name="CAM4_ISO.mov" offset="903018/25s" start="903019/25s" duration="11/25s" tcFormat="NDF">
+              <marker start="903027/25s" duration="1/25s" value="Audio-Fehler" note="" />
+            </asset-clip>
+            <asset-clip ref="r3" name="CAM3_ISO.mov" offset="903029/25s" start="903027/25s" duration="88/25s" tcFormat="NDF">
+              <marker start="903030/25s" duration="1/25s" value="Highlight" note="" />
+            </asset-clip>
+            <asset-clip ref="r2" name="CAM1_ISO.mov" offset="903117/25s" start="903117/25s" duration="152/25s" tcFormat="NDF">
+              <marker start="903167/25s" duration="22/25s" value="DVE" note="Kameras 1, 2, 3: mehr als zwei Kameras rot, nicht abbildbar" />
+            </asset-clip>
+            <asset-clip ref="r3" name="CAM3_ISO.mov" offset="903269/25s" start="903267/25s" duration="95/25s" tcFormat="NDF" />
+            <asset-clip ref="r4" name="CAM2_ISO.mov" offset="903364/25s" start="903363/25s" duration="123/25s" tcFormat="NDF" />
+            <asset-clip ref="r5" name="CAM4_ISO.mov" offset="903487/25s" start="903488/25s" duration="7/25s" tcFormat="NDF" />
+            <asset-clip ref="r2" name="CAM1_ISO.mov" offset="903494/25s" start="903494/25s" duration="122/25s" tcFormat="NDF" />
+            <asset-clip ref="r3" name="CAM3_ISO.mov" offset="903616/25s" start="903614/25s" duration="68/25s" tcFormat="NDF" />
+            <asset-clip ref="r2" name="CAM1_ISO.mov" offset="903684/25s" start="903684/25s" duration="128/25s" tcFormat="NDF" />
+            <transition name="Cross Dissolve" offset="903800/25s" duration="25/25s">
+              <filter-video ref="r6" name="Cross Dissolve" />
+            </transition>
+            <asset-clip ref="r3" name="CAM3_ISO.mov" offset="903812/25s" start="903810/25s" duration="65/25s" tcFormat="NDF" />
+            <asset-clip ref="r2" name="CAM1_ISO.mov" offset="903877/25s" start="903877/25s" duration="7/25s" tcFormat="NDF" />
+            <asset-clip ref="r3" name="CAM3_ISO.mov" offset="903884/25s" start="903882/25s" duration="8/25s" tcFormat="NDF">
+              <marker start="903888/25s" duration="1/25s" value="Highlight" note="" />
+            </asset-clip>
+            <asset-clip ref="r5" name="CAM4_ISO.mov" offset="903892/25s" start="903893/25s" duration="222/25s" tcFormat="NDF">
+              <marker start="903897/25s" duration="1/25s" value="Audio-Fehler" note="" />
+            </asset-clip>
+            <asset-clip ref="r2" name="CAM1_ISO.mov" offset="904114/25s" start="904114/25s" duration="62/25s" tcFormat="NDF" />
+            <asset-clip ref="r4" name="CAM2_ISO.mov" offset="904176/25s" start="904175/25s" duration="30/25s" tcFormat="NDF">
+              <marker start="904190/25s" duration="1/25s" value="Sehr gut" note="" />
+            </asset-clip>
+            <asset-clip ref="r2" name="CAM1_ISO.mov" offset="904206/25s" start="904206/25s" duration="82/25s" tcFormat="NDF">
+              <marker start="904226/25s" duration="1/25s" value="Highlight" note="" />
+            </asset-clip>
+            <asset-clip ref="r4" name="CAM2_ISO.mov" offset="904288/25s" start="904287/25s" duration="187/25s" tcFormat="NDF">
+              <marker start="904292/25s" duration="1/25s" value="Highlight" note="" />
+            </asset-clip>
+          </spine>
+        </sequence>
+      </project>
+    </event>
+  </library>
+</fcpxml>

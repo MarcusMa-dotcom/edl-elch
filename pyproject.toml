@@ -1,0 +1,34 @@
+[build-system]
+requires = ["setuptools>=68"]
+build-backend = "setuptools.build_meta"
+
+[project]
+name = "edlelch"
+version = "0.1.0"
+description = "Schnitte und Marker einer Live-Produktion gegen LTC protokollieren und als EDL/XML ausgeben"
+requires-python = ">=3.10"
+dependencies = [
+    "numpy>=1.26",
+    "sounddevice>=0.4.6",
+    "fastapi>=0.110",
+    "uvicorn>=0.29",
+    "websockets>=12",
+]
+
+[project.optional-dependencies]
+window = ["pywebview>=5"]
+atem = ["bmdwire>=1.12,<2"]
+tsl = ["tallytapir @ git+https://github.com/MarcusMa-dotcom/tally-tapir-lib@v0.1.0"]
+dev = ["pytest>=8", "httpx>=0.27"]
+
+[project.scripts]
+edlelch = "edlelch.__main__:main"
+
+[tool.setuptools]
+packages = ["edlelch", "edlelch.ltc"]
+
+[tool.setuptools.package-data]
+edlelch = ["web/*"]
+
+[tool.pytest.ini_options]
+testpaths = ["tests"]

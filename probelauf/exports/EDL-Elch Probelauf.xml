@@ -1,0 +1,1190 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!DOCTYPE xmeml>
+<xmeml version="5">
+  <sequence id="sequence-1">
+    <name>EDL-Elch Probelauf</name>
+    <duration>4375</duration>
+    <rate>
+      <timebase>25</timebase>
+      <ntsc>FALSE</ntsc>
+    </rate>
+    <timecode>
+      <rate>
+        <timebase>25</timebase>
+        <ntsc>FALSE</ntsc>
+      </rate>
+      <string>10:00:04:00</string>
+      <frame>900100</frame>
+      <displayformat>NDF</displayformat>
+    </timecode>
+    <media>
+      <video>
+        <format>
+          <samplecharacteristics>
+            <rate>
+              <timebase>25</timebase>
+              <ntsc>FALSE</ntsc>
+            </rate>
+            <width>1920</width>
+            <height>1080</height>
+            <anamorphic>FALSE</anamorphic>
+            <pixelaspectratio>square</pixelaspectratio>
+            <fielddominance>none</fielddominance>
+          </samplecharacteristics>
+        </format>
+        <track>
+          <clipitem id="clipitem-1">
+            <name>CAM1_ISO.mov</name>
+            <enabled>TRUE</enabled>
+            <duration>2160000</duration>
+            <rate>
+              <timebase>25</timebase>
+              <ntsc>FALSE</ntsc>
+            </rate>
+            <start>0</start>
+            <end>56</end>
+            <in>900100</in>
+            <out>900156</out>
+            <file id="file-1">
+              <name>CAM1_ISO.mov</name>
+              <rate>
+                <timebase>25</timebase>
+                <ntsc>FALSE</ntsc>
+              </rate>
+              <duration>2160000</duration>
+              <timecode>
+                <rate>
+                  <timebase>25</timebase>
+                  <ntsc>FALSE</ntsc>
+                </rate>
+                <string>00:00:00:00</string>
+                <frame>0</frame>
+                <displayformat>NDF</displayformat>
+                <reel>
+                  <name>CAM1</name>
+                </reel>
+              </timecode>
+              <media>
+                <video>
+                  <samplecharacteristics>
+                    <rate>
+                      <timebase>25</timebase>
+                      <ntsc>FALSE</ntsc>
+                    </rate>
+                    <width>1920</width>
+                    <height>1080</height>
+                    <anamorphic>FALSE</anamorphic>
+                    <pixelaspectratio>square</pixelaspectratio>
+                    <fielddominance>none</fielddominance>
+                  </samplecharacteristics>
+                </video>
+              </media>
+            </file>
+          </clipitem>
+          <clipitem id="clipitem-2">
+            <name>CAM3_ISO.mov</name>
+            <enabled>TRUE</enabled>
+            <duration>2160000</duration>
+            <rate>
+              <timebase>25</timebase>
+              <ntsc>FALSE</ntsc>
+            </rate>
+            <start>56</start>
+            <end>181</end>
+            <in>900154</in>
+            <out>900279</out>
+            <file id="file-3">
+              <name>CAM3_ISO.mov</name>
+              <rate>
+                <timebase>25</timebase>
+                <ntsc>FALSE</ntsc>
+              </rate>
+              <duration>2160000</duration>
+              <timecode>
+                <rate>
+                  <timebase>25</timebase>
+                  <ntsc>FALSE</ntsc>
+                </rate>
+                <string>00:00:00:00</string>
+                <frame>0</frame>
+                <displayformat>NDF</displayformat>
+                <reel>
+                  <name>CAM3</name>
+                </reel>
+              </timecode>
+              <media>
+                <video>
+                  <samplecharacteristics>
+                    <rate>
+                      <timebase>25</timebase>
+                      <ntsc>FALSE</ntsc>
+                    </rate>
+                    <width>1920</width>
+                    <height>1080</height>
+                    <anamorphic>FALSE</anamorphic>
+                    <pixelaspectratio>square</pixelaspectratio>
+                    <fielddominance>none</fielddominance>
+                  </samplecharacteristics>
+                </video>
+              </media>
+            </file>
+          </clipitem>
+          <clipitem id="clipitem-3">
+            <name>CAM2_ISO.mov</name>
+            <enabled>TRUE</enabled>
+            <duration>2160000</duration>
+            <rate>
+              <timebase>25</timebase>
+              <ntsc>FALSE</ntsc>
+            </rate>
+            <start>181</start>
+            <end>193</end>
+            <in>900280</in>
+            <out>900292</out>
+            <file id="file-2">
+              <name>CAM2_ISO.mov</name>
+              <rate>
+                <timebase>25</timebase>
+                <ntsc>FALSE</ntsc>
+              </rate>
+              <duration>2160000</duration>
+              <timecode>
+                <rate>
+                  <timebase>25</timebase>
+                  <ntsc>FALSE</ntsc>
+                </rate>
+                <string>00:00:00:00</string>
+                <frame>0</frame>
+                <displayformat>NDF</displayformat>
+                <reel>
+                  <name>CAM2</name>
+                </reel>
+              </timecode>
+              <media>
+                <video>
+                  <samplecharacteristics>
+                    <rate>
+                      <timebase>25</timebase>
+                      <ntsc>FALSE</ntsc>
+                    </rate>
+                    <width>1920</width>
+                    <height>1080</height>
+                    <anamorphic>FALSE</anamorphic>
+                    <pixelaspectratio>square</pixelaspectratio>
+                    <fielddominance>none</fielddominance>
+                  </samplecharacteristics>
+                </video>
+              </media>
+            </file>
+          </clipitem>
+          <clipitem id="clipitem-4">
+            <name>CAM3_ISO.mov</name>
+            <enabled>TRUE</enabled>
+            <duration>2160000</duration>
+            <rate>
+              <timebase>25</timebase>
+              <ntsc>FALSE</ntsc>
+            </rate>
+            <start>193</start>
+            <end>231</end>
+            <in>900291</in>
+            <out>900329</out>
+            <file id="file-3" />
+          </clipitem>
+          <clipitem id="clipitem-5">
+            <name>CAM2_ISO.mov</name>
+            <enabled>TRUE</enabled>
+            <duration>2160000</duration>
+            <rate>
+              <timebase>25</timebase>
+              <ntsc>FALSE</ntsc>
+            </rate>
+            <start>231</start>
+            <end>242</end>
+            <in>900330</in>
+            <out>900341</out>
+            <file id="file-2" />
+          </clipitem>
+          <clipitem id="clipitem-6">
+            <name>CAM4_ISO.mov</name>
+            <enabled>TRUE</enabled>
+            <duration>2160000</duration>
+            <rate>
+              <timebase>25</timebase>
+              <ntsc>FALSE</ntsc>
+            </rate>
+            <start>242</start>
+            <end>364</end>
+            <in>900343</in>
+            <out>900465</out>
+            <file id="file-4">
+              <name>CAM4_ISO.mov</name>
+              <rate>
+                <timebase>25</timebase>
+                <ntsc>FALSE</ntsc>
+              </rate>
+              <duration>2160000</duration>
+              <timecode>
+                <rate>
+                  <timebase>25</timebase>
+                  <ntsc>FALSE</ntsc>
+                </rate>
+                <string>00:00:00:00</string>
+                <frame>0</frame>
+                <displayformat>NDF</displayformat>
+                <reel>
+                  <name>CAM4</name>
+                </reel>
+              </timecode>
+              <media>
+                <video>
+                  <samplecharacteristics>
+                    <rate>
+                      <timebase>25</timebase>
+                      <ntsc>FALSE</ntsc>
+                    </rate>
+                    <width>1920</width>
+                    <height>1080</height>
+                    <anamorphic>FALSE</anamorphic>
+                    <pixelaspectratio>square</pixelaspectratio>
+                    <fielddominance>none</fielddominance>
+                  </samplecharacteristics>
+                </video>
+              </media>
+            </file>
+          </clipitem>
+          <clipitem id="clipitem-7">
+            <name>CAM2_ISO.mov</name>
+            <enabled>TRUE</enabled>
+            <duration>2160000</duration>
+            <rate>
+              <timebase>25</timebase>
+              <ntsc>FALSE</ntsc>
+            </rate>
+            <start>364</start>
+            <end>475</end>
+            <in>900463</in>
+            <out>900574</out>
+            <file id="file-2" />
+          </clipitem>
+          <clipitem id="clipitem-8">
+            <name>CAM1_ISO.mov</name>
+            <enabled>TRUE</enabled>
+            <duration>2160000</duration>
+            <rate>
+              <timebase>25</timebase>
+              <ntsc>FALSE</ntsc>
+            </rate>
+            <start>475</start>
+            <end>678</end>
+            <in>900575</in>
+            <out>900778</out>
+            <file id="file-1" />
+          </clipitem>
+          <clipitem id="clipitem-9">
+            <name>CAM4_ISO.mov</name>
+            <enabled>TRUE</enabled>
+            <duration>2160000</duration>
+            <rate>
+              <timebase>25</timebase>
+              <ntsc>FALSE</ntsc>
+            </rate>
+            <start>678</start>
+            <end>688</end>
+            <in>900779</in>
+            <out>900789</out>
+            <file id="file-4" />
+          </clipitem>
+          <clipitem id="clipitem-10">
+            <name>CAM3_ISO.mov</name>
+            <enabled>TRUE</enabled>
+            <duration>2160000</duration>
+            <rate>
+              <timebase>25</timebase>
+              <ntsc>FALSE</ntsc>
+            </rate>
+            <start>688</start>
+            <end>767</end>
+            <in>900786</in>
+            <out>900865</out>
+            <file id="file-3" />
+          </clipitem>
+          <clipitem id="clipitem-11">
+            <name>CAM4_ISO.mov</name>
+            <enabled>TRUE</enabled>
+            <duration>2160000</duration>
+            <rate>
+              <timebase>25</timebase>
+              <ntsc>FALSE</ntsc>
+            </rate>
+            <start>767</start>
+            <end>867</end>
+            <in>900868</in>
+            <out>900968</out>
+            <file id="file-4" />
+          </clipitem>
+          <clipitem id="clipitem-12">
+            <name>CAM2_ISO.mov</name>
+            <enabled>TRUE</enabled>
+            <duration>2160000</duration>
+            <rate>
+              <timebase>25</timebase>
+              <ntsc>FALSE</ntsc>
+            </rate>
+            <start>867</start>
+            <end>896</end>
+            <in>900966</in>
+            <out>900995</out>
+            <file id="file-2" />
+          </clipitem>
+          <clipitem id="clipitem-13">
+            <name>CAM3_ISO.mov</name>
+            <enabled>TRUE</enabled>
+            <duration>2160000</duration>
+            <rate>
+              <timebase>25</timebase>
+              <ntsc>FALSE</ntsc>
+            </rate>
+            <start>896</start>
+            <end>967</end>
+            <in>900994</in>
+            <out>901065</out>
+            <file id="file-3" />
+          </clipitem>
+          <clipitem id="clipitem-14">
+            <name>CAM4_ISO.mov</name>
+            <enabled>TRUE</enabled>
+            <duration>2160000</duration>
+            <rate>
+              <timebase>25</timebase>
+              <ntsc>FALSE</ntsc>
+            </rate>
+            <start>967</start>
+            <end>1003</end>
+            <in>901068</in>
+            <out>901104</out>
+            <file id="file-4" />
+          </clipitem>
+          <clipitem id="clipitem-15">
+            <name>CAM2_ISO.mov</name>
+            <enabled>TRUE</enabled>
+            <duration>2160000</duration>
+            <rate>
+              <timebase>25</timebase>
+              <ntsc>FALSE</ntsc>
+            </rate>
+            <start>1003</start>
+            <end>1010</end>
+            <in>901102</in>
+            <out>901109</out>
+            <file id="file-2" />
+          </clipitem>
+          <clipitem id="clipitem-16">
+            <name>CAM4_ISO.mov</name>
+            <enabled>TRUE</enabled>
+            <duration>2160000</duration>
+            <rate>
+              <timebase>25</timebase>
+              <ntsc>FALSE</ntsc>
+            </rate>
+            <start>1010</start>
+            <end>1128</end>
+            <in>901111</in>
+            <out>901229</out>
+            <file id="file-4" />
+          </clipitem>
+          <clipitem id="clipitem-17">
+            <name>CAM1_ISO.mov</name>
+            <enabled>TRUE</enabled>
+            <duration>2160000</duration>
+            <rate>
+              <timebase>25</timebase>
+              <ntsc>FALSE</ntsc>
+            </rate>
+            <start>1128</start>
+            <end>1231</end>
+            <in>901228</in>
+            <out>901331</out>
+            <file id="file-1" />
+          </clipitem>
+          <clipitem id="clipitem-18">
+            <name>CAM4_ISO.mov</name>
+            <enabled>TRUE</enabled>
+            <duration>2160000</duration>
+            <rate>
+              <timebase>25</timebase>
+              <ntsc>FALSE</ntsc>
+            </rate>
+            <start>1231</start>
+            <end>1285</end>
+            <in>901332</in>
+            <out>901386</out>
+            <file id="file-4" />
+          </clipitem>
+          <clipitem id="clipitem-19">
+            <name>CAM1_ISO.mov</name>
+            <enabled>TRUE</enabled>
+            <duration>2160000</duration>
+            <rate>
+              <timebase>25</timebase>
+              <ntsc>FALSE</ntsc>
+            </rate>
+            <start>1285</start>
+            <end>1464</end>
+            <in>901385</in>
+            <out>901564</out>
+            <file id="file-1" />
+          </clipitem>
+          <clipitem id="clipitem-20">
+            <name>CAM3_ISO.mov</name>
+            <enabled>TRUE</enabled>
+            <duration>2160000</duration>
+            <rate>
+              <timebase>25</timebase>
+              <ntsc>FALSE</ntsc>
+            </rate>
+            <start>1464</start>
+            <end>1523</end>
+            <in>901562</in>
+            <out>901621</out>
+            <file id="file-3" />
+          </clipitem>
+          <clipitem id="clipitem-21">
+            <name>CAM4_ISO.mov</name>
+            <enabled>TRUE</enabled>
+            <duration>2160000</duration>
+            <rate>
+              <timebase>25</timebase>
+              <ntsc>FALSE</ntsc>
+            </rate>
+            <start>1523</start>
+            <end>1530</end>
+            <in>901624</in>
+            <out>901631</out>
+            <file id="file-4" />
+          </clipitem>
+          <clipitem id="clipitem-22">
+            <name>CAM3_ISO.mov</name>
+            <enabled>TRUE</enabled>
+            <duration>2160000</duration>
+            <rate>
+              <timebase>25</timebase>
+              <ntsc>FALSE</ntsc>
+            </rate>
+            <start>1530</start>
+            <end>1562</end>
+            <in>901628</in>
+            <out>901660</out>
+            <file id="file-3" />
+          </clipitem>
+          <clipitem id="clipitem-23">
+            <name>CAM2_ISO.mov</name>
+            <enabled>TRUE</enabled>
+            <duration>2160000</duration>
+            <rate>
+              <timebase>25</timebase>
+              <ntsc>FALSE</ntsc>
+            </rate>
+            <start>1562</start>
+            <end>1612</end>
+            <in>901661</in>
+            <out>901711</out>
+            <file id="file-2" />
+          </clipitem>
+          <clipitem id="clipitem-24">
+            <name>CAM4_ISO.mov</name>
+            <enabled>TRUE</enabled>
+            <duration>2160000</duration>
+            <rate>
+              <timebase>25</timebase>
+              <ntsc>FALSE</ntsc>
+            </rate>
+            <start>1612</start>
+            <end>-1</end>
+            <in>901713</in>
+            <out>901816</out>
+            <file id="file-4" />
+          </clipitem>
+          <transitionitem>
+            <start>1690</start>
+            <end>1715</end>
+            <alignment>start</alignment>
+            <rate>
+              <timebase>25</timebase>
+              <ntsc>FALSE</ntsc>
+            </rate>
+            <effect>
+              <name>Cross Dissolve</name>
+              <effectid>Cross Dissolve</effectid>
+              <effectcategory>Dissolve</effectcategory>
+              <effecttype>transition</effecttype>
+              <mediatype>video</mediatype>
+              <wipecode>0</wipecode>
+              <wipeaccuracy>100</wipeaccuracy>
+              <startratio>0</startratio>
+              <endratio>1</endratio>
+              <reverse>FALSE</reverse>
+            </effect>
+          </transitionitem>
+          <clipitem id="clipitem-25">
+            <name>CAM2_ISO.mov</name>
+            <enabled>TRUE</enabled>
+            <duration>2160000</duration>
+            <rate>
+              <timebase>25</timebase>
+              <ntsc>FALSE</ntsc>
+            </rate>
+            <start>-1</start>
+            <end>-1</end>
+            <in>901789</in>
+            <out>901878</out>
+            <file id="file-2" />
+          </clipitem>
+          <transitionitem>
+            <start>1773</start>
+            <end>1779</end>
+            <alignment>start</alignment>
+            <rate>
+              <timebase>25</timebase>
+              <ntsc>FALSE</ntsc>
+            </rate>
+            <effect>
+              <name>Cross Dissolve</name>
+              <effectid>Cross Dissolve</effectid>
+              <effectcategory>Dissolve</effectcategory>
+              <effecttype>transition</effecttype>
+              <mediatype>video</mediatype>
+              <wipecode>0</wipecode>
+              <wipeaccuracy>100</wipeaccuracy>
+              <startratio>0</startratio>
+              <endratio>1</endratio>
+              <reverse>FALSE</reverse>
+            </effect>
+          </transitionitem>
+          <clipitem id="clipitem-26">
+            <name>CAM4_ISO.mov</name>
+            <enabled>TRUE</enabled>
+            <duration>2160000</duration>
+            <rate>
+              <timebase>25</timebase>
+              <ntsc>FALSE</ntsc>
+            </rate>
+            <start>-1</start>
+            <end>1821</end>
+            <in>901874</in>
+            <out>901922</out>
+            <file id="file-4" />
+          </clipitem>
+          <clipitem id="clipitem-27">
+            <name>CAM1_ISO.mov</name>
+            <enabled>TRUE</enabled>
+            <duration>2160000</duration>
+            <rate>
+              <timebase>25</timebase>
+              <ntsc>FALSE</ntsc>
+            </rate>
+            <start>1821</start>
+            <end>1878</end>
+            <in>901921</in>
+            <out>901978</out>
+            <file id="file-1" />
+          </clipitem>
+          <clipitem id="clipitem-28">
+            <name>CAM2_ISO.mov</name>
+            <enabled>TRUE</enabled>
+            <duration>2160000</duration>
+            <rate>
+              <timebase>25</timebase>
+              <ntsc>FALSE</ntsc>
+            </rate>
+            <start>1878</start>
+            <end>1883</end>
+            <in>901977</in>
+            <out>901982</out>
+            <file id="file-2" />
+          </clipitem>
+          <clipitem id="clipitem-29">
+            <name>CAM3_ISO.mov</name>
+            <enabled>TRUE</enabled>
+            <duration>2160000</duration>
+            <rate>
+              <timebase>25</timebase>
+              <ntsc>FALSE</ntsc>
+            </rate>
+            <start>1883</start>
+            <end>1987</end>
+            <in>901981</in>
+            <out>902085</out>
+            <file id="file-3" />
+          </clipitem>
+          <clipitem id="clipitem-30">
+            <name>CAM1_ISO.mov</name>
+            <enabled>TRUE</enabled>
+            <duration>2160000</duration>
+            <rate>
+              <timebase>25</timebase>
+              <ntsc>FALSE</ntsc>
+            </rate>
+            <start>1987</start>
+            <end>2033</end>
+            <in>902087</in>
+            <out>902133</out>
+            <file id="file-1" />
+          </clipitem>
+          <clipitem id="clipitem-31">
+            <name>CAM4_ISO.mov</name>
+            <enabled>TRUE</enabled>
+            <duration>2160000</duration>
+            <rate>
+              <timebase>25</timebase>
+              <ntsc>FALSE</ntsc>
+            </rate>
+            <start>2033</start>
+            <end>2116</end>
+            <in>902134</in>
+            <out>902217</out>
+            <file id="file-4" />
+          </clipitem>
+          <clipitem id="clipitem-32">
+            <name>CAM3_ISO.mov</name>
+            <enabled>TRUE</enabled>
+            <duration>2160000</duration>
+            <rate>
+              <timebase>25</timebase>
+              <ntsc>FALSE</ntsc>
+            </rate>
+            <start>2116</start>
+            <end>2127</end>
+            <in>902214</in>
+            <out>902225</out>
+            <file id="file-3" />
+          </clipitem>
+          <clipitem id="clipitem-33">
+            <name>CAM2_ISO.mov</name>
+            <enabled>TRUE</enabled>
+            <duration>2160000</duration>
+            <rate>
+              <timebase>25</timebase>
+              <ntsc>FALSE</ntsc>
+            </rate>
+            <start>2127</start>
+            <end>2165</end>
+            <in>902226</in>
+            <out>902264</out>
+            <file id="file-2" />
+          </clipitem>
+          <clipitem id="clipitem-34">
+            <name>CAM3_ISO.mov</name>
+            <enabled>TRUE</enabled>
+            <duration>2160000</duration>
+            <rate>
+              <timebase>25</timebase>
+              <ntsc>FALSE</ntsc>
+            </rate>
+            <start>2165</start>
+            <end>2216</end>
+            <in>902263</in>
+            <out>902314</out>
+            <file id="file-3" />
+          </clipitem>
+          <clipitem id="clipitem-35">
+            <name>CAM4_ISO.mov</name>
+            <enabled>TRUE</enabled>
+            <duration>2160000</duration>
+            <rate>
+              <timebase>25</timebase>
+              <ntsc>FALSE</ntsc>
+            </rate>
+            <start>2216</start>
+            <end>-1</end>
+            <in>902317</in>
+            <out>902398</out>
+            <file id="file-4" />
+          </clipitem>
+          <transitionitem>
+            <start>2291</start>
+            <end>2297</end>
+            <alignment>start</alignment>
+            <rate>
+              <timebase>25</timebase>
+              <ntsc>FALSE</ntsc>
+            </rate>
+            <effect>
+              <name>Cross Dissolve</name>
+              <effectid>Cross Dissolve</effectid>
+              <effectcategory>Dissolve</effectcategory>
+              <effecttype>transition</effecttype>
+              <mediatype>video</mediatype>
+              <wipecode>0</wipecode>
+              <wipeaccuracy>100</wipeaccuracy>
+              <startratio>0</startratio>
+              <endratio>1</endratio>
+              <reverse>FALSE</reverse>
+            </effect>
+          </transitionitem>
+          <clipitem id="clipitem-36">
+            <name>CAM1_ISO.mov</name>
+            <enabled>TRUE</enabled>
+            <duration>2160000</duration>
+            <rate>
+              <timebase>25</timebase>
+              <ntsc>FALSE</ntsc>
+            </rate>
+            <start>-1</start>
+            <end>2370</end>
+            <in>902391</in>
+            <out>902470</out>
+            <file id="file-1" />
+          </clipitem>
+          <clipitem id="clipitem-37">
+            <name>CAM4_ISO.mov</name>
+            <enabled>TRUE</enabled>
+            <duration>2160000</duration>
+            <rate>
+              <timebase>25</timebase>
+              <ntsc>FALSE</ntsc>
+            </rate>
+            <start>2370</start>
+            <end>2483</end>
+            <in>902471</in>
+            <out>902584</out>
+            <file id="file-4" />
+          </clipitem>
+          <clipitem id="clipitem-38">
+            <name>CAM3_ISO.mov</name>
+            <enabled>TRUE</enabled>
+            <duration>2160000</duration>
+            <rate>
+              <timebase>25</timebase>
+              <ntsc>FALSE</ntsc>
+            </rate>
+            <start>2483</start>
+            <end>2493</end>
+            <in>902581</in>
+            <out>902591</out>
+            <file id="file-3" />
+          </clipitem>
+          <clipitem id="clipitem-39">
+            <name>CAM4_ISO.mov</name>
+            <enabled>TRUE</enabled>
+            <duration>2160000</duration>
+            <rate>
+              <timebase>25</timebase>
+              <ntsc>FALSE</ntsc>
+            </rate>
+            <start>2493</start>
+            <end>2502</end>
+            <in>902594</in>
+            <out>902603</out>
+            <file id="file-4" />
+          </clipitem>
+          <clipitem id="clipitem-40">
+            <name>CAM1_ISO.mov</name>
+            <enabled>TRUE</enabled>
+            <duration>2160000</duration>
+            <rate>
+              <timebase>25</timebase>
+              <ntsc>FALSE</ntsc>
+            </rate>
+            <start>2502</start>
+            <end>2691</end>
+            <in>902602</in>
+            <out>902791</out>
+            <file id="file-1" />
+          </clipitem>
+          <clipitem id="clipitem-41">
+            <name>CAM4_ISO.mov</name>
+            <enabled>TRUE</enabled>
+            <duration>2160000</duration>
+            <rate>
+              <timebase>25</timebase>
+              <ntsc>FALSE</ntsc>
+            </rate>
+            <start>2691</start>
+            <end>2696</end>
+            <in>902792</in>
+            <out>902797</out>
+            <file id="file-4" />
+          </clipitem>
+          <clipitem id="clipitem-42">
+            <name>CAM3_ISO.mov</name>
+            <enabled>TRUE</enabled>
+            <duration>2160000</duration>
+            <rate>
+              <timebase>25</timebase>
+              <ntsc>FALSE</ntsc>
+            </rate>
+            <start>2696</start>
+            <end>2918</end>
+            <in>902794</in>
+            <out>903016</out>
+            <file id="file-3" />
+          </clipitem>
+          <clipitem id="clipitem-43">
+            <name>CAM4_ISO.mov</name>
+            <enabled>TRUE</enabled>
+            <duration>2160000</duration>
+            <rate>
+              <timebase>25</timebase>
+              <ntsc>FALSE</ntsc>
+            </rate>
+            <start>2918</start>
+            <end>2929</end>
+            <in>903019</in>
+            <out>903030</out>
+            <file id="file-4" />
+          </clipitem>
+          <clipitem id="clipitem-44">
+            <name>CAM3_ISO.mov</name>
+            <enabled>TRUE</enabled>
+            <duration>2160000</duration>
+            <rate>
+              <timebase>25</timebase>
+              <ntsc>FALSE</ntsc>
+            </rate>
+            <start>2929</start>
+            <end>3017</end>
+            <in>903027</in>
+            <out>903115</out>
+            <file id="file-3" />
+          </clipitem>
+          <clipitem id="clipitem-45">
+            <name>CAM1_ISO.mov</name>
+            <enabled>TRUE</enabled>
+            <duration>2160000</duration>
+            <rate>
+              <timebase>25</timebase>
+              <ntsc>FALSE</ntsc>
+            </rate>
+            <start>3017</start>
+            <end>3169</end>
+            <in>903117</in>
+            <out>903269</out>
+            <file id="file-1" />
+          </clipitem>
+          <clipitem id="clipitem-46">
+            <name>CAM3_ISO.mov</name>
+            <enabled>TRUE</enabled>
+            <duration>2160000</duration>
+            <rate>
+              <timebase>25</timebase>
+              <ntsc>FALSE</ntsc>
+            </rate>
+            <start>3169</start>
+            <end>3264</end>
+            <in>903267</in>
+            <out>903362</out>
+            <file id="file-3" />
+          </clipitem>
+          <clipitem id="clipitem-47">
+            <name>CAM2_ISO.mov</name>
+            <enabled>TRUE</enabled>
+            <duration>2160000</duration>
+            <rate>
+              <timebase>25</timebase>
+              <ntsc>FALSE</ntsc>
+            </rate>
+            <start>3264</start>
+            <end>3387</end>
+            <in>903363</in>
+            <out>903486</out>
+            <file id="file-2" />
+          </clipitem>
+          <clipitem id="clipitem-48">
+            <name>CAM4_ISO.mov</name>
+            <enabled>TRUE</enabled>
+            <duration>2160000</duration>
+            <rate>
+              <timebase>25</timebase>
+              <ntsc>FALSE</ntsc>
+            </rate>
+            <start>3387</start>
+            <end>3394</end>
+            <in>903488</in>
+            <out>903495</out>
+            <file id="file-4" />
+          </clipitem>
+          <clipitem id="clipitem-49">
+            <name>CAM1_ISO.mov</name>
+            <enabled>TRUE</enabled>
+            <duration>2160000</duration>
+            <rate>
+              <timebase>25</timebase>
+              <ntsc>FALSE</ntsc>
+            </rate>
+            <start>3394</start>
+            <end>3516</end>
+            <in>903494</in>
+            <out>903616</out>
+            <file id="file-1" />
+          </clipitem>
+          <clipitem id="clipitem-50">
+            <name>CAM3_ISO.mov</name>
+            <enabled>TRUE</enabled>
+            <duration>2160000</duration>
+            <rate>
+              <timebase>25</timebase>
+              <ntsc>FALSE</ntsc>
+            </rate>
+            <start>3516</start>
+            <end>3584</end>
+            <in>903614</in>
+            <out>903682</out>
+            <file id="file-3" />
+          </clipitem>
+          <clipitem id="clipitem-51">
+            <name>CAM1_ISO.mov</name>
+            <enabled>TRUE</enabled>
+            <duration>2160000</duration>
+            <rate>
+              <timebase>25</timebase>
+              <ntsc>FALSE</ntsc>
+            </rate>
+            <start>3584</start>
+            <end>-1</end>
+            <in>903684</in>
+            <out>903825</out>
+            <file id="file-1" />
+          </clipitem>
+          <transitionitem>
+            <start>3700</start>
+            <end>3725</end>
+            <alignment>start</alignment>
+            <rate>
+              <timebase>25</timebase>
+              <ntsc>FALSE</ntsc>
+            </rate>
+            <effect>
+              <name>Cross Dissolve</name>
+              <effectid>Cross Dissolve</effectid>
+              <effectcategory>Dissolve</effectcategory>
+              <effecttype>transition</effecttype>
+              <mediatype>video</mediatype>
+              <wipecode>0</wipecode>
+              <wipeaccuracy>100</wipeaccuracy>
+              <startratio>0</startratio>
+              <endratio>1</endratio>
+              <reverse>FALSE</reverse>
+            </effect>
+          </transitionitem>
+          <clipitem id="clipitem-52">
+            <name>CAM3_ISO.mov</name>
+            <enabled>TRUE</enabled>
+            <duration>2160000</duration>
+            <rate>
+              <timebase>25</timebase>
+              <ntsc>FALSE</ntsc>
+            </rate>
+            <start>-1</start>
+            <end>3777</end>
+            <in>903798</in>
+            <out>903875</out>
+            <file id="file-3" />
+          </clipitem>
+          <clipitem id="clipitem-53">
+            <name>CAM1_ISO.mov</name>
+            <enabled>TRUE</enabled>
+            <duration>2160000</duration>
+            <rate>
+              <timebase>25</timebase>
+              <ntsc>FALSE</ntsc>
+            </rate>
+            <start>3777</start>
+            <end>3784</end>
+            <in>903877</in>
+            <out>903884</out>
+            <file id="file-1" />
+          </clipitem>
+          <clipitem id="clipitem-54">
+            <name>CAM3_ISO.mov</name>
+            <enabled>TRUE</enabled>
+            <duration>2160000</duration>
+            <rate>
+              <timebase>25</timebase>
+              <ntsc>FALSE</ntsc>
+            </rate>
+            <start>3784</start>
+            <end>3792</end>
+            <in>903882</in>
+            <out>903890</out>
+            <file id="file-3" />
+          </clipitem>
+          <clipitem id="clipitem-55">
+            <name>CAM4_ISO.mov</name>
+            <enabled>TRUE</enabled>
+            <duration>2160000</duration>
+            <rate>
+              <timebase>25</timebase>
+              <ntsc>FALSE</ntsc>
+            </rate>
+            <start>3792</start>
+            <end>4014</end>
+            <in>903893</in>
+            <out>904115</out>
+            <file id="file-4" />
+          </clipitem>
+          <clipitem id="clipitem-56">
+            <name>CAM1_ISO.mov</name>
+            <enabled>TRUE</enabled>
+            <duration>2160000</duration>
+            <rate>
+              <timebase>25</timebase>
+              <ntsc>FALSE</ntsc>
+            </rate>
+            <start>4014</start>
+            <end>4076</end>
+            <in>904114</in>
+            <out>904176</out>
+            <file id="file-1" />
+          </clipitem>
+          <clipitem id="clipitem-57">
+            <name>CAM2_ISO.mov</name>
+            <enabled>TRUE</enabled>
+            <duration>2160000</duration>
+            <rate>
+              <timebase>25</timebase>
+              <ntsc>FALSE</ntsc>
+            </rate>
+            <start>4076</start>
+            <end>4106</end>
+            <in>904175</in>
+            <out>904205</out>
+            <file id="file-2" />
+          </clipitem>
+          <clipitem id="clipitem-58">
+            <name>CAM1_ISO.mov</name>
+            <enabled>TRUE</enabled>
+            <duration>2160000</duration>
+            <rate>
+              <timebase>25</timebase>
+              <ntsc>FALSE</ntsc>
+            </rate>
+            <start>4106</start>
+            <end>4188</end>
+            <in>904206</in>
+            <out>904288</out>
+            <file id="file-1" />
+          </clipitem>
+          <clipitem id="clipitem-59">
+            <name>CAM2_ISO.mov</name>
+            <enabled>TRUE</enabled>
+            <duration>2160000</duration>
+            <rate>
+              <timebase>25</timebase>
+              <ntsc>FALSE</ntsc>
+            </rate>
+            <start>4188</start>
+            <end>4375</end>
+            <in>904287</in>
+            <out>904474</out>
+            <file id="file-2" />
+          </clipitem>
+          <enabled>TRUE</enabled>
+          <locked>FALSE</locked>
+        </track>
+      </video>
+    </media>
+    <marker>
+      <name>Highlight</name>
+      <comment />
+      <in>61</in>
+      <out>-1</out>
+    </marker>
+    <marker>
+      <name>DVE</name>
+      <comment>Kameras 1, 2, 3: mehr als zwei Kameras rot, nicht abbildbar</comment>
+      <in>106</in>
+      <out>146</out>
+    </marker>
+    <marker>
+      <name>Sonstiges</name>
+      <comment />
+      <in>233</in>
+      <out>-1</out>
+    </marker>
+    <marker>
+      <name>Sehr gut</name>
+      <comment />
+      <in>250</in>
+      <out>-1</out>
+    </marker>
+    <marker>
+      <name>Audio-Fehler</name>
+      <comment />
+      <in>700</in>
+      <out>-1</out>
+    </marker>
+    <marker>
+      <name>Highlight</name>
+      <comment />
+      <in>910</in>
+      <out>-1</out>
+    </marker>
+    <marker>
+      <name>Schlecht</name>
+      <comment />
+      <in>1887</in>
+      <out>-1</out>
+    </marker>
+    <marker>
+      <name>Audio-Fehler</name>
+      <comment />
+      <in>1994</in>
+      <out>-1</out>
+    </marker>
+    <marker>
+      <name>DVE</name>
+      <comment>Kameras 1, 2, 3: mehr als zwei Kameras rot, nicht abbildbar</comment>
+      <in>2552</in>
+      <out>2573</out>
+    </marker>
+    <marker>
+      <name>Audio-Fehler</name>
+      <comment />
+      <in>2926</in>
+      <out>-1</out>
+    </marker>
+    <marker>
+      <name>Highlight</name>
+      <comment />
+      <in>2932</in>
+      <out>-1</out>
+    </marker>
+    <marker>
+      <name>DVE</name>
+      <comment>Kameras 1, 2, 3: mehr als zwei Kameras rot, nicht abbildbar</comment>
+      <in>3067</in>
+      <out>3089</out>
+    </marker>
+    <marker>
+      <name>Highlight</name>
+      <comment />
+      <in>3790</in>
+      <out>-1</out>
+    </marker>
+    <marker>
+      <name>Audio-Fehler</name>
+      <comment />
+      <in>3796</in>
+      <out>-1</out>
+    </marker>
+    <marker>
+      <name>Sehr gut</name>
+      <comment />
+      <in>4091</in>
+      <out>-1</out>
+    </marker>
+    <marker>
+      <name>Highlight</name>
+      <comment />
+      <in>4126</in>
+      <out>-1</out>
+    </marker>
+    <marker>
+      <name>Highlight</name>
+      <comment />
+      <in>4193</in>
+      <out>-1</out>
+    </marker>
+  </sequence>
+</xmeml>

@@ -1,0 +1,14 @@
+Heading
+FIELD_DELIM	TABS
+VIDEO_FORMAT	1080
+AUDIO_FORMAT	48khz
+FPS	25
+
+Column
+Name	Tape	Start	End	Tracks	Comments
+
+Data
+CAM1_ISO.mov	CAM1	10:00:04:00	10:02:59:00	V	Kamera 1, Offset +0 Frames
+CAM2_ISO.mov	CAM2	10:00:03:24	10:02:58:24	V	Kamera 2, Offset -1 Frames
+CAM3_ISO.mov	CAM3	10:00:03:23	10:02:58:23	V	Kamera 3, Offset -2 Frames
+CAM4_ISO.mov	CAM4	10:00:04:01	10:02:59:01	V	Kamera 4, Offset +1 Frames

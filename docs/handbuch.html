@@ -1,0 +1,495 @@
+<!doctype html>
+<html lang="de">
+<head>
+<meta charset="utf-8">
+<title>EDL-Elch Handbuch</title>
+<style>
+@page { size: A4; margin: 22mm 19mm 20mm 19mm;
+  @bottom-left { content: "EDL-Elch Handbuch, Version 0.1.0"; font: 8pt "Helvetica Neue", Helvetica, Arial, sans-serif; color: #666; }
+  @bottom-right { content: counter(page); font: 8pt "Helvetica Neue", Helvetica, Arial, sans-serif; color: #666; } }
+@page :first { @bottom-left { content: ""; } @bottom-right { content: ""; } }
+* { box-sizing: border-box; }
+body { font: 10pt/1.45 "Helvetica Neue", Helvetica, Arial, sans-serif; color: #1a1a1a; margin: 0; }
+h1 { font-size: 20pt; font-weight: 600; margin: 0 0 10pt; break-before: page; break-after: avoid; border-bottom: 1.5pt solid #1a1a1a; padding-bottom: 5pt; }
+h2 { font-size: 13pt; font-weight: 600; margin: 16pt 0 5pt; break-after: avoid; }
+h3 { font-size: 10.5pt; font-weight: 600; margin: 12pt 0 3pt; break-after: avoid; }
+p { margin: 0 0 6pt; }
+ul, ol { margin: 0 0 7pt; padding-left: 16pt; }
+li { margin-bottom: 2.5pt; }
+table { border-collapse: collapse; width: 100%; margin: 5pt 0 10pt; font-size: 9pt; break-inside: avoid; }
+th { text-align: left; font-weight: 600; border-bottom: 1pt solid #1a1a1a; padding: 3pt 6pt 3pt 0; vertical-align: bottom; }
+td { border-bottom: 0.4pt solid #bbb; padding: 3pt 6pt 3pt 0; vertical-align: top; }
+code, .mono { font: 8.6pt Menlo, Consolas, monospace; }
+code { background: #f0f0ee; padding: 0.5pt 3pt; border-radius: 2pt; }
+pre { font: 8.4pt/1.35 Menlo, Consolas, monospace; background: #f0f0ee; padding: 6pt 8pt; margin: 4pt 0 9pt; white-space: pre-wrap; break-inside: avoid; }
+figure { margin: 8pt 0 11pt; break-inside: avoid; }
+figure img, figure svg { width: 100%; display: block; border: 0.5pt solid #999; }
+figure.narrow img { width: 78%; }
+figcaption { font-size: 8.5pt; color: #444; margin-top: 3pt; }
+.note { border-left: 3pt solid #1a1a1a; padding: 4pt 0 4pt 9pt; margin: 7pt 0 10pt; break-inside: avoid; }
+.state { font-size: 8.5pt; font-weight: 600; text-transform: uppercase; letter-spacing: .04em; }
+.title { height: 235mm; display: flex; flex-direction: column; justify-content: space-between; }
+.title h1 { break-before: auto; font-size: 38pt; border: 0; margin: 60mm 0 6pt; padding: 0; }
+.title .sub { font-size: 14pt; max-width: 130mm; }
+.title .meta { font-size: 9.5pt; color: #444; }
+.toc { columns: 2; column-gap: 12mm; font-size: 9.5pt; }
+.toc p { margin: 0 0 3pt; break-inside: avoid; }
+.toc .l1 { font-weight: 600; margin-top: 6pt; }
+.keys td:first-child, .keys th:first-child { white-space: nowrap; }
+.steps li { margin-bottom: 4pt; }
+</style>
+</head>
+<body>
+
+<div class="title">
+  <div>
+    <h1>EDL-Elch</h1>
+    <p class="sub">Schnitte und Marker einer Live-Produktion gegen LTC protokollieren und als Schnittliste an Premiere, Avid, Resolve und Final Cut übergeben.</p>
+  </div>
+  <div class="meta">
+    <p>Handbuch: Aufbau, Bedienung, Funktionsweise, Import in die Schnittprogramme</p>
+    <p>Version 0.1.0, Stand 12. November 2026</p>
+  </div>
+</div>
+
+<h1>Inhalt</h1>
+<div class="toc">
+  <p class="l1">1 Überblick</p>
+  <p class="l1">2 Installation</p><p>2.1 Mac-App</p><p>2.2 Aus dem Quelltext</p><p>2.3 Ohne Fenster, zum Beispiel Raspberry Pi</p>
+  <p class="l1">3 Aufbau und Verkabelung</p>
+  <p class="l1">4 Einrichtung</p><p>4.1 Session</p><p>4.2 Timecode</p><p>4.3 Quelle für das Programmsignal</p><p>4.4 Kameras und Offsets</p><p>4.5 Blenden und Marker</p>
+  <p class="l1">5 Aufnahme</p><p>5.1 Die Anzeige</p><p>5.2 Ablauf einer Produktion</p><p>5.3 Marker und Stream Deck</p>
+  <p class="l1">6 Wie EDL-Elch arbeitet</p><p>6.1 Timecode lesen</p><p>6.2 Schnitte erkennen</p><p>6.3 Blenden und DVE</p><p>6.4 Offsets</p><p>6.5 Datensicherheit</p>
+  <p class="l1">7 Export</p>
+  <p class="l1">8 Import in die Schnittprogramme</p><p>8.1 Adobe Premiere Pro</p><p>8.2 DaVinci Resolve</p><p>8.3 Avid Media Composer</p><p>8.4 Final Cut Pro</p>
+  <p class="l1">9 Probelauf ohne Technik</p>
+  <p class="l1">10 Fehlersuche</p>
+  <p class="l1">11 Referenz</p><p>11.1 Startoptionen</p><p>11.2 Adressen der Schnittstelle</p><p>11.3 Dateien und Ordner</p><p>11.4 Grenzen und Prüfstand</p>
+</div>
+
+<h1>1 Überblick</h1>
+<p>Bei einer Live-Produktion mit mehreren Kameras entsteht der Schnitt am Bildmischer. Wer die Kameras einzeln aufzeichnet (ISO), will diesen Schnitt später im Schnittprogramm wiederhaben, um ihn zu korrigieren. EDL-Elch schreibt dafür während der Produktion mit, welche Kamera wann auf Sendung war.</p>
+<ul>
+  <li>Der <b>Timecode</b> kommt als LTC über einen Audio-Eingang, zum Beispiel einer Focusrite. Jeder Schnitt und jeder Marker bekommt den Timecode, der in diesem Moment anlag.</li>
+  <li>Das <b>Programmsignal</b> meldet der Bildmischer: über TSL-Tally im Netzwerk, direkt von einem Blackmagic ATEM oder von Hand.</li>
+  <li>Die <b>Redaktion</b> setzt Marker mit fünf frei benennbaren Typen, per Tastatur, Klick oder Stream Deck.</li>
+  <li>Am Ende gibt EDL-Elch <b>Schnittlisten</b> aus: EDL, FCP-7-XML, FCPXML, ALE und Marker-Listen. Im Schnittprogramm liegt dann der Live-Schnitt auf der Timeline, verknüpft mit den ISO-Aufnahmen.</li>
+</ul>
+<figure>
+<svg viewBox="0 0 760 330" xmlns="http://www.w3.org/2000/svg" font-family="Helvetica Neue, Helvetica, Arial, sans-serif" font-size="12">
+  <rect width="760" height="330" fill="#fff"/>
+  <g fill="#f0f0ee" stroke="#1a1a1a" stroke-width="1">
+    <rect x="20" y="24" width="150" height="44"/><rect x="20" y="104" width="150" height="44"/>
+    <rect x="20" y="184" width="150" height="44"/><rect x="20" y="264" width="150" height="44"/>
+    <rect x="232" y="24" width="130" height="44"/>
+    <rect x="590" y="104" width="150" height="124"/>
+    <rect x="232" y="264" width="130" height="44"/>
+  </g>
+  <rect x="412" y="84" width="130" height="164" fill="#1a1a1a"/>
+  <g text-anchor="middle">
+    <text x="95" y="43">Timecode-Generator</text><text x="95" y="58" font-size="10" fill="#555">LTC</text>
+    <text x="95" y="123">Bildmischer</text><text x="95" y="138" font-size="10" fill="#555">Tally</text>
+    <text x="95" y="203">Stream Deck, Tastatur</text><text x="95" y="218" font-size="10" fill="#555">Marker</text>
+    <text x="95" y="283">Kameras</text><text x="95" y="298" font-size="10" fill="#555">Bildsignale</text>
+    <text x="297" y="43">Soundkarte</text><text x="297" y="58" font-size="10" fill="#555">Audio-Eingang</text>
+    <text x="297" y="283">ISO-Recorder</text><text x="297" y="298" font-size="10" fill="#555">gleicher Timecode</text>
+    <text x="477" y="160" fill="#fff" font-size="15" font-weight="600">EDL-Elch</text>
+    <text x="477" y="180" fill="#ccc" font-size="10">protokolliert Schnitte</text><text x="477" y="193" fill="#ccc" font-size="10">und Marker</text>
+    <text x="665" y="150" font-weight="600">Schnittprogramm</text>
+    <text x="665" y="170" font-size="10" fill="#555">Premiere, Avid,</text><text x="665" y="183" font-size="10" fill="#555">Resolve, Final Cut</text>
+  </g>
+  <g stroke="#1a1a1a" stroke-width="1.2" fill="none" marker-end="url(#a)">
+    <path d="M170 46 H232"/><path d="M362 46 H477 V84"/>
+    <path d="M170 126 H412"/><path d="M170 206 H412"/>
+    <path d="M170 286 H232"/><path d="M362 286 H665 V228"/>
+    <path d="M542 166 H590"/>
+  </g>
+  <g font-size="10" fill="#555">
+    <text x="262" y="120">TSL über Netzwerk oder ATEM</text><text x="262" y="200">Adresse oder Taste</text>
+    <text x="566" y="184" text-anchor="middle" font-size="9">EDL, XML</text><text x="470" y="280">ISO-Dateien</text>
+  </g>
+  <defs><marker id="a" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto"><path d="M0 0 L10 5 L0 10 z" fill="#1a1a1a"/></marker></defs>
+</svg>
+<figcaption>Signalfluss. EDL-Elch braucht nur den Timecode und die Tally-Meldungen, keine Bildsignale.</figcaption>
+</figure>
+<p>Entscheidend ist, dass die ISO-Aufnahmen <b>denselben Timecode</b> tragen wie das LTC-Signal, das EDL-Elch liest. Dann findet das Schnittprogramm über den Timecode das richtige Bild.</p>
+
+<h1>2 Installation</h1>
+<h2>2.1 Mac-App</h2>
+<p>Im Repository liegt unter <code>release/EDL-Elch-macOS-arm64.zip</code> ein fertig gebautes Programm für Macs mit Apple-Chip. Es enthält Python und alle Bibliotheken, es muss nichts weiter installiert werden.</p>
+<ol class="steps">
+  <li>ZIP entpacken und <b>EDL-Elch.app</b> in den Ordner „Programme“ ziehen.</li>
+  <li>Beim ersten Start meldet macOS, die App stamme von einem nicht verifizierten Entwickler. Die App ist nicht bei Apple signiert. Einmal freigeben: <b>Systemeinstellungen &gt; Datenschutz &amp; Sicherheit</b>, ganz unten bei EDL-Elch auf <b>Dennoch öffnen</b>. Alternativ im Terminal: <code>xattr -dr com.apple.quarantine /Applications/EDL-Elch.app</code></li>
+  <li>macOS fragt nach dem <b>Mikrofon</b>. Erlauben, denn der LTC kommt über einen Audio-Eingang. Ohne die Erlaubnis liefert die Soundkarte nur Stille.</li>
+  <li>Je nach System fragt macOS außerdem nach dem Zugriff auf das <b>lokale Netzwerk</b> (für TSL und ATEM) und auf den Ordner <b>Dokumente</b> (dort liegen Datenbank und Exporte).</li>
+</ol>
+<p>Die App öffnet ein Fenster. Dieselbe Oberfläche ist gleichzeitig im Browser unter <code>http://127.0.0.1:8765/</code> erreichbar.</p>
+
+<h2>2.2 Aus dem Quelltext</h2>
+<p>Voraussetzung ist Python 3.10 oder neuer. Das Startskript richtet beim ersten Aufruf eine eigene Umgebung im Ordner <code>.venv</code> ein und lädt die Bibliotheken.</p>
+<pre>git clone git@gitlab.mcsteam.net:mmathy/edl-elch.git
+cd edl-elch
+./start.sh</pre>
+<p>Die App selbst baut <code>packaging/build_mac.sh</code>. Das Ergebnis liegt danach unter <code>release/</code>.</p>
+
+<h2>2.3 Ohne Fenster, zum Beispiel Raspberry Pi</h2>
+<p>Mit <code>./start.sh --headless --host 0.0.0.0</code> läuft nur die Web-Oberfläche. Sie ist dann von jedem Rechner im Netz unter <code>http://&lt;Adresse&gt;:8765/</code> bedienbar. Es gibt keine Anmeldung, deshalb nur im Produktionsnetz verwenden. Unter Linux wird zusätzlich das Paket <code>libportaudio2</code> gebraucht. Auf einem Raspberry Pi ist EDL-Elch noch nicht erprobt.</p>
+
+<h1>3 Aufbau und Verkabelung</h1>
+<table>
+  <tr><th style="width:26%">Verbindung</th><th>Was zu beachten ist</th></tr>
+  <tr><td>LTC an die Soundkarte</td><td>Ausgang des Timecode-Generators auf einen Line-Eingang. Pegel so einstellen, dass die Anzeige in EDL-Elch zwischen etwa −20 und −6 dBFS liegt. Keine Klangbearbeitung, kein Limiter, kein Rauschfilter auf diesem Kanal. Die Polarität ist egal.</td></tr>
+  <tr><td>Bildmischer an das Netzwerk</td><td>Der Mischer sendet TSL UMD an die Adresse des Rechners. Port und Protokoll müssen zu den Einstellungen in EDL-Elch passen. Über UDP funktioniert die automatische Erkennung des Protokolls, über TCP das Protokoll fest einstellen.</td></tr>
+  <tr><td>ISO-Recorder</td><td>Jede Kamera wird einzeln aufgezeichnet. Der Recorder schreibt denselben Timecode in die Datei, der als LTC bei EDL-Elch ankommt.</td></tr>
+  <tr><td>Stream Deck</td><td>Optional, für Marker und Start/Stopp. Es ruft Adressen von EDL-Elch auf, siehe Abschnitt 5.3.</td></tr>
+</table>
+<div class="note">Wenn eine Kamera über einen Framesynchronizer oder eine Wandlerkarte läuft, kommt ihr Bild am Mischer später an als auf dem ISO-Recorder. Diese Laufzeit gleicht der Offset der Kamera aus, siehe Abschnitt 4.4.</div>
+
+<h1>4 Einrichtung</h1>
+<p>Alle Einstellungen liegen im Reiter <b>Einrichtung</b>. Die obere Reihe (Session, Timecode, Quelle) gilt für das Programm, der untere Block (Kameras, Offsets, Marker) gehört zur Session und wird mit ihr gespeichert.</p>
+<figure><img src="bilder/oberflaeche-setup.png" alt="Reiter Einrichtung">
+<figcaption>Reiter „Einrichtung“. Im Bild ist als Audio-Eingang ein virtuelles Kabel gewählt, weil die Aufnahme aus einem Probelauf stammt.</figcaption></figure>
+
+<h2>4.1 Session</h2>
+<p>Eine Session ist eine Produktion: ein Name, eine Kameraliste, alle Schnitte und Marker. <b>Neue Session anlegen</b> übernimmt Kameras, Offsets und Marker der aktuellen Session als Vorlage. Über die Liste lassen sich ältere Sessions wieder öffnen, um sie erneut zu exportieren. Der Name der Session wird zum Namen der Sequenz und der Exportdateien.</p>
+
+<h2>4.2 Timecode</h2>
+<table>
+  <tr><th style="width:26%">Feld</th><th>Bedeutung</th></tr>
+  <tr><td>Audio-Eingang</td><td>Die Soundkarte, an der das LTC anliegt. „Neu suchen“ liest die Geräteliste erneut ein, wenn die Karte erst später angesteckt wurde.</td></tr>
+  <tr><td>Kanal mit LTC</td><td>Der Eingang der Karte, auf dem das LTC liegt.</td></tr>
+  <tr><td>Bildrate</td><td>„Automatisch aus dem LTC“ misst die Bildrate und liest das Drop-Frame-Bit. Erkannt werden 23,976, 24, 25, 29,97 (mit und ohne Drop-Frame) und 30 Bilder. Eine feste Vorgabe ist nur nötig, wenn die Erkennung nicht passt.</td></tr>
+</table>
+<p>Geändert wird erst mit <b>Eingang und Quelle übernehmen</b>. Während einer laufenden Aufnahme sind diese Einstellungen gesperrt.</p>
+
+<h2>4.3 Quelle für das Programmsignal</h2>
+<table>
+  <tr><th style="width:26%">Art</th><th>Verwendung</th></tr>
+  <tr><td>TSL UMD Tally</td><td>Der übliche Weg. EDL-Elch lauscht auf dem eingestellten Port und wertet aus, welche Anzeigen rot sind.</td></tr>
+  <tr><td>Blackmagic ATEM</td><td>IP-Adresse und M/E eintragen. EDL-Elch liest den Program-Bus direkt. Mit einem echten ATEM noch nicht erprobt.</td></tr>
+  <tr><td>Manuell</td><td>Schnitt per Klick auf eine Kamerakachel oder über die Adresse <code>/api/cut/&lt;Eingang&gt;</code>.</td></tr>
+  <tr><td>Simulator</td><td>Schaltet zufällig um. Nur zum Ausprobieren der Oberfläche.</td></tr>
+</table>
+<h3>Einstellungen für TSL</h3>
+<table>
+  <tr><th style="width:26%">Feld</th><th>Bedeutung</th></tr>
+  <tr><td>Übertragung, Port</td><td>UDP oder TCP und der Port, an den der Mischer sendet. Voreinstellung 9800.</td></tr>
+  <tr><td>Protokoll</td><td>V3.1, V4.0 oder V5.0. „Automatisch erkennen“ ist über UDP in Ordnung. Über TCP fest einstellen: Die automatische Erkennung kann dort ein einzelnes V3.1-Paket erst nach 0,1 Sekunden zuordnen, der Schnitt bekäme einen bis zu drei Bilder zu späten Timecode.</td></tr>
+  <tr><td>TSL-Adresse von Eingang 1</td><td>Manche Mischer zählen die Anzeigen ab 0, andere ab 1. Hier steht die Adresse, die zu Kamera-Eingang 1 gehört.</td></tr>
+  <tr><td>Programm-Tally bei V3.1</td><td>V3.1 kennt vier Tally-Bits ohne Farbe. Hier steht, welches davon „auf Sendung“ bedeutet, meist Tally 1. Bei V4.0 und V5.0 gilt eine Anzeige als auf Sendung, sobald eine ihrer Lampen rot ist.</td></tr>
+</table>
+
+<h2>4.4 Kameras und Offsets</h2>
+<table>
+  <tr><th style="width:26%">Spalte</th><th>Bedeutung</th></tr>
+  <tr><td>Eingang</td><td>Nummer des Eingangs am Mischer, so wie sie über Tally gemeldet wird.</td></tr>
+  <tr><td>Name</td><td>Anzeigename in EDL-Elch.</td></tr>
+  <tr><td>Reel / Bandname</td><td>Steht in der EDL als Quelle. Avid und Resolve ordnen darüber die Medien zu. Leerzeichen werden durch Unterstriche ersetzt, für strenge CMX-Listen höchstens 8 Zeichen verwenden.</td></tr>
+  <tr><td>Clipname oder Datei</td><td>Name der ISO-Datei dieser Kamera, zum Beispiel <span class="mono">CAM1_ISO.mov</span>. Premiere findet darüber beim Verknüpfen die übrigen Dateien selbst.</td></tr>
+  <tr><td>Offset (Frames)</td><td>Verschiebt den Quell-Timecode dieser Kamera gegenüber dem Programm.</td></tr>
+</table>
+<h3>Offset einer Kamera</h3>
+<p>Der Offset beantwortet die Frage: Welches Bild der ISO-Aufnahme war im Moment des Schnitts im Programm zu sehen? Ohne Laufzeit ist es das Bild mit demselben Timecode, der Offset ist 0. Kommt Kamera 3 über einen Framesynchronizer zwei Bilder später am Mischer an, zeigt das Programm ein Bild, das in der ISO-Aufnahme zwei Bilder früher liegt. Der Offset ist dann <b>−2</b>.</p>
+<p>Der Schnittpunkt im Programm bleibt dabei, wo er ist. Nur der Quell-Timecode der Kamera verschiebt sich. Offsets lassen sich auch nach der Aufnahme noch ändern, sie werden erst beim Export eingerechnet.</p>
+<h3>Globaler Offset</h3>
+<p>Er verschiebt alle Schnitte und gleicht die Laufzeit zwischen Mischer und Rechner aus: Netzwerk, Verarbeitung im Mischer, Latenz der Soundkarte. Positiv legt alle Schnitte später, negativ früher.</p>
+<h3>Offsets ermitteln</h3>
+<ol class="steps">
+  <li>Zusätzlich zum ISO den Programmausgang des Mischers aufzeichnen, mit demselben Timecode.</li>
+  <li>Eine kurze Probe mit einigen harten Schnitten fahren und exportieren.</li>
+  <li>Im Schnittprogramm die Programm-Aufnahme unter die importierte Sequenz legen. Liegen alle Schnitte gleichmäßig um einige Bilder daneben, ist das der globale Offset.</li>
+  <li>An einem Schnitt auf jede Kamera das Bild der Sequenz mit dem Programm vergleichen. Die verbleibende Abweichung in Bildern ist der Offset dieser Kamera.</li>
+</ol>
+
+<h2>4.5 Blenden und Marker</h2>
+<table>
+  <tr><th style="width:26%">Feld</th><th>Bedeutung</th></tr>
+  <tr><td>Blende ab (Frames)</td><td>Sind zwei Kameras kürzer gleichzeitig rot als dieser Wert, gilt der Wechsel als harter Schnitt. Voreinstellung 2.</td></tr>
+  <tr><td>Längste Blende (Sekunden)</td><td>Sind zwei Kameras länger rot, ist das vermutlich ein Bild-im-Bild. Dann bleibt es beim harten Schnitt, und die Markerliste bekommt einen Hinweis. Voreinstellung 10, mit 0 abschaltbar.</td></tr>
+  <tr><td>Marker, Taste 1 bis 5</td><td>Bezeichnung und Farbe der fünf Markertypen.</td></tr>
+</table>
+<p>Mit <b>Session, Kameras und Marker speichern</b> wird der untere Block übernommen.</p>
+
+<h1>5 Aufnahme</h1>
+<figure><img src="bilder/oberflaeche-rec.png" alt="Reiter Aufnahme">
+<figcaption>Reiter „Aufnahme“ während eines Probelaufs. Kamera 4 ist auf Sendung, in der Markerliste steht ein DVE-Hinweis.</figcaption></figure>
+
+<h2>5.1 Die Anzeige</h2>
+<table>
+  <tr><th style="width:26%">Element</th><th>Bedeutung</th></tr>
+  <tr><td>Timecode</td><td>Der Timecode, den EDL-Elch gerade führt. Weiß: LTC verriegelt. Gelb: Freilauf. Grau: Rechnerzeit.</td></tr>
+  <tr><td>Zeile darunter</td><td>Zustand der Uhr, Pegel am LTC-Eingang, Gerät und Kanal. Springt der Timecode im Betrieb, wird die Zahl der Sprünge angezeigt.</td></tr>
+  <tr><td>Kamerakacheln</td><td>Name, Reel, Eingang und Offset. Rot ist die Kamera auf Sendung. Darunter steht, was die Quelle zuletzt gemeldet hat.</td></tr>
+  <tr><td>Schnittliste</td><td>Neuester Clip oben. Record In und Out sind der Timecode im Programm, Source In der Timecode in der ISO-Aufnahme samt Offset. „Blende 12 F“ kennzeichnet eine weiche Blende.</td></tr>
+  <tr><td>Markerliste</td><td>Marker der Redaktion mit Notizfeld. Rot sind Hinweise des Programms, etwa DVE.</td></tr>
+  <tr><td>Oben rechts</td><td>Zwei Punkte für Timecode und Quelle. Grün heißt verriegelt beziehungsweise verbunden.</td></tr>
+</table>
+<h3>Die drei Zustände der Uhr</h3>
+<table>
+  <tr><th style="width:26%">Zustand</th><th>Bedeutung</th></tr>
+  <tr><td>LTC verriegelt</td><td>LTC liegt an und ist plausibel. Der Normalfall.</td></tr>
+  <tr><td>Freilauf</td><td>LTC war da und fehlt gerade. Die Uhr läuft mit der Bildrate weiter, Schnitte werden weiter protokolliert und in der Liste als „Freilauf“ markiert.</td></tr>
+  <tr><td>Rechnerzeit</td><td>Seit dem Start lag noch nie LTC an. EDL-Elch nimmt die Tageszeit des Rechners. Nur zum Ausprobieren brauchbar.</td></tr>
+</table>
+
+<h2>5.2 Ablauf einer Produktion</h2>
+<ol class="steps">
+  <li>Vor der Produktion eine <b>neue Session</b> anlegen und benennen. Kameras, Reels, Dateinamen und Offsets prüfen.</li>
+  <li>Kontrollieren, dass oben rechts beide Punkte grün sind und der Timecode mit dem der Recorder übereinstimmt.</li>
+  <li>Am Mischer einmal durch alle Kameras schalten. Jede Kachel muss an der richtigen Stelle rot werden.</li>
+  <li><b>Aufnahme starten.</b> Ab jetzt wird jeder Wechsel des Programms gespeichert. Der erste Clip beginnt mit dem Start auf der Kamera, die gerade auf Sendung ist.</li>
+  <li>Während der Produktion Marker setzen. Notizen lassen sich in der Markerliste nachtragen.</li>
+  <li><b>Aufnahme stoppen.</b> Mehrere Abschnitte in einer Session sind möglich. Zwischen ihnen bleibt in der Sequenz eine Lücke, weil der Timecode weitergelaufen ist.</li>
+  <li>Im Reiter <b>Export</b> die Dateien für das Schnittprogramm schreiben.</li>
+</ol>
+<div class="note">Eine Session verträgt nur eine Bildrate. Wechselt sie zwischen zwei Abschnitten, verlangt EDL-Elch eine neue Session.</div>
+
+<h2>5.3 Marker und Stream Deck</h2>
+<p>Marker werden nur während einer laufenden Aufnahme angenommen. Es gibt drei Wege:</p>
+<ul>
+  <li><b>Tasten 1 bis 5</b>, solange das Fenster von EDL-Elch im Vordergrund ist und der Reiter „Aufnahme“ offen.</li>
+  <li><b>Klick</b> auf die Marker-Schaltflächen.</li>
+  <li><b>Adresse aufrufen.</b> Das funktioniert auch, wenn das Fenster nicht im Vordergrund ist, und von anderen Geräten im Netz.</li>
+</ul>
+<p>Im Stream Deck die Aktion <b>Website</b> verwenden und <b>GET-Anfrage im Hintergrund</b> anhaken:</p>
+<table class="keys">
+  <tr><th>Adresse</th><th>Wirkung</th></tr>
+  <tr><td><code>http://127.0.0.1:8765/api/marker/1</code> bis <code>/5</code></td><td>Marker des Typs 1 bis 5 setzen. Mit <code>?note=Text</code> gleich mit Notiz.</td></tr>
+  <tr><td><code>http://127.0.0.1:8765/api/record/toggle</code></td><td>Aufnahme starten oder stoppen. Getrennt: <code>/start</code> und <code>/stop</code>.</td></tr>
+  <tr><td><code>http://127.0.0.1:8765/api/cut/3</code></td><td>Schnitt auf Eingang 3, für die Quelle „Manuell“.</td></tr>
+</table>
+<p>Die fertigen Adressen stehen auch im Reiter „Export“ unter „Stream Deck und andere Steuerungen“.</p>
+
+<h1>6 Wie EDL-Elch arbeitet</h1>
+<h2>6.1 Timecode lesen</h2>
+<p>LTC ist ein Audiosignal, das je Bild 80 Bit überträgt: Stunden, Minuten, Sekunden, Bildnummer und ein festes Synchronwort am Ende. EDL-Elch sucht im Signal die Flanken, liest daraus die Bits und erkennt am Synchronwort das Ende jedes Bildes. Aus dem Abstand der Synchronwörter ergibt sich die Bildrate.</p>
+<p>Eine <b>Master-Clock</b> ordnet jedem Zeitpunkt der Rechneruhr einen Timecode zu. Jedes gelesene LTC-Bild führt sie nach. Zwischen zwei Bildern und bei einem Ausfall läuft sie mit der Bildrate weiter. Ein einzelnes gestörtes Bild wird übergangen. Erst wenn drei Bilder in Folge einen anderen Timecode melden, übernimmt die Uhr den neuen Stand. Die Bildrate wechselt erst, wenn 15 Bilder in Folge dafür sprechen.</p>
+
+<h2>6.2 Schnitte erkennen</h2>
+<p>Jeder Eingang, also Tally, ATEM, Tastatur oder Adresse, nimmt beim Eintreffen eines Ereignisses sofort die Rechnerzeit. Erst danach wird sie über die Master-Clock in Timecode umgerechnet. So kann kein Eingang das Lesen des Timecodes aufhalten, und die Verarbeitungszeit verfälscht den Zeitstempel nicht.</p>
+<p>Ein Mischer meldet einen Wechsel als mehrere Anzeigen kurz nacheinander: die neue Kamera rot, die alte aus. EDL-Elch stempelt die erste dieser Meldungen und bewertet den Stand 20 Millisekunden später. Sonst sähe ein harter Schnitt für einen Augenblick wie eine Blende aus.</p>
+
+<h2>6.3 Blenden und DVE</h2>
+<table>
+  <tr><th style="width:22%">Rote Kameras</th><th style="width:26%">Bedeutung</th><th>Im Protokoll</th></tr>
+  <tr><td>eine</td><td>harter Schnitt</td><td>Schnitt auf diese Kamera</td></tr>
+  <tr><td>zwei gleichzeitig</td><td>weiche Blende</td><td>Schnitt auf die neue Kamera mit einer Blende über genau die Zeit, in der beide rot waren. Die Blende beginnt, wo die zweite Kamera rot wird, und endet, wenn die erste erlischt.</td></tr>
+  <tr><td>mehr als zwei</td><td>DVE-Effekt</td><td>Nicht abbildbar. Kein Schnitt, dafür ein Hinweis-Marker „DVE“ über die Dauer des Effekts mit den beteiligten Kameras. Endet der Effekt auf einer anderen Kamera, steht dort ein Schnitt.</td></tr>
+</table>
+<p>Wird eine Blende zurückgenommen, stehen zwei Schnitte im Protokoll: hin und zurück. Blenden und DVE erkennt bisher nur die TSL-Quelle. Beim ATEM wird eine Blende noch als harter Schnitt am Ende der Überblendung protokolliert.</p>
+
+<h2>6.4 Offsets</h2>
+<p>Gespeichert wird immer der rohe Timecode des Ereignisses. Die Offsets kommen erst beim Anzeigen und Exportieren dazu:</p>
+<pre>Record-Timecode = geloggter Timecode + globaler Offset
+Source-Timecode = Record-Timecode + Offset der Kamera</pre>
+<p>Der globale Offset wirkt nur auf Schnitte des Mischers, nicht auf Start, Stopp und Marker.</p>
+
+<h2>6.5 Datensicherheit</h2>
+<ul>
+  <li>Jedes Ereignis wird sofort einzeln in eine SQLite-Datenbank geschrieben.</li>
+  <li>Bei jedem Stopp wird die Datenbank in eine einzige Datei zurückgeschrieben. Davor liegen frische Ereignisse in der Begleitdatei <span class="mono">edlelch.sqlite-wal</span>. Wer die Datenbank während einer Aufnahme kopiert, muss diese Datei mitnehmen.</li>
+  <li>Während der Aufnahme merkt sich EDL-Elch jede Sekunde den aktuellen Timecode. Stürzt der Rechner ab oder fällt der Strom aus, schließt das Programm beim nächsten Start den offenen Clip an dieser Stelle ab.</li>
+</ul>
+
+<h1>7 Export</h1>
+<figure><img src="bilder/oberflaeche-export.png" alt="Reiter Export">
+<figcaption>Reiter „Export“. Die Dateien sind nach Schnittprogramm sortiert.</figcaption></figure>
+<p>Jede Schaltfläche lädt eine Datei. <b>Alle Dateien in den Export-Ordner schreiben</b> legt alle Formate unter <code>Dokumente/EDL-Elch/exports/&lt;Session&gt;/</code> ab. Exportiert wird die gerade geöffnete Session, auch während einer laufenden Aufnahme.</p>
+<table>
+  <tr><th style="width:27%">Datei</th><th style="width:22%">Für</th><th>Inhalt</th></tr>
+  <tr><td>EDL (CMX 3600), <span class="mono">.edl</span></td><td>Avid, Resolve, Premiere</td><td>Schnitte mit Reel, Source- und Record-Timecode. Blenden als D-Zeile mit Dauer. Kommentarzeilen mit Clipname und Offset.</td></tr>
+  <tr><td>FCP-7-XML, <span class="mono">.xml</span></td><td>Premiere, Resolve</td><td>Sequenz mit allen Clips, Blenden als Cross Dissolve, Marker in der Sequenz.</td></tr>
+  <tr><td>FCPXML, <span class="mono">.fcpxml</span></td><td>Final Cut Pro</td><td>Projekt mit Clips, Blenden und Markern. Version 1.9.</td></tr>
+  <tr><td>ALE, <span class="mono">.ale</span></td><td>Avid</td><td>Ein Masterclip je Kamera über die ganze Aufnahme, mit Bandname und Timecode.</td></tr>
+  <tr><td>Marker-Liste, <span class="mono">.txt</span></td><td>Avid</td><td>Marker mit Timecode, Spur, Farbe und Text.</td></tr>
+  <tr><td>Marker-EDL, <span class="mono">.edl</span></td><td>Resolve</td><td>Marker mit Farbe, Text und Dauer.</td></tr>
+  <tr><td>Tabelle, <span class="mono">.csv</span></td><td>Excel, Numbers</td><td>Alle Schnitte und Marker als Liste.</td></tr>
+</table>
+<h3>Wie die XML-Formate auf die Medien verweisen</h3>
+<p>EDL-Elch kennt die ISO-Dateien nicht, nur ihren Timecode. Die XML-Dateien beschreiben deshalb je Kamera eine Quelle, die bei 00:00:00:00 beginnt und 24 Stunden dauert. In und Out eines Clips entsprechen so direkt dem Timecode der ISO-Aufnahme. Im Schnittprogramm werden die Clips mit den echten Dateien verknüpft, und zwar <b>über den Timecode</b>. Darauf kommt es beim Import an.</p>
+
+<h1>8 Import in die Schnittprogramme</h1>
+<table>
+  <tr><th style="width:28%">Programm</th><th style="width:28%">Empfohlener Weg</th><th>Stand der Prüfung</th></tr>
+  <tr><td>Adobe Premiere Pro</td><td>FCP-7-XML</td><td>Geprüft mit Premiere Pro 2027: Schnitte, Offsets, Blenden, Marker.</td></tr>
+  <tr><td>DaVinci Resolve</td><td>EDL, alternativ FCP-7-XML</td><td>Noch nicht im Programm geprüft.</td></tr>
+  <tr><td>Avid Media Composer</td><td>ALE und EDL</td><td>Noch nicht im Programm geprüft.</td></tr>
+  <tr><td>Final Cut Pro</td><td>FCPXML</td><td>Noch nicht im Programm geprüft.</td></tr>
+</table>
+<p>Die Dateien selbst sind für alle Formate gegen den Schnittplan eines Probelaufs geprüft, siehe Abschnitt 9. Die Wege für Resolve, Avid und Final Cut sind nach dem üblichen Vorgehen beschrieben. Menünamen können je nach Version abweichen.</p>
+
+<h2>8.1 Adobe Premiere Pro</h2>
+<p class="state">Geprüft mit Premiere Pro 2027</p>
+<ol class="steps">
+  <li>Projekt öffnen oder neu anlegen. <b>Datei &gt; Importieren…</b> und die <span class="mono">.xml</span> wählen. Es entstehen die Sequenz mit dem Namen der Session und je Kamera ein Clip, zunächst offline.</li>
+  <li>Im Projektfenster alles auswählen und <b>Datei &gt; Medien verknüpfen…</b> aufrufen.</li>
+  <li>Im Dialog muss <b>Timecode ausrichten</b> angehakt sein. Das ist die Voreinstellung. Ohne diesen Haken stimmen die Bilder nicht.</li>
+  <li><b>Suchen</b> wählen, zum Ordner der ISO-Aufnahmen gehen, die Datei der angezeigten Kamera auswählen und mit OK bestätigen.</li>
+  <li>Die übrigen Kameras verknüpft Premiere selbst, wenn die Dateien im selben Ordner liegen und so heißen wie im Feld „Clipname oder Datei“ der Einrichtung.</li>
+</ol>
+<figure><img src="bilder/premiere-1-importiert.jpg" alt="Premiere nach dem Import">
+<figcaption>Nach dem Import: Sequenz ab 10:00:04:00 mit allen Clips auf V1, Marker im Lineal, Medien noch offline. Die Sequenz trägt den Namen der Session, hier den des Probelaufs unter dem früheren Arbeitstitel.</figcaption></figure>
+<figure class="narrow"><img src="bilder/premiere-2-verknuepfen.jpg" alt="Dialog Medien verknüpfen">
+<figcaption>Dialog „Medien verknüpfen“. Die Bandnamen CAM1 bis CAM4 kommen aus der Spalte Reel. „Timecode ausrichten“ ist angehakt.</figcaption></figure>
+<figure class="narrow"><img src="bilder/premiere-3-datei-suchen.jpg" alt="Datei suchen">
+<figcaption>Datei der angezeigten Kamera auswählen. Die anderen drei findet Premiere im selben Ordner.</figcaption></figure>
+<figure><img src="bilder/premiere-4-ergebnis.jpg" alt="Premiere nach dem Verknüpfen">
+<figcaption>Nach dem Verknüpfen. Links die Marken mit dem DVE-Hinweis samt In und Out, im Programm die Mitte einer Blende: beide Kameras überlagert.</figcaption></figure>
+<figure><img src="bilder/premiere-5-blende.jpg" alt="Blende in der Timeline">
+<figcaption>Eine Blende erscheint als „Weiche Blende“ am Anfang des neuen Clips, über genau die protokollierte Dauer.</figcaption></figure>
+<h3>Ergebnis der Prüfung</h3>
+<table>
+  <tr><th style="width:26%">Sequenz-Timecode</th><th style="width:34%">Programm zeigt</th><th>Bedeutung</th></tr>
+  <tr><td class="mono">10:00:06:05</td><td>Kamera 1, 10:00:06:05</td><td>letztes Bild vor dem Schnitt</td></tr>
+  <tr><td class="mono">10:00:06:06</td><td>Kamera 3, 10:00:06:04</td><td>Schnitt, Offset −2 stimmt</td></tr>
+  <tr><td class="mono">10:01:11:14</td><td>Kamera 4, 10:01:11:15</td><td>vor der Blende, Offset +1 stimmt</td></tr>
+  <tr><td class="mono">10:01:12:02</td><td>Kamera 4 und 2 überlagert</td><td>mitten in der Blende</td></tr>
+  <tr><td class="mono">10:01:12:15</td><td>Kamera 2, 10:01:12:14</td><td>nach der Blende, Offset −1 stimmt</td></tr>
+</table>
+<p>Als Gegenprobe über alle Clips wurde die importierte Sequenz aus Premiere wieder als EDL ausgegeben. Sie stimmt in allen 63 Ereigniszeilen mit der EDL von EDL-Elch überein. Premiere schreibt die Blenden dabei als <span class="mono">W000</span> statt <span class="mono">D</span>, mit denselben Zeiten.</p>
+<p>Der Import der EDL (statt der XML) in Premiere ist noch nicht geprüft.</p>
+
+<h2>8.2 DaVinci Resolve</h2>
+<p class="state">Noch nicht im Programm geprüft</p>
+<h3>Vorbereitung</h3>
+<ol class="steps">
+  <li>Neues Projekt anlegen und <b>vor dem ersten Import</b> die Bildrate der Timeline auf die der Produktion stellen: <b>File &gt; Project Settings &gt; Master Settings &gt; Timeline frame rate</b>. Später lässt sie sich nicht mehr ändern.</li>
+  <li>Unter <b>Project Settings &gt; General Options &gt; Conform Options</b> den Punkt <b>Assist using reel names from</b> einschalten. Passend zur Aufnahme wählen: „Embedding in source clip file“, wenn der Recorder den Bandnamen in die Datei schreibt, sonst „Source clip filename“ mit einem Muster, das den Reel aus dem Dateinamen holt.</li>
+  <li>Die ISO-Aufnahmen in den Media Pool importieren. Prüfen, dass der Reel-Name jedes Clips mit der Spalte Reel in EDL-Elch übereinstimmt.</li>
+</ol>
+<h3>Weg A: EDL</h3>
+<ol class="steps">
+  <li><b>File &gt; Import &gt; Timeline…</b> und die <span class="mono">.edl</span> wählen.</li>
+  <li>Im Dialog Bildrate und Timeline-Namen bestätigen. Resolve ordnet die Ereignisse über Reel-Name und Timecode den Clips im Media Pool zu.</li>
+  <li>Blenden aus den D-Zeilen erscheinen als Cross Dissolve.</li>
+</ol>
+<h3>Weg B: FCP-7-XML</h3>
+<ol class="steps">
+  <li><b>File &gt; Import &gt; Timeline…</b> und die <span class="mono">.xml</span> wählen.</li>
+  <li>Im Dialog „Load XML“ den Haken <b>Automatically import source clips into media pool</b> entfernen, damit Resolve die bereits importierten ISO-Clips verwendet.</li>
+  <li>Bleiben Clips offline, im Media Pool markieren und über das Kontextmenü neu verknüpfen (<b>Relink Selected Clips…</b>).</li>
+</ol>
+<h3>Marker</h3>
+<p>Die Timeline im Media Pool mit der rechten Maustaste anklicken, <b>Timelines &gt; Import &gt; Timeline Markers from EDL…</b>, und die Datei <span class="mono">…_Marker_Resolve.edl</span> wählen. Farbe, Text und Dauer werden übernommen.</p>
+
+<h2>8.3 Avid Media Composer</h2>
+<p class="state">Noch nicht im Programm geprüft</p>
+<p>Avid ordnet Medien über Bandname (Tape) oder Quelldatei und Timecode zu. Die Spalte Reel in EDL-Elch muss deshalb zu dem Namen passen, unter dem die ISO-Aufnahmen im Avid geführt werden.</p>
+<ol class="steps">
+  <li><b>ISO-Aufnahmen holen:</b> über <b>File &gt; Input &gt; Source Browser</b> verlinken oder importieren.</li>
+  <li><b>ALE importieren</b> (optional): Bin auswählen, <b>File &gt; Input &gt; Import Media…</b>, Dateityp „Shot Log“, die <span class="mono">.ale</span> wählen. Es entsteht je Kamera ein Masterclip mit Bandname, Start und Ende. Das hilft beim Abgleich und als Vorbereitung für einen Group Clip.</li>
+  <li><b>EDL zur Sequenz machen:</b> Der Weg hängt von der Version ab. Neuere Versionen laden eine EDL über das <b>List Tool</b> (<b>Tools &gt; List Tool</b>) oder den Medienimport in ein Bin, ältere über den getrennten <b>Avid EDL Manager</b>. Die EDL liegt im Format CMX 3600 vor.</li>
+  <li><b>Sequenz verknüpfen:</b> Sequenz im Bin markieren, <b>Clip &gt; Relink…</b>, Zuordnung über Bandname beziehungsweise Quelldatei und Timecode.</li>
+  <li><b>Marker importieren:</b> Sequenz in den Record-Monitor laden, <b>Tools &gt; Markers</b>, im Fenster mit der rechten Maustaste <b>Import Markers…</b> und die Datei <span class="mono">…_Marker_Avid.txt</span> wählen.</li>
+</ol>
+<div class="note">Für den Avid ist noch offen, ob die Zuordnung in eurer Arbeitsweise besser über Bandname oder über Quelldatei läuft. Das zeigt der erste Test. EDL-Elch schreibt in die EDL beides: den Reel als Quelle und den Dateinamen in der Zeile <span class="mono">* FROM CLIP NAME</span>.</div>
+
+<h2>8.4 Final Cut Pro</h2>
+<p class="state">Noch nicht im Programm geprüft</p>
+<ol class="steps">
+  <li><b>Ablage &gt; Importieren &gt; XML…</b> und die <span class="mono">.fcpxml</span> wählen. Es entstehen ein Ereignis und ein Projekt mit dem Namen der Session.</li>
+  <li>Die Clips sind zunächst ohne Medien. Im Browser markieren, <b>Ablage &gt; Dateien erneut verknüpfen…</b> und die ISO-Aufnahmen zuweisen.</li>
+</ol>
+<p>Final Cut legt die Schnittkante in die Mitte einer Blende. EDL-Elch rechnet das beim Export um, die Blende deckt trotzdem genau die protokollierte Zeit ab.</p>
+
+<h1>9 Probelauf ohne Technik</h1>
+<p>Zum Programm gehört ein Simulator. Er spielt LTC auf einen Audio-Ausgang und sendet TSL-Tally wie ein Bildmischer, nach einem wiederholbaren Schnittplan mit schnellen Schnittfolgen, Blenden, DVE-Effekten, Markern und einem LTC-Ausfall. Am Ende vergleicht er den Plan Bild für Bild mit dem, was EDL-Elch protokolliert hat.</p>
+<pre>probelauf/probelauf.sh laufD udp auto --dauer 180 --aussetzer 3 --seed 1 --dve --mithoeren VB-Cable</pre>
+<p>Das Skript startet ein eigenes EDL-Elch auf Port 8770. Als Verbindung zwischen Simulator und Programm dient hier das virtuelle Audiokabel „VB-Cable“. Mit einem echten Kabel vom Ausgang zum Eingang einer Soundkarte genügt der Simulator allein:</p>
+<pre>.venv/bin/python -m edlelch.sim --audio-out "&lt;Ausgang&gt;" --dauer 120</pre>
+<p>Der Schalter <code>--mithoeren</code> ist bei virtuellen Kabeln nötig. Deren Durchlaufzeit wandert und springt, gemessen bis 1,5 Bilder in 100 Sekunden. Der Simulator hört deshalb den Timecode am Ausgang des Kabels mit und richtet die Schnitte danach aus.</p>
+<h3>Ergebnisse</h3>
+<table>
+  <tr><th style="width:7%">Lauf</th><th style="width:43%">Bedingungen</th><th>Ergebnis</th></tr>
+  <tr><td>A</td><td>25 fps, TSL V5.0 über UDP, 180 s, LTC-Ausfall 3 s</td><td>50 von 50 Schnitten und 11 von 11 Markern bildgenau</td></tr>
+  <tr><td>B</td><td>29,97 Drop-Frame, TSL V3.1 über TCP, über einen Minutenwechsel</td><td>24 von 24 Schnitten und 3 von 3 Markern bildgenau</td></tr>
+  <tr><td>C</td><td>25 fps fest, TSL V4.0 über UDP, Schnitt an zufälliger Stelle im Bild</td><td>25 von 26 bildgenau, einer im Folgebild</td></tr>
+  <tr><td>D</td><td>wie A, zusätzlich Blenden und DVE-Effekte</td><td>58 von 58 Schnitten, 14 von 14 Markern, 4 Blenden mit exakter Dauer, 3 von 3 DVE-Hinweisen mit exaktem Beginn und exakter Dauer</td></tr>
+</table>
+<h3>Testmaterial im Repository</h3>
+<table>
+  <tr><th style="width:34%">Ordner oder Datei</th><th>Inhalt</th></tr>
+  <tr><td><span class="mono">probelauf/media/</span></td><td>Vier ISO-Testclips, je 3:40 Minuten ab Timecode 09:59:30:00, mit eingebettetem Timecode und Reel-Namen CAM1 bis CAM4. Jedes Bild zeigt Kamera und Timecode, so lässt sich im Schnittprogramm ablesen, ob das richtige Bild liegt.</td></tr>
+  <tr><td><span class="mono">probelauf/exports/</span></td><td>Alle Exportdateien von Lauf D und der zugehörige Schnittplan. Passend zu den Testclips, zum Üben des Imports.</td></tr>
+  <tr><td><span class="mono">probelauf/iso_clips.py</span></td><td>Erzeugt die Testclips neu (braucht ffmpeg).</td></tr>
+</table>
+
+<h1>10 Fehlersuche</h1>
+<table>
+  <tr><th style="width:30%">Beobachtung</th><th>Ursache und Abhilfe</th></tr>
+  <tr><td>„Kein LTC: Rechnerzeit“, Pegel zeigt „kein Signal“</td><td>Falscher Eingang oder Kanal, oder macOS hat das Mikrofon nicht freigegeben: Systemeinstellungen &gt; Datenschutz &amp; Sicherheit &gt; Mikrofon. Danach EDL-Elch neu starten.</td></tr>
+  <tr><td>Pegel ist da, aber der Timecode verriegelt nicht</td><td>Pegel zu niedrig oder übersteuert, Klangbearbeitung auf dem Kanal, oder es liegt kein LTC an, sondern ein anderes Signal.</td></tr>
+  <tr><td>„Freilauf“ während der Produktion</td><td>Das LTC ist ausgefallen. Die Uhr läuft weiter, die Schnitte sind markiert. Kabel und Generator prüfen.</td></tr>
+  <tr><td>Anzeige „Timecode-Sprünge“</td><td>Der anliegende Timecode ist gesprungen, etwa weil der Generator neu gestartet wurde. Die Schnitte danach tragen den neuen Timecode.</td></tr>
+  <tr><td>Quelle TSL ist grün, aber keine Kachel wird rot</td><td>Es kommen keine Pakete an: Port, Zieladresse am Mischer, Firewall, UDP oder TCP. Unter <code>http://127.0.0.1:8765/api/source/log</code> steht, was zuletzt empfangen wurde.</td></tr>
+  <tr><td>Die falsche Kachel wird rot</td><td>„TSL-Adresse von Eingang 1“ passt nicht, oder die Spalte Eingang der Kameras.</td></tr>
+  <tr><td>Bei TSL V3.1 werden Kameras rot, die in der Vorschau sind</td><td>„Programm-Tally bei V3.1“ steht auf dem falschen Bit.</td></tr>
+  <tr><td>Alle Schnitte liegen gleichmäßig einige Bilder daneben</td><td>Globalen Offset einstellen, siehe Abschnitt 4.4. Über TCP außerdem das TSL-Protokoll fest einstellen.</td></tr>
+  <tr><td>Eine Kamera zeigt im Schnitt das Bild von kurz davor oder danach</td><td>Offset dieser Kamera einstellen.</td></tr>
+  <tr><td>Harte Schnitte erscheinen als kurze Blenden</td><td>„Blende ab (Frames)“ erhöhen. Der Mischer meldet die beiden Anzeigen mit größerem Abstand.</td></tr>
+  <tr><td>In Premiere stimmen nach dem Verknüpfen die Bilder nicht</td><td>„Timecode ausrichten“ war nicht angehakt, oder die ISO-Dateien tragen einen anderen Timecode als das LTC.</td></tr>
+  <tr><td>Die Mac-App startet nicht</td><td>Freigabe in Datenschutz &amp; Sicherheit fehlt, siehe Abschnitt 2.1. Meldungen der App stehen in <span class="mono">~/Library/Logs/EDL-Elch.log</span>.</td></tr>
+  <tr><td>„Adresse wird bereits verwendet“ beim Start</td><td>EDL-Elch läuft schon, oder ein anderes Programm belegt Port 8765. Mit <code>--port</code> einen anderen wählen.</td></tr>
+</table>
+
+<h1>11 Referenz</h1>
+<h2>11.1 Startoptionen</h2>
+<table class="keys">
+  <tr><th>Option</th><th>Wirkung</th></tr>
+  <tr><td><code>--headless</code></td><td>Kein Fenster, nur die Web-Oberfläche.</td></tr>
+  <tr><td><code>--host 0.0.0.0</code></td><td>Oberfläche im Netzwerk erreichbar. Voreinstellung ist nur der eigene Rechner.</td></tr>
+  <tr><td><code>--port 8765</code></td><td>Port der Oberfläche.</td></tr>
+  <tr><td><code>--data-dir &lt;Ordner&gt;</code></td><td>Ablage von Datenbank und Exporten. Voreinstellung <span class="mono">~/Documents/EDL-Elch</span>.</td></tr>
+  <tr><td><code>--no-audio</code></td><td>Soundkarte nicht öffnen, Rechnerzeit statt LTC. Zum Ausprobieren.</td></tr>
+</table>
+<p>Die Mac-App nimmt dieselben Optionen: <code>open -a EDL-Elch --args --port 8800</code></p>
+
+<h2>11.2 Adressen der Schnittstelle</h2>
+<table class="keys">
+  <tr><th>Adresse</th><th>Wirkung</th></tr>
+  <tr><td><code>GET /api/state</code></td><td>Timecode, Zustand der Uhr, Aufnahme, Programm, Status von LTC und Quelle.</td></tr>
+  <tr><td><code>GET /api/detail</code></td><td>Session, Einstellungen, Schnittliste und Marker.</td></tr>
+  <tr><td><code>GET|POST /api/record/start</code>, <code>/stop</code>, <code>/toggle</code></td><td>Aufnahme steuern.</td></tr>
+  <tr><td><code>GET|POST /api/marker/&lt;1-5&gt;</code></td><td>Marker setzen, optional <code>?note=</code>.</td></tr>
+  <tr><td><code>GET|POST /api/cut/&lt;Eingang&gt;</code></td><td>Schnitt von Hand.</td></tr>
+  <tr><td><code>GET /api/export/&lt;Format&gt;</code></td><td>Datei laden. Formate: <span class="mono">edl, fcp7xml, fcpxml, ale, avid_markers, resolve_markers, csv</span>.</td></tr>
+  <tr><td><code>POST /api/export-all</code></td><td>Alle Formate in den Export-Ordner schreiben.</td></tr>
+  <tr><td><code>GET /api/source/log</code></td><td>Was die Quelle zuletzt empfangen hat und woher jeder Programmwechsel kam.</td></tr>
+</table>
+
+<h2>11.3 Dateien und Ordner</h2>
+<table class="keys">
+  <tr><th>Ort</th><th>Inhalt</th></tr>
+  <tr><td><span class="mono">~/Documents/EDL-Elch/edlelch.sqlite</span></td><td>Alle Sessions, Ereignisse und Einstellungen.</td></tr>
+  <tr><td><span class="mono">~/Documents/EDL-Elch/exports/&lt;Session&gt;/</span></td><td>Exportdateien.</td></tr>
+  <tr><td><span class="mono">~/Library/Logs/EDL-Elch.log</span></td><td>Meldungen der Mac-App.</td></tr>
+</table>
+<h3>Aufbau des Quelltexts</h3>
+<table class="keys">
+  <tr><th>Datei</th><th>Aufgabe</th></tr>
+  <tr><td><span class="mono">edlelch/ltc/decoder.py</span></td><td>LTC-Decoder, reines Python mit numpy</td></tr>
+  <tr><td><span class="mono">edlelch/ltc/audio.py</span></td><td>Soundkarte lesen, Bildrate messen</td></tr>
+  <tr><td><span class="mono">edlelch/clock.py</span></td><td>Master-Clock, Freilauf, Sprungerkennung</td></tr>
+  <tr><td><span class="mono">edlelch/sources.py</span></td><td>TSL (Bibliothek tallytapir), ATEM (Bibliothek bmdwire), Simulator, manuell</td></tr>
+  <tr><td><span class="mono">edlelch/engine.py</span></td><td>Zustand, Aufnahme, Wiederanlauf</td></tr>
+  <tr><td><span class="mono">edlelch/store.py</span></td><td>Datenbank</td></tr>
+  <tr><td><span class="mono">edlelch/timeline.py</span></td><td>Schnittfolge bilden, Offsets und Blenden einrechnen</td></tr>
+  <tr><td><span class="mono">edlelch/export.py</span></td><td>Alle Exportformate</td></tr>
+  <tr><td><span class="mono">edlelch/server.py</span>, <span class="mono">edlelch/web/</span></td><td>Schnittstelle und Oberfläche</td></tr>
+  <tr><td><span class="mono">edlelch/sim.py</span></td><td>Simulator für den Probelauf</td></tr>
+  <tr><td><span class="mono">tests/</span></td><td>Automatische Tests, Aufruf <code>.venv/bin/python -m pytest</code></td></tr>
+</table>
+
+<h2>11.4 Grenzen und Prüfstand</h2>
+<ul>
+  <li>Mit echter Hardware noch nicht erprobt: Focusrite, TSL von einem echten Mischer, ATEM. Alle Prüfungen liefen mit simuliertem LTC und simuliertem Mischer.</li>
+  <li>Die Latenz von Soundkarte und Netzwerk ist nicht gemessen. Dafür ist der globale Offset da.</li>
+  <li>Im Schnittprogramm geprüft ist nur der Import der FCP-7-XML in Premiere Pro 2027.</li>
+  <li>Blenden und DVE erkennt nur die TSL-Quelle.</li>
+  <li>DVE-Effekte, Wischblenden und Keys lassen sich nicht abbilden. Ein DVE erscheint als Hinweis-Marker.</li>
+  <li>Die Mac-App läuft nur auf Macs mit Apple-Chip und ist nicht bei Apple signiert.</li>
+  <li>Noch nicht gebaut: Tally über Schaltkontakte (GPIO, Arduino), systemweite Tastenkürzel, Multicam-Clip in der XML, AAF.</li>
+</ul>
+
+</body>
+</html>

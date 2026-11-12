@@ -1,0 +1,54 @@
+TITLE: EDL-Elch Probelauf
+FCM: NON-DROP FRAME
+
+001  001      V     C        10:00:06:11 10:00:06:12 10:00:06:11 10:00:06:12  
+ |C:ResolveColorBlue |M:Highlight |D:1
+
+002  001      V     C        10:00:08:06 10:00:09:21 10:00:08:06 10:00:09:21  
+ |C:ResolveColorRed |M:DVE: Kameras 1, 2, 3: mehr als zwei Kameras rot, nicht abbildbar |D:40
+
+003  001      V     C        10:00:13:08 10:00:13:09 10:00:13:08 10:00:13:09  
+ |C:ResolveColorPurple |M:Sonstiges |D:1
+
+004  001      V     C        10:00:14:00 10:00:14:01 10:00:14:00 10:00:14:01  
+ |C:ResolveColorGreen |M:Sehr gut |D:1
+
+005  001      V     C        10:00:32:00 10:00:32:01 10:00:32:00 10:00:32:01  
+ |C:ResolveColorYellow |M:Audio-Fehler |D:1
+
+006  001      V     C        10:00:40:10 10:00:40:11 10:00:40:10 10:00:40:11  
+ |C:ResolveColorBlue |M:Highlight |D:1
+
+007  001      V     C        10:01:19:12 10:01:19:13 10:01:19:12 10:01:19:13  
+ |C:ResolveColorRed |M:Schlecht |D:1
+
+008  001      V     C        10:01:23:19 10:01:23:20 10:01:23:19 10:01:23:20  
+ |C:ResolveColorYellow |M:Audio-Fehler |D:1
+
+009  001      V     C        10:01:46:02 10:01:46:23 10:01:46:02 10:01:46:23  
+ |C:ResolveColorRed |M:DVE: Kameras 1, 2, 3: mehr als zwei Kameras rot, nicht abbildbar |D:21
+
+010  001      V     C        10:02:01:01 10:02:01:02 10:02:01:01 10:02:01:02  
+ |C:ResolveColorYellow |M:Audio-Fehler |D:1
+
+011  001      V     C        10:02:01:07 10:02:01:08 10:02:01:07 10:02:01:08  
+ |C:ResolveColorBlue |M:Highlight |D:1
+
+012  001      V     C        10:02:06:17 10:02:07:14 10:02:06:17 10:02:07:14  
+ |C:ResolveColorRed |M:DVE: Kameras 1, 2, 3: mehr als zwei Kameras rot, nicht abbildbar |D:22
+
+013  001      V     C        10:02:35:15 10:02:35:16 10:02:35:15 10:02:35:16  
+ |C:ResolveColorBlue |M:Highlight |D:1
+
+014  001      V     C        10:02:35:21 10:02:35:22 10:02:35:21 10:02:35:22  
+ |C:ResolveColorYellow |M:Audio-Fehler |D:1
+
+015  001      V     C        10:02:47:16 10:02:47:17 10:02:47:16 10:02:47:17  
+ |C:ResolveColorGreen |M:Sehr gut |D:1
+
+016  001      V     C        10:02:49:01 10:02:49:02 10:02:49:01 10:02:49:02  
+ |C:ResolveColorBlue |M:Highlight |D:1
+
+017  001      V     C        10:02:51:18 10:02:51:19 10:02:51:18 10:02:51:19  
+ |C:ResolveColorBlue |M:Highlight |D:1
+

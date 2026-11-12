@@ -1,0 +1,451 @@
+<!doctype html>
+<html lang="de">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>EDL-Elch</title>
+<style>
+:root {
+  --bg: #15171a; --panel: #1d2024; --panel2: #24282d; --line: #34393f;
+  --text: #e8e8e6; --muted: #979da4; --red: #d23a30; --green: #45a35e; --amber: #d4a026; --blue: #4d8fd6;
+  --mono: ui-monospace, "SF Mono", Menlo, Consolas, monospace;
+}
+* { box-sizing: border-box; }
+html, body { margin: 0; background: var(--bg); color: var(--text);
+  font: 14px/1.4 -apple-system, "Segoe UI", Roboto, Helvetica, Arial, sans-serif; }
+button, input, select { font: inherit; color: inherit; }
+header { display: flex; align-items: center; gap: 20px; padding: 0 16px; height: 46px;
+  border-bottom: 1px solid var(--line); background: var(--panel); position: sticky; top: 0; z-index: 5; }
+header .name { font-weight: 600; letter-spacing: .02em; }
+header .session { color: var(--muted); overflow: hidden; text-overflow: ellipsis; white-space: nowrap; min-width: 0; }
+nav { display: flex; height: 100%; }
+nav button { background: none; border: 0; border-bottom: 2px solid transparent; padding: 0 14px; color: var(--muted); cursor: pointer; }
+nav button.on { color: var(--text); border-bottom-color: var(--text); }
+.chips { margin-left: auto; display: flex; gap: 14px; white-space: nowrap; }
+.chip { display: flex; align-items: center; gap: 6px; color: var(--muted); }
+.dot { width: 9px; height: 9px; border-radius: 50%; background: #5b6168; flex: none; }
+.dot.green { background: var(--green); } .dot.amber { background: var(--amber); } .dot.red { background: var(--red); }
+main { padding: 16px; max-width: 1500px; margin: 0 auto; }
+.view { display: none; } .view.on { display: block; }
+.panel { background: var(--panel); border: 1px solid var(--line); border-radius: 4px; padding: 14px 16px; margin-bottom: 14px; }
+h2 { font-size: 12px; font-weight: 600; text-transform: uppercase; letter-spacing: .08em; color: var(--muted); margin: 0 0 10px; }
+.hint { color: var(--muted); font-size: 13px; margin: 6px 0 0; max-width: 78ch; }
+
+/* Aufnahme */
+.top { display: grid; grid-template-columns: minmax(0, 1fr) auto; gap: 16px; align-items: center; }
+.tc { font: 600 clamp(40px, 8vw, 84px)/1 var(--mono); letter-spacing: .02em; font-variant-numeric: tabular-nums; }
+.tc.system { color: var(--muted); } .tc.freewheel { color: var(--amber); }
+.clockline { display: flex; align-items: center; gap: 12px; margin-top: 10px; color: var(--muted); flex-wrap: wrap; }
+.meter { width: 160px; height: 8px; background: #0e1012; border: 1px solid var(--line); }
+.meter i { display: block; height: 100%; width: 0; background: var(--green); }
+.rec { min-width: 210px; padding: 18px 20px; border: 1px solid var(--line); border-radius: 4px; background: var(--panel2);
+  font-size: 17px; font-weight: 600; cursor: pointer; }
+.rec.on { background: var(--red); border-color: var(--red); color: #fff; }
+.counts { color: var(--muted); margin-top: 8px; text-align: center; }
+.cams { display: grid; grid-template-columns: repeat(auto-fill, minmax(210px, 1fr)); gap: 8px; }
+.cam { text-align: left; background: var(--panel2); border: 1px solid var(--line); border-radius: 4px; padding: 10px 12px; cursor: default; }
+.cam.manual { cursor: pointer; }
+.cam.air { background: var(--red); border-color: var(--red); color: #fff; }
+.cam b { display: block; font-size: 16px; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.cam span { display: block; font-size: 12px; color: var(--muted); font-family: var(--mono); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.cam.air span { color: #ffd9d5; }
+.marks { display: grid; grid-template-columns: repeat(5, minmax(0, 1fr)); gap: 8px; }
+.mark { background: var(--panel2); border: 1px solid var(--line); border-left: 5px solid var(--blue); border-radius: 4px;
+  padding: 10px 12px; text-align: left; cursor: pointer; overflow: hidden; }
+.mark:disabled { opacity: .45; cursor: default; }
+.mark kbd { font: 12px var(--mono); color: var(--muted); display: block; }
+.c-green { border-left-color: var(--green); } .c-red { border-left-color: var(--red); } .c-yellow { border-left-color: var(--amber); }
+.c-blue { border-left-color: var(--blue); } .c-purple { border-left-color: #9a6fd0; }
+.lists { display: grid; grid-template-columns: minmax(0, 3fr) minmax(0, 2fr); gap: 14px; }
+.scroll { max-height: 46vh; overflow: auto; }
+table { width: 100%; border-collapse: collapse; }
+th { text-align: left; font-weight: 500; color: var(--muted); font-size: 12px; padding: 4px 8px; border-bottom: 1px solid var(--line);
+  position: sticky; top: 0; background: var(--panel); }
+td { padding: 5px 8px; border-bottom: 1px solid #2a2e33; white-space: nowrap; }
+td.m, th.m { font-family: var(--mono); font-variant-numeric: tabular-nums; }
+tr.open td { color: #ffb4ad; }
+td .warn { color: var(--amber); }
+td .mix { color: var(--blue); font-size: 12px; margin-left: 6px; }
+tr.sys td { color: #ffb4ad; }
+td input.note { width: 100%; min-width: 80px; background: transparent; border: 0; border-bottom: 1px solid transparent; padding: 2px 0; }
+td input.note:focus { outline: 0; border-bottom-color: var(--muted); }
+.x { background: none; border: 0; color: var(--muted); cursor: pointer; padding: 0 4px; }
+.empty { color: var(--muted); padding: 10px 0; }
+
+/* Einrichtung */
+.grid2 { display: grid; grid-template-columns: repeat(auto-fit, minmax(340px, 1fr)); gap: 14px; }
+label { display: block; color: var(--muted); font-size: 12px; margin: 10px 0 3px; }
+input[type=text], input[type=number], select { background: #121416; border: 1px solid var(--line); border-radius: 3px; padding: 6px 8px; width: 100%; }
+input[type=number] { font-family: var(--mono); }
+.row { display: flex; gap: 10px; } .row > * { flex: 1; min-width: 0; }
+.btn { background: var(--panel2); border: 1px solid var(--line); border-radius: 4px; padding: 7px 14px; cursor: pointer; }
+.btn.primary { background: #e8e8e6; color: #15171a; border-color: #e8e8e6; font-weight: 600; }
+.actions { display: flex; gap: 10px; align-items: center; margin-top: 14px; flex-wrap: wrap; }
+.saved { color: var(--green); } .err { color: #ff8f86; }
+#camtable input { padding: 4px 6px; }
+#camtable td { padding: 3px 4px; border: 0; }
+#camtable th { position: static; }
+.exp { display: grid; grid-template-columns: repeat(auto-fit, minmax(250px, 1fr)); gap: 14px; }
+.exp a { display: block; color: var(--text); text-decoration: none; background: var(--panel2); border: 1px solid var(--line);
+  border-radius: 4px; padding: 8px 12px; margin-top: 8px; }
+.exp a small { color: var(--muted); display: block; }
+code { font-family: var(--mono); background: #121416; padding: 1px 5px; border-radius: 3px; }
+@media (max-width: 820px) {
+  .top { grid-template-columns: 1fr; } .lists { grid-template-columns: 1fr; } .marks { grid-template-columns: repeat(2, 1fr); }
+  header { gap: 10px; } .chips .txt { display: none; } header .session { display: none; }
+}
+</style>
+</head>
+<body>
+<header>
+  <span class="name">EDL-Elch</span>
+  <span class="session" id="sessionName"></span>
+  <nav>
+    <button data-view="rec" class="on">Aufnahme</button>
+    <button data-view="setup">Einrichtung</button>
+    <button data-view="export">Export</button>
+  </nav>
+  <div class="chips">
+    <span class="chip" id="chipLtc"><i class="dot"></i><span class="txt"></span></span>
+    <span class="chip" id="chipSrc"><i class="dot"></i><span class="txt"></span></span>
+  </div>
+</header>
+<main>
+
+<section class="view on" id="view-rec">
+  <div class="panel top">
+    <div>
+      <div class="tc" id="tc">--:--:--:--</div>
+      <div class="clockline">
+        <span id="clockText"></span>
+        <span class="meter" title="Pegel am LTC-Eingang"><i id="level"></i></span>
+        <span id="levelText"></span>
+      </div>
+    </div>
+    <div>
+      <button class="rec" id="rec">Aufnahme starten</button>
+      <div class="counts" id="counts"></div>
+    </div>
+  </div>
+  <div class="panel">
+    <h2>Kameras</h2>
+    <div class="cams" id="cams"></div>
+    <p class="hint" id="camHint"></p>
+  </div>
+  <div class="panel">
+    <h2>Marker</h2>
+    <div class="marks" id="marks"></div>
+  </div>
+  <div class="lists">
+    <div class="panel">
+      <h2>Schnittliste</h2>
+      <div class="scroll" id="clips"></div>
+    </div>
+    <div class="panel">
+      <h2>Markerliste</h2>
+      <div class="scroll" id="markers"></div>
+    </div>
+  </div>
+</section>
+
+<section class="view" id="view-setup">
+  <div class="grid2">
+    <div class="panel">
+      <h2>Session</h2>
+      <label>Name der Produktion</label>
+      <input type="text" id="sName">
+      <label>Gespeicherte Sessions</label>
+      <div class="row"><select id="sList"></select><button class="btn" id="sOpen" style="flex:none">Öffnen</button></div>
+      <div class="actions"><button class="btn" id="sNew">Neue Session anlegen</button><span id="sMsg"></span></div>
+      <p class="hint">Eine neue Session übernimmt Kameras, Offsets und Marker der aktuellen.</p>
+    </div>
+    <div class="panel">
+      <h2>Timecode (LTC über Soundkarte)</h2>
+      <label>Audio-Eingang</label>
+      <div class="row"><select id="aDev"></select><button class="btn" id="aRefresh" style="flex:none">Neu suchen</button></div>
+      <div class="row">
+        <div><label>Kanal mit LTC</label><select id="aCh"></select></div>
+        <div><label>Bildrate</label><select id="aRate">
+          <option value="auto">Automatisch aus dem LTC</option>
+          <option value="23.976">23,976 fps</option><option value="24">24 fps</option><option value="25">25 fps</option>
+          <option value="29.97">29,97 fps NDF</option><option value="29.97df">29,97 fps DF</option><option value="30">30 fps</option>
+        </select></div>
+      </div>
+      <p class="hint" id="aErr"></p>
+    </div>
+    <div class="panel">
+      <h2>Quelle für das Programmsignal</h2>
+      <label>Art</label>
+      <select id="qType">
+        <option value="manual">Manuell (Klick, Stream Deck, Adresse)</option>
+        <option value="atem">Blackmagic ATEM (Netzwerk)</option>
+        <option value="tsl">TSL UMD Tally (V3.1, V4.0, V5.0)</option>
+        <option value="sim">Simulator (zufällige Schnitte)</option>
+      </select>
+      <div id="qAtem">
+        <div class="row">
+          <div><label>IP-Adresse des ATEM</label><input type="text" id="qIp" placeholder="192.168.10.240"></div>
+          <div><label>M/E</label><select id="qMe"><option value="0">M/E 1</option><option value="1">M/E 2</option><option value="2">M/E 3</option><option value="3">M/E 4</option></select></div>
+        </div>
+      </div>
+      <div id="qTsl">
+        <div class="row">
+          <div><label>Übertragung</label><select id="qTr"><option value="udp">UDP</option><option value="tcp">TCP</option></select></div>
+          <div><label>Port</label><input type="number" id="qPort" min="1" max="65535"></div>
+        </div>
+        <div class="row">
+          <div><label>Protokoll</label><select id="qProto"><option value="auto">Automatisch erkennen</option><option value="v3.1">V3.1</option><option value="v4.0">V4.0</option><option value="v5.0">V5.0</option></select></div>
+          <div></div>
+        </div>
+        <div class="row">
+          <div><label>TSL-Adresse von Eingang 1</label><input type="number" id="qFirst" min="0"></div>
+          <div><label>Programm-Tally bei V3.1</label><select id="qTally"><option value="1">Tally 1</option><option value="2">Tally 2</option><option value="3">Tally 3</option><option value="4">Tally 4</option></select></div>
+        </div>
+        <p class="hint">Bei V4.0 und V5.0 gilt eine Anzeige als auf Sendung, sobald eine ihrer Lampen rot ist.
+          Über TCP das Protokoll fest einstellen: Die automatische Erkennung braucht dort bei einzelnen Paketen bis zu 0,1 Sekunden, der Schnitt würde so viel zu spät gestempelt.</p>
+      </div>
+      <div class="actions"><button class="btn primary" id="setSave">Eingang und Quelle übernehmen</button><span id="setMsg"></span></div>
+    </div>
+  </div>
+
+  <div class="panel">
+    <h2>Kameras und Offsets</h2>
+    <table id="camtable">
+      <thead><tr><th style="width:80px">Eingang</th><th>Name</th><th>Reel / Bandname</th><th>Clipname oder Datei der ISO-Aufnahme</th><th style="width:120px">Offset (Frames)</th><th></th></tr></thead>
+      <tbody></tbody>
+    </table>
+    <div class="actions"><button class="btn" id="camAdd">Kamera hinzufügen</button></div>
+    <p class="hint">Der Offset verschiebt nur den Quell-Timecode der Kamera, der Schnittpunkt im Programm bleibt gleich.
+      Beispiel: Kommt Kamera 3 über einen Framesynchronizer zwei Frames später am Mischer an, zeigt das Programm im Moment des Schnitts
+      ein Bild, das in der ISO-Aufnahme zwei Frames früher liegt. Dann gehört hier −2 hinein. Die Offsets lassen sich auch nach der Aufnahme ändern,
+      sie werden erst beim Export eingerechnet.</p>
+    <div class="row" style="max-width:520px">
+      <div><label>Globaler Offset für alle Schnitte (Frames)</label><input type="number" id="gOff" step="1"></div>
+    </div>
+    <p class="hint">Gleicht die Laufzeit zwischen Bildmischer und diesem Rechner aus. Positiv legt alle Schnitte später, negativ früher.</p>
+    <div class="row" style="max-width:520px">
+      <div><label>Blende ab (Frames)</label><input type="number" id="mixMin" min="1" step="1"></div>
+      <div><label>Längste Blende (Sekunden, 0 = keine Grenze)</label><input type="number" id="mixMax" min="0" step="1"></div>
+    </div>
+    <p class="hint">Sind zwei Kameras gleichzeitig rot, wird daraus eine weiche Blende über genau diese Dauer. Kürzer als die erste Grenze gilt als harter Schnitt.
+      Länger als die zweite ist vermutlich ein Bild-im-Bild-Effekt: Dann bleibt es beim harten Schnitt und die Markerliste bekommt einen Hinweis.
+      Sind mehr als zwei Kameras rot, ist das ein DVE-Effekt. Er lässt sich nicht abbilden, es gibt keinen Schnitt, nur einen Hinweis-Marker über seine Dauer.</p>
+    <h2 style="margin-top:18px">Marker</h2>
+    <div class="marks" id="markEdit"></div>
+    <div class="actions"><button class="btn primary" id="cfgSave">Session, Kameras und Marker speichern</button><span id="cfgMsg"></span></div>
+  </div>
+</section>
+
+<section class="view" id="view-export">
+  <div class="panel">
+    <h2>Export der aktuellen Session</h2>
+    <div class="exp" id="exp"></div>
+    <div class="actions"><button class="btn primary" id="expAll">Alle Dateien in den Export-Ordner schreiben</button><span id="expMsg"></span></div>
+  </div>
+  <div class="panel">
+    <h2>Stream Deck und andere Steuerungen</h2>
+    <p class="hint">Im Stream Deck die Aktion „Website“ mit „GET-Anfrage im Hintergrund“ verwenden. Das funktioniert auch, wenn dieses Fenster nicht im Vordergrund ist.
+      Solange das Fenster im Vordergrund ist, setzen auch die Tasten 1 bis 5 die Marker.</p>
+    <table><tbody id="urls"></tbody></table>
+  </div>
+</section>
+</main>
+
+<script>
+const $ = id => document.getElementById(id);
+const esc = s => String(s ?? "").replace(/[&<>"']/g, c => ({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
+let state = null, detail = null, rev = -1, devices = [];
+
+async function api(method, url, body) {
+  const r = await fetch(url, {method, headers: body ? {"Content-Type": "application/json"} : {}, body: body ? JSON.stringify(body) : undefined});
+  const data = await r.json().catch(() => ({}));
+  if (!r.ok) throw new Error(data.error || data.detail || ("Fehler " + r.status));
+  return data;
+}
+function flash(el, text, bad) { el.textContent = text; el.className = bad ? "err" : "saved"; if (!bad) setTimeout(() => { if (el.textContent === text) el.textContent = ""; }, 3000); }
+
+/* ---- Ansichten ---- */
+document.querySelectorAll("nav button").forEach(b => b.onclick = () => {
+  document.querySelectorAll("nav button").forEach(x => x.classList.toggle("on", x === b));
+  document.querySelectorAll(".view").forEach(v => v.classList.toggle("on", v.id === "view-" + b.dataset.view));
+  if (b.dataset.view === "setup") fillSetup();
+  if (b.dataset.view === "export") fillExport();
+});
+
+/* ---- Laufende Anzeige ---- */
+function onState(s) {
+  state = s;
+  const tc = $("tc"); tc.textContent = s.tc; tc.className = "tc " + s.clock;
+  const ltc = s.ltc || {};
+  const texts = {locked: "LTC verriegelt, " + s.rate_label, freewheel: "Freilauf: LTC fehlt, Uhr läuft mit " + s.rate_label + " weiter",
+                 system: "Kein LTC: Rechnerzeit, " + s.rate_label};
+  $("clockText").textContent = ltc.error ? "Audio-Eingang: " + ltc.error : texts[s.clock];
+  const db = ltc.level_db ?? -120;
+  $("level").style.width = Math.max(0, Math.min(100, (db + 60) / 60 * 100)) + "%";
+  $("levelText").textContent = ltc.running ? (db <= -100 ? "kein Signal" : db.toFixed(0) + " dBFS") + " · " + (ltc.device || "") + ", Kanal " + ((ltc.channel || 0) + 1) + (ltc.jumps ? " · " + ltc.jumps + (ltc.jumps === 1 ? " Timecode-Sprung" : " Timecode-Sprünge") : "") : "";
+  const cl = $("chipLtc");
+  cl.querySelector(".dot").className = "dot " + (ltc.error ? "red" : {locked: "green", freewheel: "amber", system: ""}[s.clock]);
+  cl.querySelector(".txt").textContent = ltc.error ? "Audio-Fehler" : {locked: "LTC " + s.rate_label, freewheel: "Freilauf", system: "Kein LTC"}[s.clock];
+  const src = s.source || {}, cs = $("chipSrc");
+  cs.querySelector(".dot").className = "dot " + (src.connected ? "green" : "red");
+  cs.querySelector(".txt").textContent = src.label || "";
+  cs.title = src.info || "";
+  const rec = $("rec"); rec.classList.toggle("on", s.recording); rec.textContent = s.recording ? "Aufnahme stoppen" : "Aufnahme starten";
+  document.querySelectorAll(".cam").forEach(el => el.classList.toggle("air", Number(el.dataset.input) === s.program));
+  document.querySelectorAll("#marks .mark").forEach(el => el.disabled = !s.recording);
+  $("camHint").textContent = src.info || "";
+  if (s.rev !== rev) {
+    const first = rev === -1;
+    rev = s.rev;
+    loadDetail().then(() => { if (first && location.hash.length > 1) openView(location.hash.slice(1)); });
+  }
+}
+function connect() {
+  const ws = new WebSocket((location.protocol === "https:" ? "wss://" : "ws://") + location.host + "/ws");
+  ws.onmessage = e => onState(JSON.parse(e.data));
+  ws.onclose = () => { $("clockText").textContent = "Verbindung zum Programm unterbrochen"; setTimeout(connect, 1000); };
+}
+
+/* ---- Aufnahme ---- */
+async function loadDetail() {
+  detail = await api("GET", "/api/detail");
+  $("sessionName").textContent = detail.session.name;
+  const manual = detail.settings.source.type === "manual";
+  $("cams").innerHTML = detail.config.cameras.map(c =>
+    `<button class="cam${manual ? " manual" : ""}${state && state.program === c.input ? " air" : ""}" data-input="${c.input}">
+       <b>${esc(c.name)}</b><span>${esc(c.reel)} · Eingang ${c.input}</span><span>Offset ${c.offset > 0 ? "+" : ""}${c.offset} F</span></button>`).join("");
+  document.querySelectorAll(".cam").forEach(el => el.onclick = () => { if (manual) api("POST", "/api/cut/" + el.dataset.input); });
+  $("marks").innerHTML = detail.config.markers.map((m, i) =>
+    `<button class="mark c-${esc(m.color)}" data-i="${i + 1}" ${state && state.recording ? "" : "disabled"}><kbd>Taste ${i + 1}</kbd>${esc(m.label)}</button>`).join("");
+  document.querySelectorAll("#marks .mark").forEach(el => el.onclick = () => setMarker(el.dataset.i));
+  const clips = detail.clips.slice().reverse();
+  $("clips").innerHTML = clips.length ? `<table><thead><tr><th>Nr.</th><th>Kamera</th><th class="m">Record In</th><th class="m">Record Out</th><th class="m">Dauer</th><th class="m">Source In</th><th>Offset</th></tr></thead><tbody>` +
+    clips.map(c => `<tr class="${c.open ? "open" : ""}"><td class="m">${c.index}</td><td>${esc(c.name)}${c.transition ? ` <span class="mix">Blende ${c.transition} F</span>` : ""}</td><td class="m">${c.rec_in_tc}</td>
+      <td class="m">${c.open ? "läuft" : c.rec_out_tc}</td><td class="m">${c.open ? "" : c.duration_tc}</td><td class="m">${c.src_in_tc}</td>
+      <td class="m">${c.offset ? (c.offset > 0 ? "+" : "") + c.offset : ""}${c.clock !== "locked" ? ` <span class="warn" title="Beim Schnitt lag kein verriegelter LTC an">${c.clock === "system" ? "Rechnerzeit" : "Freilauf"}</span>` : ""}</td></tr>`).join("") + "</tbody></table>"
+    : `<div class="empty">Noch keine Schnitte. Aufnahme starten, dann wird jeder Wechsel des Programms protokolliert.</div>`;
+  const marks = detail.markers.slice().reverse();
+  $("markers").innerHTML = marks.length ? `<table><thead><tr><th class="m">Timecode</th><th>Marker</th><th>Notiz</th><th></th></tr></thead><tbody>` +
+    marks.map(m => `<tr class="${m.type < 0 ? "sys" : ""}"><td class="m">${m.tc}</td><td>${esc(m.label)}${m.duration > 1 ? " (" + m.duration + " F)" : ""}</td>
+      <td style="width:50%">${m.type < 0 ? esc(m.note) : `<input class="note" data-id="${m.event_id}" value="${esc(m.note)}" placeholder="Notiz">`}</td>
+      <td><button class="x" data-id="${m.event_id}" title="Marker löschen">×</button></td></tr>`).join("") + "</tbody></table>"
+    : `<div class="empty">Noch keine Marker.</div>`;
+  document.querySelectorAll("#markers .note").forEach(el => el.onchange = () => api("PUT", `/api/events/${el.dataset.id}/note`, {note: el.value}));
+  document.querySelectorAll("#markers .x").forEach(el => el.onclick = () => api("DELETE", "/api/events/" + el.dataset.id));
+  const mixes = detail.clips.filter(c => c.transition).length;
+  $("counts").textContent = `${detail.clips.length} Clips` + (mixes ? `, davon ${mixes} mit Blende` : "") + ` · ${detail.markers.filter(m => m.type >= 0).length} Marker`;
+}
+async function setMarker(n) { try { await api("POST", "/api/marker/" + n); } catch (e) { $("counts").textContent = e.message; } }
+$("rec").onclick = async () => { try { await api("POST", "/api/record/toggle"); } catch (e) { $("counts").textContent = e.message; } };
+document.addEventListener("keydown", e => {
+  if (e.metaKey || e.ctrlKey || e.altKey || /INPUT|SELECT|TEXTAREA/.test(e.target.tagName)) return;
+  if (!$("view-rec").classList.contains("on")) return;
+  if (e.key >= "1" && e.key <= "5") { setMarker(e.key); e.preventDefault(); }
+});
+
+/* ---- Einrichtung ---- */
+function camRow(c) {
+  return `<tr><td><input type="number" class="ci" min="0" value="${c.input}"></td><td><input type="text" class="cn" value="${esc(c.name)}"></td>
+    <td><input type="text" class="cr" value="${esc(c.reel)}"></td><td><input type="text" class="cc" value="${esc(c.clip)}" placeholder="z. B. CAM1_0001.mov"></td>
+    <td><input type="number" class="co" step="1" value="${c.offset}"></td><td><button class="x" title="Kamera entfernen">×</button></td></tr>`;
+}
+function bindCamRows() { document.querySelectorAll("#camtable .x").forEach(b => b.onclick = () => b.closest("tr").remove()); }
+function fillChannels() {
+  const d = devices.find(x => x.name === $("aDev").value);
+  const n = d ? d.channels : 2, cur = $("aCh").value;
+  $("aCh").innerHTML = Array.from({length: n}, (_, i) => `<option value="${i}">Eingang ${i + 1}</option>`).join("");
+  if (cur && Number(cur) < n) $("aCh").value = cur;
+}
+async function loadDevices(selected) {
+  devices = await api("GET", "/api/devices");
+  const names = devices.map(d => d.name);
+  let html = `<option value="">Standard-Eingang des Systems</option>` + devices.map(d => `<option value="${esc(d.name)}">${esc(d.name)} (${d.channels} Kanäle, ${d.samplerate} Hz)</option>`).join("");
+  if (selected && !names.includes(selected)) html += `<option value="${esc(selected)}">${esc(selected)} (nicht angeschlossen)</option>`;
+  $("aDev").innerHTML = html; $("aDev").value = selected || "";
+  fillChannels();
+}
+function showSource() { $("qAtem").style.display = $("qType").value === "atem" ? "" : "none"; $("qTsl").style.display = $("qType").value === "tsl" ? "" : "none"; }
+async function fillSetup() {
+  if (!detail) return;
+  const s = detail.settings, c = detail.config;
+  $("sName").value = detail.session.name;
+  $("sList").innerHTML = detail.sessions.map(x => `<option value="${x.id}" ${x.id === detail.session.id ? "selected" : ""}>${esc(x.name)} (${x.cuts} Schnitte, ${x.markers} Marker)</option>`).join("");
+  await loadDevices(s.audio.device);
+  $("aCh").value = s.audio.channel; $("aRate").value = s.rate;
+  $("aErr").textContent = state && state.ltc.error ? state.ltc.error : "Auf dem Mac fragt das System beim ersten Start nach der Erlaubnis für das Mikrofon. Ohne sie kommt kein Signal an.";
+  $("qType").value = s.source.type; $("qIp").value = s.source.atem_ip; $("qMe").value = s.source.atem_me;
+  $("qTr").value = s.source.tsl_transport; $("qProto").value = s.source.tsl_protocol; $("qPort").value = s.source.tsl_port; $("qFirst").value = s.source.tsl_first_address; $("qTally").value = s.source.tsl_tally;
+  showSource();
+  document.querySelector("#camtable tbody").innerHTML = c.cameras.map(camRow).join(""); bindCamRows();
+  $("gOff").value = c.global_offset; $("mixMin").value = c.mix_min_frames; $("mixMax").value = c.mix_max_seconds;
+  $("markEdit").innerHTML = c.markers.map((m, i) => `<div><label>Taste ${i + 1}</label><input type="text" class="ml" value="${esc(m.label)}">
+    <select class="mc" style="margin-top:6px">${[["green","Grün"],["red","Rot"],["yellow","Gelb"],["blue","Blau"],["purple","Violett"]].map(([k, n]) => `<option value="${k}" ${k === m.color ? "selected" : ""}>${n}</option>`).join("")}</select></div>`).join("");
+}
+$("aDev").onchange = fillChannels;
+$("aRefresh").onclick = () => loadDevices($("aDev").value);
+$("qType").onchange = showSource;
+$("camAdd").onclick = () => {
+  const body = document.querySelector("#camtable tbody"), n = body.children.length + 1;
+  body.insertAdjacentHTML("beforeend", camRow({input: n, name: "Kamera " + n, reel: "CAM" + n, clip: "", offset: 0})); bindCamRows();
+};
+$("setSave").onclick = async () => {
+  try {
+    await api("PUT", "/api/settings", {audio: {device: $("aDev").value || null, channel: Number($("aCh").value || 0)}, rate: $("aRate").value,
+      source: {type: $("qType").value, atem_ip: $("qIp").value.trim(), atem_me: Number($("qMe").value), tsl_transport: $("qTr").value, tsl_protocol: $("qProto").value,
+               tsl_port: Number($("qPort").value), tsl_first_address: Number($("qFirst").value), tsl_tally: Number($("qTally").value)}});
+    flash($("setMsg"), "Übernommen");
+  } catch (e) { flash($("setMsg"), e.message, true); }
+};
+function readConfig() {
+  const cameras = [...document.querySelectorAll("#camtable tbody tr")].map(tr => ({
+    input: Number(tr.querySelector(".ci").value), name: tr.querySelector(".cn").value, reel: tr.querySelector(".cr").value,
+    clip: tr.querySelector(".cc").value, offset: Math.round(Number(tr.querySelector(".co").value) || 0)}));
+  const labels = [...document.querySelectorAll("#markEdit .ml")], colors = [...document.querySelectorAll("#markEdit .mc")];
+  return {global_offset: Math.round(Number($("gOff").value) || 0), mix_min_frames: Math.round(Number($("mixMin").value) || 2),
+          mix_max_seconds: Number($("mixMax").value) || 0, cameras, markers: labels.map((l, i) => ({label: l.value, color: colors[i].value}))};
+}
+$("cfgSave").onclick = async () => {
+  try { await api("PUT", "/api/config", {name: $("sName").value.trim() || detail.session.name, config: readConfig()}); flash($("cfgMsg"), "Gespeichert"); }
+  catch (e) { flash($("cfgMsg"), e.message, true); }
+};
+$("sNew").onclick = async () => {
+  const name = prompt("Name der neuen Session", "");
+  if (name === null) return;
+  try { await api("POST", "/api/sessions", {name}); await loadDetail(); fillSetup(); flash($("sMsg"), "Neue Session angelegt"); }
+  catch (e) { flash($("sMsg"), e.message, true); }
+};
+$("sOpen").onclick = async () => {
+  try { await api("POST", `/api/sessions/${$("sList").value}/select`); await loadDetail(); fillSetup(); flash($("sMsg"), "Geöffnet"); }
+  catch (e) { flash($("sMsg"), e.message, true); }
+};
+
+/* ---- Export ---- */
+function fillExport() {
+  if (!detail) return;
+  const groups = [["Avid Media Composer", ["edl", "ale", "avid_markers"]], ["Adobe Premiere Pro", ["fcp7xml", "edl"]],
+                  ["DaVinci Resolve", ["edl", "fcp7xml", "resolve_markers"]], ["Final Cut Pro", ["fcpxml"]], ["Sonstiges", ["csv"]]];
+  const f = Object.fromEntries(detail.formats.map(x => [x.key, x]));
+  $("exp").innerHTML = groups.map(([name, keys]) => `<div><b>${name}</b>` + keys.map(k =>
+    `<a href="/api/export/${k}" download>${esc(f[k].label)}<small>.${f[k].ext}</small></a>`).join("") + "</div>").join("");
+  const base = location.origin;
+  const rows = detail.config.markers.map((m, i) => [`Marker „${m.label}“`, `${base}/api/marker/${i + 1}`])
+    .concat([["Aufnahme starten oder stoppen", `${base}/api/record/toggle`], ["Schnitt auf Eingang 1 (Quelle „Manuell“)", `${base}/api/cut/1`]]);
+  $("urls").innerHTML = rows.map(([a, b]) => `<tr><td>${esc(a)}</td><td><code>${esc(b)}</code></td></tr>`).join("");
+}
+$("expAll").onclick = async () => {
+  try { const r = await api("POST", "/api/export-all"); flash($("expMsg"), `${r.files.length} Dateien geschrieben nach ${detail.export_dir}`); }
+  catch (e) { flash($("expMsg"), e.message, true); }
+};
+
+/* Ansicht über die Adresse wählbar: #setup oder #export */
+function openView(name) {
+  const b = document.querySelector(`nav button[data-view="${name}"]`);
+  if (b) b.click();
+}
+document.querySelectorAll("nav button").forEach(b => b.addEventListener("click", () => history.replaceState(null, "", "#" + b.dataset.view)));
+window.addEventListener("hashchange", () => openView(location.hash.slice(1)));
+
+connect();
+</script>
+</body>
+</html>

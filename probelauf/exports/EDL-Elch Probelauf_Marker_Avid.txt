@@ -1,0 +1,17 @@
+EDL-Elch	10:00:06:11	V1	blue	Highlight	1
+EDL-Elch	10:00:08:06	V1	red	DVE: Kameras 1, 2, 3: mehr als zwei Kameras rot, nicht abbildbar	40
+EDL-Elch	10:00:13:08	V1	magenta	Sonstiges	1
+EDL-Elch	10:00:14:00	V1	green	Sehr gut	1
+EDL-Elch	10:00:32:00	V1	yellow	Audio-Fehler	1
+EDL-Elch	10:00:40:10	V1	blue	Highlight	1
+EDL-Elch	10:01:19:12	V1	red	Schlecht	1
+EDL-Elch	10:01:23:19	V1	yellow	Audio-Fehler	1
+EDL-Elch	10:01:46:02	V1	red	DVE: Kameras 1, 2, 3: mehr als zwei Kameras rot, nicht abbildbar	21
+EDL-Elch	10:02:01:01	V1	yellow	Audio-Fehler	1
+EDL-Elch	10:02:01:07	V1	blue	Highlight	1
+EDL-Elch	10:02:06:17	V1	red	DVE: Kameras 1, 2, 3: mehr als zwei Kameras rot, nicht abbildbar	22
+EDL-Elch	10:02:35:15	V1	blue	Highlight	1
+EDL-Elch	10:02:35:21	V1	yellow	Audio-Fehler	1
+EDL-Elch	10:02:47:16	V1	green	Sehr gut	1
+EDL-Elch	10:02:49:01	V1	blue	Highlight	1
+EDL-Elch	10:02:51:18	V1	blue	Highlight	1

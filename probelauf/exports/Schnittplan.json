@@ -1,0 +1,622 @@
+{
+  "start": "10:00:00:00",
+  "rate": "25",
+  "dropout": [
+    2475,
+    2550
+  ],
+  "plan": [
+    {
+      "n": 156,
+      "kind": "cut",
+      "input": 3,
+      "from": 1,
+      "mix": 0,
+      "tc": "10:00:06:06"
+    },
+    {
+      "n": 161,
+      "kind": "marker",
+      "marker": 4,
+      "tc": "10:00:06:11"
+    },
+    {
+      "n": 206,
+      "kind": "dve",
+      "extra": [
+        2,
+        1
+      ],
+      "length": 40,
+      "tc": "10:00:08:06"
+    },
+    {
+      "n": 281,
+      "kind": "cut",
+      "input": 2,
+      "from": 3,
+      "mix": 0,
+      "tc": "10:00:11:06"
+    },
+    {
+      "n": 293,
+      "kind": "cut",
+      "input": 3,
+      "from": 2,
+      "mix": 0,
+      "tc": "10:00:11:18"
+    },
+    {
+      "n": 331,
+      "kind": "cut",
+      "input": 2,
+      "from": 3,
+      "mix": 0,
+      "tc": "10:00:13:06"
+    },
+    {
+      "n": 333,
+      "kind": "marker",
+      "marker": 5,
+      "tc": "10:00:13:08"
+    },
+    {
+      "n": 342,
+      "kind": "cut",
+      "input": 4,
+      "from": 2,
+      "mix": 0,
+      "tc": "10:00:13:17"
+    },
+    {
+      "n": 350,
+      "kind": "marker",
+      "marker": 1,
+      "tc": "10:00:14:00"
+    },
+    {
+      "n": 464,
+      "kind": "cut",
+      "input": 2,
+      "from": 4,
+      "mix": 0,
+      "tc": "10:00:18:14"
+    },
+    {
+      "n": 575,
+      "kind": "cut",
+      "input": 1,
+      "from": 2,
+      "mix": 0,
+      "tc": "10:00:23:00"
+    },
+    {
+      "n": 778,
+      "kind": "cut",
+      "input": 4,
+      "from": 1,
+      "mix": 0,
+      "tc": "10:00:31:03"
+    },
+    {
+      "n": 788,
+      "kind": "cut",
+      "input": 3,
+      "from": 4,
+      "mix": 0,
+      "tc": "10:00:31:13"
+    },
+    {
+      "n": 800,
+      "kind": "marker",
+      "marker": 3,
+      "tc": "10:00:32:00"
+    },
+    {
+      "n": 867,
+      "kind": "cut",
+      "input": 4,
+      "from": 3,
+      "mix": 0,
+      "tc": "10:00:34:17"
+    },
+    {
+      "n": 967,
+      "kind": "cut",
+      "input": 2,
+      "from": 4,
+      "mix": 0,
+      "tc": "10:00:38:17"
+    },
+    {
+      "n": 996,
+      "kind": "cut",
+      "input": 3,
+      "from": 2,
+      "mix": 0,
+      "tc": "10:00:39:21"
+    },
+    {
+      "n": 1010,
+      "kind": "marker",
+      "marker": 4,
+      "tc": "10:00:40:10"
+    },
+    {
+      "n": 1067,
+      "kind": "cut",
+      "input": 4,
+      "from": 3,
+      "mix": 0,
+      "tc": "10:00:42:17"
+    },
+    {
+      "n": 1103,
+      "kind": "cut",
+      "input": 2,
+      "from": 4,
+      "mix": 0,
+      "tc": "10:00:44:03"
+    },
+    {
+      "n": 1110,
+      "kind": "cut",
+      "input": 4,
+      "from": 2,
+      "mix": 0,
+      "tc": "10:00:44:10"
+    },
+    {
+      "n": 1228,
+      "kind": "cut",
+      "input": 1,
+      "from": 4,
+      "mix": 0,
+      "tc": "10:00:49:03"
+    },
+    {
+      "n": 1331,
+      "kind": "cut",
+      "input": 4,
+      "from": 1,
+      "mix": 0,
+      "tc": "10:00:53:06"
+    },
+    {
+      "n": 1385,
+      "kind": "cut",
+      "input": 1,
+      "from": 4,
+      "mix": 0,
+      "tc": "10:00:55:10"
+    },
+    {
+      "n": 1564,
+      "kind": "cut",
+      "input": 3,
+      "from": 1,
+      "mix": 0,
+      "tc": "10:01:02:14"
+    },
+    {
+      "n": 1623,
+      "kind": "cut",
+      "input": 4,
+      "from": 3,
+      "mix": 0,
+      "tc": "10:01:04:23"
+    },
+    {
+      "n": 1630,
+      "kind": "cut",
+      "input": 3,
+      "from": 4,
+      "mix": 0,
+      "tc": "10:01:05:05"
+    },
+    {
+      "n": 1662,
+      "kind": "cut",
+      "input": 2,
+      "from": 3,
+      "mix": 0,
+      "tc": "10:01:06:12"
+    },
+    {
+      "n": 1712,
+      "kind": "cut",
+      "input": 4,
+      "from": 2,
+      "mix": 0,
+      "tc": "10:01:08:12"
+    },
+    {
+      "n": 1790,
+      "kind": "cut",
+      "input": 2,
+      "from": 4,
+      "mix": 25,
+      "tc": "10:01:11:15"
+    },
+    {
+      "n": 1873,
+      "kind": "cut",
+      "input": 4,
+      "from": 2,
+      "mix": 6,
+      "tc": "10:01:14:23"
+    },
+    {
+      "n": 1921,
+      "kind": "cut",
+      "input": 1,
+      "from": 4,
+      "mix": 0,
+      "tc": "10:01:16:21"
+    },
+    {
+      "n": 1978,
+      "kind": "cut",
+      "input": 2,
+      "from": 1,
+      "mix": 0,
+      "tc": "10:01:19:03"
+    },
+    {
+      "n": 1983,
+      "kind": "cut",
+      "input": 3,
+      "from": 2,
+      "mix": 0,
+      "tc": "10:01:19:08"
+    },
+    {
+      "n": 1987,
+      "kind": "marker",
+      "marker": 2,
+      "tc": "10:01:19:12"
+    },
+    {
+      "n": 2087,
+      "kind": "cut",
+      "input": 1,
+      "from": 3,
+      "mix": 0,
+      "tc": "10:01:23:12"
+    },
+    {
+      "n": 2094,
+      "kind": "marker",
+      "marker": 3,
+      "tc": "10:01:23:19"
+    },
+    {
+      "n": 2133,
+      "kind": "cut",
+      "input": 4,
+      "from": 1,
+      "mix": 0,
+      "tc": "10:01:25:08"
+    },
+    {
+      "n": 2216,
+      "kind": "cut",
+      "input": 3,
+      "from": 4,
+      "mix": 0,
+      "tc": "10:01:28:16"
+    },
+    {
+      "n": 2227,
+      "kind": "cut",
+      "input": 2,
+      "from": 3,
+      "mix": 0,
+      "tc": "10:01:29:02"
+    },
+    {
+      "n": 2265,
+      "kind": "cut",
+      "input": 3,
+      "from": 2,
+      "mix": 0,
+      "tc": "10:01:30:15"
+    },
+    {
+      "n": 2316,
+      "kind": "cut",
+      "input": 4,
+      "from": 3,
+      "mix": 0,
+      "tc": "10:01:32:16"
+    },
+    {
+      "n": 2391,
+      "kind": "cut",
+      "input": 1,
+      "from": 4,
+      "mix": 6,
+      "tc": "10:01:35:16"
+    },
+    {
+      "n": 2470,
+      "kind": "cut",
+      "input": 4,
+      "from": 1,
+      "mix": 0,
+      "tc": "10:01:38:20"
+    },
+    {
+      "n": 2583,
+      "kind": "cut",
+      "input": 3,
+      "from": 4,
+      "mix": 0,
+      "tc": "10:01:43:08"
+    },
+    {
+      "n": 2593,
+      "kind": "cut",
+      "input": 4,
+      "from": 3,
+      "mix": 0,
+      "tc": "10:01:43:18"
+    },
+    {
+      "n": 2602,
+      "kind": "cut",
+      "input": 1,
+      "from": 4,
+      "mix": 0,
+      "tc": "10:01:44:02"
+    },
+    {
+      "n": 2652,
+      "kind": "dve",
+      "extra": [
+        2,
+        3
+      ],
+      "length": 21,
+      "tc": "10:01:46:02"
+    },
+    {
+      "n": 2791,
+      "kind": "cut",
+      "input": 4,
+      "from": 1,
+      "mix": 25,
+      "tc": "10:01:51:16"
+    },
+    {
+      "n": 2796,
+      "kind": "cut",
+      "input": 3,
+      "from": 4,
+      "mix": 0,
+      "tc": "10:01:51:21"
+    },
+    {
+      "n": 3018,
+      "kind": "cut",
+      "input": 4,
+      "from": 3,
+      "mix": 0,
+      "tc": "10:02:00:18"
+    },
+    {
+      "n": 3026,
+      "kind": "marker",
+      "marker": 3,
+      "tc": "10:02:01:01"
+    },
+    {
+      "n": 3029,
+      "kind": "cut",
+      "input": 3,
+      "from": 4,
+      "mix": 0,
+      "tc": "10:02:01:04"
+    },
+    {
+      "n": 3032,
+      "kind": "marker",
+      "marker": 4,
+      "tc": "10:02:01:07"
+    },
+    {
+      "n": 3117,
+      "kind": "cut",
+      "input": 1,
+      "from": 3,
+      "mix": 0,
+      "tc": "10:02:04:17"
+    },
+    {
+      "n": 3167,
+      "kind": "dve",
+      "extra": [
+        3,
+        2
+      ],
+      "length": 22,
+      "tc": "10:02:06:17"
+    },
+    {
+      "n": 3269,
+      "kind": "cut",
+      "input": 3,
+      "from": 1,
+      "mix": 0,
+      "tc": "10:02:10:19"
+    },
+    {
+      "n": 3364,
+      "kind": "cut",
+      "input": 2,
+      "from": 3,
+      "mix": 0,
+      "tc": "10:02:14:14"
+    },
+    {
+      "n": 3487,
+      "kind": "cut",
+      "input": 4,
+      "from": 2,
+      "mix": 0,
+      "tc": "10:02:19:12"
+    },
+    {
+      "n": 3494,
+      "kind": "cut",
+      "input": 1,
+      "from": 4,
+      "mix": 0,
+      "tc": "10:02:19:19"
+    },
+    {
+      "n": 3616,
+      "kind": "cut",
+      "input": 3,
+      "from": 1,
+      "mix": 0,
+      "tc": "10:02:24:16"
+    },
+    {
+      "n": 3684,
+      "kind": "cut",
+      "input": 1,
+      "from": 3,
+      "mix": 0,
+      "tc": "10:02:27:09"
+    },
+    {
+      "n": 3800,
+      "kind": "cut",
+      "input": 3,
+      "from": 1,
+      "mix": 25,
+      "tc": "10:02:32:00"
+    },
+    {
+      "n": 3877,
+      "kind": "cut",
+      "input": 1,
+      "from": 3,
+      "mix": 0,
+      "tc": "10:02:35:02"
+    },
+    {
+      "n": 3884,
+      "kind": "cut",
+      "input": 3,
+      "from": 1,
+      "mix": 0,
+      "tc": "10:02:35:09"
+    },
+    {
+      "n": 3890,
+      "kind": "marker",
+      "marker": 4,
+      "tc": "10:02:35:15"
+    },
+    {
+      "n": 3892,
+      "kind": "cut",
+      "input": 4,
+      "from": 3,
+      "mix": 0,
+      "tc": "10:02:35:17"
+    },
+    {
+      "n": 3896,
+      "kind": "marker",
+      "marker": 3,
+      "tc": "10:02:35:21"
+    },
+    {
+      "n": 4114,
+      "kind": "cut",
+      "input": 1,
+      "from": 4,
+      "mix": 0,
+      "tc": "10:02:44:14"
+    },
+    {
+      "n": 4176,
+      "kind": "cut",
+      "input": 2,
+      "from": 1,
+      "mix": 0,
+      "tc": "10:02:47:01"
+    },
+    {
+      "n": 4191,
+      "kind": "marker",
+      "marker": 1,
+      "tc": "10:02:47:16"
+    },
+    {
+      "n": 4206,
+      "kind": "cut",
+      "input": 1,
+      "from": 2,
+      "mix": 0,
+      "tc": "10:02:48:06"
+    },
+    {
+      "n": 4226,
+      "kind": "marker",
+      "marker": 4,
+      "tc": "10:02:49:01"
+    },
+    {
+      "n": 4288,
+      "kind": "cut",
+      "input": 2,
+      "from": 1,
+      "mix": 0,
+      "tc": "10:02:51:13"
+    },
+    {
+      "n": 4293,
+      "kind": "marker",
+      "marker": 4,
+      "tc": "10:02:51:18"
+    }
+  ],
+  "ergebnis": {
+    "geplante_schnitte": 58,
+    "protokollierte_schnitte": 58,
+    "geplante_marker": 14,
+    "protokollierte_marker": 14,
+    "globaler_offset": 0,
+    "falsche_kamera": 0,
+    "abweichung_schnitte": {
+      "0": 58
+    },
+    "abweichung_marker": {
+      "0": 14
+    },
+    "geplante_blenden": 5,
+    "protokollierte_blenden": 4,
+    "abweichung_blendendauer": {
+      "0": 4,
+      "-25": 1
+    },
+    "blende_wo_schnitt_geplant": 0,
+    "geplante_dve": 3,
+    "protokollierte_dve": 3,
+    "abweichung_dve_beginn": {
+      "0": 3
+    },
+    "abweichung_dve_dauer": {
+      "0": 3
+    },
+    "ohne_verriegelten_ltc": 0,
+    "session": {
+      "id": 1,
+      "name": "laufD"
+    }
+  }
+}

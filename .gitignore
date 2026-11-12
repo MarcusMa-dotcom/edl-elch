@@ -1,0 +1,19 @@
+# Laufzeitumgebung und Bauzwischenstände
+.venv/
+__pycache__/
+*.pyc
+*.egg-info/
+.pytest_cache/
+build/
+dist/
+
+# Daten aus dem Betrieb und aus Probeläufen
+*.sqlite
+*.sqlite-wal
+*.sqlite-shm
+*.log
+probelauf/laeufe/
+
+# System
+.DS_Store
+.claude/
