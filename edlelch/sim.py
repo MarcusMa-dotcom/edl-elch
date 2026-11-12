@@ -157,6 +157,11 @@ class Show:
 
         phase = a.phase
         rng = random.Random(a.seed + 1)
+        if a.aufnahme != "tc":
+            # Aufnahme mit doppelter Bildrate: EDL-Elch soll auf das einzelne Bild umrechnen
+            d = self.api("/api/detail")
+            d["config"]["record_fps"] = a.aufnahme
+            self.api("/api/config", "PUT", {"name": d["session"]["name"], "config": d["config"]})
         reader = None
         if a.mithoeren:
             from .clock import MasterClock
@@ -202,6 +207,11 @@ class Show:
             actions.sort(key=lambda x: (x[0], x[1]))
             for n, _i, kind, ev in actions:
                 at = n + (rng.random() if phase < 0 else phase)
+                if a.aufnahme != "tc":
+                    # mitten ins erste oder ins zweite Bild der Timecode-Nummer
+                    half = rng.randint(0, 1)
+                    ev["half_off" if kind in ("off", "dveoff") else "half"] = half
+                    at = n + 0.25 + 0.5 * half
                 while self.seconds_until(at) > 0.6:
                     time.sleep(0.5)                       # wie ein Mischer den Zustand wiederholen
                     if time.monotonic() - last_refresh > 1.0:
@@ -256,6 +266,12 @@ class Show:
         user_markers = [m for m in detail["markers"] if m["type"] >= 0]
         dve_markers = [m for m in detail["markers"] if m["label"] == "DVE"]
 
+        k = 2 if self.args.aufnahme != "tc" else 1
+
+        def at(p: dict, extra: int = 0, key: str = "half") -> int:
+            """Geplante Stelle in Bildern der Aufnahme."""
+            return (self.start + p["n"] + extra) * k + (p.get(key, 0) if k == 2 else 0)
+
         def count(values) -> dict:
             out: dict = {}
             for v in values:
@@ -267,15 +283,18 @@ class Show:
             "geplante_marker": len(marks), "protokollierte_marker": len(user_markers),
             "globaler_offset": g,
             "falsche_kamera": sum(1 for p, c in zip(cuts, logged) if c["input"] != p["input"]),
-            "abweichung_schnitte": count(c["rec_in"] - (self.start + p["n"]) for p, c in zip(cuts, logged)),
-            "abweichung_marker": count(m["frames"] - (self.start + p["n"]) for p, m in zip(marks, user_markers)),
+            "aufnahmeformat": self.args.aufnahme, "bilder_je_timecode": detail.get("format", {}).get("factor", 1),
+            "abweichung_schnitte": count(c["rec_in"] - at(p) for p, c in zip(cuts, logged)),
+            "abweichung_marker": count(m["frames"] - at(p) for p, m in zip(marks, user_markers)),
             "geplante_blenden": sum(1 for p in cuts if p["mix"]),
             "protokollierte_blenden": sum(1 for c in logged if c["transition"]),
-            "abweichung_blendendauer": count(c["transition"] - p["mix"] for p, c in zip(cuts, logged) if p["mix"]),
+            "abweichung_blendendauer": count(c["transition"] - (at(p, p["mix"], "half_off") - at(p))
+                                             for p, c in zip(cuts, logged) if p["mix"]),
             "blende_wo_schnitt_geplant": sum(1 for p, c in zip(cuts, logged) if not p["mix"] and c["transition"]),
             "geplante_dve": len(dves), "protokollierte_dve": len(dve_markers),
-            "abweichung_dve_beginn": count(m["frames"] - (self.start + p["n"]) for p, m in zip(dves, dve_markers)),
-            "abweichung_dve_dauer": count(m["duration"] - p["length"] for p, m in zip(dves, dve_markers)),
+            "abweichung_dve_beginn": count(m["frames"] - at(p) for p, m in zip(dves, dve_markers)),
+            "abweichung_dve_dauer": count(m["duration"] - (at(p, p["length"], "half_off") - at(p))
+                                          for p, m in zip(dves, dve_markers)),
             "ohne_verriegelten_ltc": sum(1 for c in clips if c["clock"] != "locked"),
             "session": detail["session"],
         }
@@ -298,6 +317,9 @@ def main() -> None:
     ap.add_argument("--seed", type=int, default=1)
     ap.add_argument("--phase", type=float, default=0.5,
                     help="Lage des Schnitts im Bild (0 bis 1), negativ = zufällig")
+    ap.add_argument("--aufnahme", default="tc", choices=["tc", "50", "59.94", "60"],
+                    help="Aufnahmeformat mit doppelter Bildrate: Schnitte fallen abwechselnd auf das erste und "
+                         "das zweite Bild einer Timecode-Nummer, verglichen wird bildgenau")
     ap.add_argument("--mithoeren", default="", metavar="GERÄT",
                     help="Audio-Eingang, an dem derselbe LTC anliegt wie bei EDL-Elch. Die Schnitte richten sich "
                          "dann nach dem dort ankommenden Timecode (nötig bei virtuellen Kabeln)")

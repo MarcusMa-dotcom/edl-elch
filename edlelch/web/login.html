@@ -1,0 +1,46 @@
+<!doctype html>
+<html lang="de">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>EDL-Elch: Anmelden</title>
+<style>
+:root { --bg: #15171a; --panel: #1d2024; --line: #34393f; --text: #e8e8e6; --muted: #979da4; --amber: #d4a026; }
+* { box-sizing: border-box; }
+html, body { margin: 0; min-height: 100%; background: var(--bg); color: var(--text);
+  font: 15px/1.45 -apple-system, "Segoe UI", Roboto, Helvetica, Arial, sans-serif; }
+main { max-width: 380px; margin: 0 auto; padding: 12vh 16px 24px; }
+h1 { font-size: 22px; font-weight: 600; margin: 0 0 4px; }
+.sub { color: var(--muted); margin: 0 0 22px; }
+form { background: var(--panel); border: 1px solid var(--line); border-radius: 6px; padding: 18px 20px 20px; }
+label { display: block; color: var(--muted); font-size: 13px; margin: 12px 0 4px; }
+label:first-child { margin-top: 0; }
+input { font: inherit; color: inherit; width: 100%; background: #121416; border: 1px solid var(--line); border-radius: 4px; padding: 9px 10px; }
+button { font: inherit; font-weight: 600; width: 100%; margin-top: 18px; padding: 10px; border-radius: 4px; cursor: pointer;
+  background: #e8e8e6; color: #15171a; border: 1px solid #e8e8e6; }
+.err { border: 1px solid var(--amber); border-left-width: 5px; border-radius: 4px; background: #2a2618; padding: 9px 12px; margin-bottom: 14px; display: none; }
+.foot { color: var(--muted); font-size: 13px; margin-top: 16px; }
+</style>
+</head>
+<body>
+<main>
+  <h1>EDL-Elch</h1>
+  <p class="sub">Anmelden</p>
+  <div class="err" id="err"></div>
+  <form method="post" action="/login">
+    <label for="name">Nutzername</label>
+    <input id="name" name="name" autocomplete="username" autocapitalize="none" autofocus required>
+    <label for="password">Passwort</label>
+    <input id="password" name="password" type="password" autocomplete="current-password" required>
+    <button>Anmelden</button>
+  </form>
+  <p class="foot">Nutzer und Passwörter legt ein Admin in EDL-Elch unter „Einstellungen“ an.</p>
+</main>
+<script>
+const why = new URLSearchParams(location.search).get("fehler");
+const text = {falsch: "Nutzername oder Passwort stimmen nicht.",
+              gesperrt: "Zu viele Fehlversuche. Bitte eine Minute warten und dann noch einmal anmelden."}[why];
+if (text) { const el = document.getElementById("err"); el.textContent = text; el.style.display = "block"; }
+</script>
+</body>
+</html>

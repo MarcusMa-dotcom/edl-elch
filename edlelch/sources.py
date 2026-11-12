@@ -1,4 +1,4 @@
-"""Quellen für das Programmsignal: ATEM, TSL-Tally, Simulator, manuell.
+"""Quellen für das Programmsignal: ATEM, TSL-Tally, Tally-Kontakte über Arduino, Simulator, manuell.
 
 Jede Quelle läuft in eigenen Threads und meldet einen Wechsel über
 emit(eingang, zeitpunkt). Der Zeitpunkt wird sofort beim Eintreffen mit
@@ -11,6 +11,8 @@ import threading
 import time
 from collections import deque
 from typing import Callable
+
+from .log import log
 
 Emit = Callable[[int, float], None]
 # signal(art, zeitpunkt, eingang, notiz): "mixend" Ende einer Blende, "dve"/"dveend" DVE-Effekt
@@ -32,6 +34,7 @@ class Source:
 
     def note(self, text: str) -> None:
         self.trace.append({"wall": time.time(), "text": text})
+        log.info("Quelle %s: %s", self.label, text)
 
     def start(self) -> None:
         self.connected = True
@@ -119,11 +122,8 @@ class AtemSource(Source):
             self._stop.wait(self.RETRY)
 
 
-class TslSource(Source):
-    """TSL UMD V3.1, V4.0 und V5.0 über UDP oder TCP (Bibliothek tallytapir).
-
-    Eine Anzeige gilt als "auf Sendung", wenn bei V4.0/V5.0 eine ihrer Lampen rot
-    ist, bei V3.1 das eingestellte Tally (meist Tally 1) gesetzt ist.
+class TallySource(Source):
+    """Gemeinsame Auswertung für alle Quellen, die je Kamera ein Rotlicht melden (TSL, Kontakte).
 
     Auswertung der roten Kameras:
       eine rot           harter Schnitt auf diese Kamera
@@ -136,12 +136,9 @@ class TslSource(Source):
     einer kurzen Sammelzeit (window) bewertet. Sonst sähe ein harter Schnitt wie eine
     Blende aus und der Beginn eines DVE wie ein Schnitt.
     """
-    type = "tsl"
-    label = "TSL"
 
     def __init__(self, cfg: dict, emit: Emit, signal: Signal | None = None):
         super().__init__(cfg, emit, signal)
-        self._receiver = None
         self._lock = threading.Lock()
         self._on: dict[int, bool] = {}
         self._stable: set[int] = set()        # rote Kameras beim letzten bewerteten Stand
@@ -149,65 +146,7 @@ class TslSource(Source):
         self._mix: tuple[int, int] | None = None   # laufende Blende (von, nach)
         self._dve = False
         self._burst_t: float | None = None
-        self._packets = 0
         self.window: float | None = 0.02      # Sammelzeit in Sekunden, None = nur von Hand (Tests)
-
-    def start(self) -> None:
-        try:
-            from tallytapir import Receiver
-        except Exception as e:
-            self.info = f"Bibliothek tallytapir fehlt: {e}"
-            return
-        transport = self.cfg.get("tsl_transport", "udp")
-        port = int(self.cfg.get("tsl_port", 9800) or 9800)
-        # Über TCP kommt ein Bytestrom an. Die automatische Erkennung kann ein einzelnes
-        # V3.1-Paket dann erst nach 0,1 s Ruhe von einem V4.0-Anfang unterscheiden, der
-        # Schnitt würde entsprechend spät gestempelt. Mit festem Protokoll entfällt das.
-        protocol = self.cfg.get("tsl_protocol", "auto") or "auto"
-        try:
-            self._receiver = Receiver(transport, port=port, protocol=protocol,
-                                      on_packet=self._packet, on_error=self._error)
-            self._receiver.start()
-            self.connected = True
-            self.info = f"Lausche auf {transport.upper()}-Port {port}"
-            if transport == "tcp" and protocol == "auto":
-                self.info += " (Protokoll fest einstellen, sonst bis 0,1 s Verzögerung)"
-        except Exception as e:
-            self.connected = False
-            self.info = f"TSL-Empfang nicht möglich: {e}"
-
-    def stop(self) -> None:
-        super().stop()
-        if self._receiver is not None:
-            try:
-                self._receiver.stop()
-            except Exception:
-                pass
-            self._receiver = None
-
-    def _error(self, message: str) -> None:
-        self.info = message
-        if self._receiver is not None and self._receiver.failed:
-            self.connected = False
-
-    def _packet(self, decoded) -> None:
-        t = time.monotonic()
-        first = int(self.cfg.get("tsl_first_address", 0) or 0)
-        tally_no = min(4, max(1, int(self.cfg.get("tsl_tally", 1) or 1)))
-        for msg in decoded.messages:
-            if msg.index == 0xFFFF:
-                continue
-            if msg.lh is not None:
-                on = 1 in (msg.lh, msg.txt, msg.rh)
-            else:
-                on = bool(msg.tally(tally_no))
-            self.set_tally(msg.index - first + 1, on, t,
-                           f"{decoded.source} {decoded.protocol} Adresse {msg.index} „{msg.text.strip()}“")
-        if decoded.problems:
-            self.note(f"{decoded.source}: fehlerhaftes Paket ({'; '.join(decoded.problems)})")
-        self._packets += 1
-        port = self.cfg.get("tsl_port", 9800)
-        self.info = f"Port {port}, {decoded.protocol}, {self._packets} Pakete empfangen"
 
     def set_tally(self, input_id: int, on: bool, t: float, origin: str = "") -> None:
         with self._lock:
@@ -273,6 +212,214 @@ class TslSource(Source):
             self.emit(input_id, t)
 
 
+class TslSource(TallySource):
+    """TSL UMD V3.1, V4.0 und V5.0 über UDP oder TCP (Bibliothek tallytapir).
+
+    Eine Anzeige gilt als "auf Sendung", wenn bei V4.0/V5.0 eine ihrer Lampen rot
+    ist, bei V3.1 das eingestellte Tally (meist Tally 1) gesetzt ist.
+    """
+    type = "tsl"
+    label = "TSL"
+
+    def __init__(self, cfg: dict, emit: Emit, signal: Signal | None = None):
+        super().__init__(cfg, emit, signal)
+        self._receiver = None
+        self._packets = 0
+
+    def start(self) -> None:
+        try:
+            from tallytapir import Receiver
+        except Exception as e:
+            self.info = f"Bibliothek tallytapir fehlt: {e}"
+            return
+        transport = self.cfg.get("tsl_transport", "udp")
+        port = int(self.cfg.get("tsl_port", 9800) or 9800)
+        # Über TCP kommt ein Bytestrom an. Die automatische Erkennung kann ein einzelnes
+        # V3.1-Paket dann erst nach 0,1 s Ruhe von einem V4.0-Anfang unterscheiden, der
+        # Schnitt würde entsprechend spät gestempelt. Mit festem Protokoll entfällt das.
+        protocol = self.cfg.get("tsl_protocol", "auto") or "auto"
+        try:
+            self._receiver = Receiver(transport, port=port, protocol=protocol,
+                                      on_packet=self._packet, on_error=self._error)
+            self._receiver.start()
+            self.connected = True
+            self.info = f"Lausche auf {transport.upper()}-Port {port}"
+            if transport == "tcp" and protocol == "auto":
+                self.info += " (Protokoll fest einstellen, sonst bis 0,1 s Verzögerung)"
+        except Exception as e:
+            self.connected = False
+            self.info = f"TSL-Empfang nicht möglich: {e}"
+
+    def stop(self) -> None:
+        super().stop()
+        if self._receiver is not None:
+            try:
+                self._receiver.stop()
+            except Exception:
+                pass
+            self._receiver = None
+
+    def _error(self, message: str) -> None:
+        self.info = message
+        if self._receiver is not None and self._receiver.failed:
+            self.connected = False
+
+    def _packet(self, decoded) -> None:
+        t = time.monotonic()
+        first = int(self.cfg.get("tsl_first_address", 0) or 0)
+        tally_no = min(4, max(1, int(self.cfg.get("tsl_tally", 1) or 1)))
+        for msg in decoded.messages:
+            if msg.index == 0xFFFF:
+                continue
+            if msg.lh is not None:
+                on = 1 in (msg.lh, msg.txt, msg.rh)
+            else:
+                on = bool(msg.tally(tally_no))
+            self.set_tally(msg.index - first + 1, on, t,
+                           f"{decoded.source} {decoded.protocol} Adresse {msg.index} „{msg.text.strip()}“")
+        if decoded.problems:
+            self.note(f"{decoded.source}: fehlerhaftes Paket ({'; '.join(decoded.problems)})")
+        self._packets += 1
+        port = self.cfg.get("tsl_port", 9800)
+        self.info = f"Port {port}, {decoded.protocol}, {self._packets} Pakete empfangen"
+
+
+def list_serial_ports() -> list[dict]:
+    """Serielle Anschlüsse des Rechners, Arduino-artige zuerst."""
+    try:
+        from serial.tools import list_ports
+    except Exception:
+        return []
+    ports = []
+    for p in list_ports.comports():
+        text = " ".join(str(x) for x in (p.device, p.description, p.manufacturer) if x).lower()
+        likely = p.vid is not None and "bluetooth" not in text
+        ports.append({"device": p.device,
+                      "description": "" if p.description in (None, "n/a") else p.description,
+                      "likely": bool(likely)})
+    ports.sort(key=lambda x: (not x["likely"], x["device"]))
+    return ports
+
+
+class GpioSource(TallySource):
+    """Tally-Kontakte über einen Arduino am USB-Anschluss (Sketch: arduino/edlelch_gpio).
+
+    Der Arduino meldet jede Änderung sofort als Textzeile mit 115200 Baud:
+        EDLELCH GPIO 1 8      Begrüßung: Protokollversion 1, acht Eingänge
+        T 01000000            Stand aller Eingänge, erstes Zeichen = Eingang 1, 1 = Kontakt geschlossen
+    Den Stand wiederholt er jede Sekunde als Lebenszeichen. Der Zeitpunkt wird beim Eintreffen
+    des ersten Bytes genommen, ausgewertet wird wie bei TSL (Schnitt, Blende, DVE).
+    """
+    type = "gpio"
+    label = "GPIO"
+    RETRY = 2.0
+    SILENCE = 3.5         # so lange ohne Zeile: Arduino gilt als stumm
+
+    def __init__(self, cfg: dict, emit: Emit, signal: Signal | None = None):
+        super().__init__(cfg, emit, signal)
+        self._lines = 0
+        self._inputs = 0
+        self._last_bits = ""
+
+    def start(self) -> None:
+        threading.Thread(target=self._run, name="gpio-source", daemon=True).start()
+
+    def _find_port(self) -> str | None:
+        wanted = (self.cfg.get("gpio_port") or "").strip()
+        if wanted:
+            return wanted
+        likely = [p["device"] for p in list_serial_ports() if p["likely"]]
+        return likely[0] if likely else None
+
+    def _run(self) -> None:
+        try:
+            import serial
+        except Exception as e:
+            self.info = f"Bibliothek pyserial fehlt: {e}"
+            return
+        baud = int(self.cfg.get("gpio_baud", 115200) or 115200)
+        while not self._stop.is_set():
+            port = self._find_port()
+            if port is None:
+                self.connected = False
+                self.info = "Kein Arduino gefunden. Anschließen oder den Anschluss fest einstellen."
+                self._stop.wait(self.RETRY)
+                continue
+            ser = None
+            try:
+                ser = serial.Serial(port, baud, timeout=0.25)
+                self.info = f"{port} geöffnet, warte auf den Arduino …"
+                self.note(f"{port} geöffnet")
+                self._read(ser, port)
+            except Exception as e:
+                self.info = f"{port}: {e}. Neuer Versuch in {self.RETRY:.0f} s"
+                self.note(self.info)
+            finally:
+                self.connected = False
+                if ser is not None:
+                    try:
+                        ser.close()
+                    except Exception:
+                        pass
+            self._stop.wait(self.RETRY)
+
+    def _read(self, ser, port: str) -> None:
+        buf = b""
+        last_line = time.monotonic()
+        ask_at = last_line                      # Stand anfordern, bis der Arduino sich meldet
+        understood = False
+        while not self._stop.is_set():
+            data = ser.read(1)                  # wartet auf das erste Byte
+            t = time.monotonic()                # zuerst die Zeit, dann alles andere
+            if not understood and t >= ask_at:
+                ser.write(b"?")                 # ein Uno startet beim Öffnen neu und meldet sich selbst,
+                ask_at = t + 1.0                # ein Leonardo oder Micro antwortet auf die Frage
+            if data:
+                data += ser.read(ser.in_waiting or 0)
+                buf += data
+                while b"\n" in buf:
+                    line, buf = buf.split(b"\n", 1)
+                    if self.handle_line(line.decode("ascii", "replace").strip(), t, port):
+                        last_line = t
+                        understood = True
+                if len(buf) > 256:              # Datenmüll ohne Zeilenende (falsche Baudrate)
+                    buf = b""
+                    self.info = f"{port}: unlesbare Daten. Baudrate prüfen (Sketch: 115200)."
+            if t - last_line > self.SILENCE:
+                self.connected = False
+                self.info = f"{port}: keine Daten vom Arduino. Sketch „edlelch_gpio“ aufgespielt?"
+                last_line = t
+                understood = False
+
+    def handle_line(self, line: str, t: float, port: str = "") -> bool:
+        """Eine Zeile des Arduino auswerten. Gibt zurück, ob sie verstanden wurde."""
+        if line.startswith("EDLELCH GPIO"):
+            parts = line.split()
+            self._inputs = int(parts[3]) if len(parts) > 3 and parts[3].isdigit() else 0
+            self.note(f"Arduino meldet sich: {line}")
+            self._status(port)
+            return True
+        if not line.startswith("T ") or not line[2:] or set(line[2:]) - {"0", "1"}:
+            if line:
+                self.note(f"nicht verstanden: {line[:40]!r}")
+            return False
+        bits = line[2:]
+        invert = bool(self.cfg.get("gpio_invert", False))
+        for i, ch in enumerate(bits):
+            self.set_tally(i + 1, (ch == "1") != invert, t, f"Kontakt {i + 1}")
+        self._inputs = self._inputs or len(bits)
+        self._last_bits = bits
+        self._lines += 1
+        self._status(port)
+        return True
+
+    def _status(self, port: str) -> None:
+        self.connected = True
+        closed = [str(i + 1) for i, ch in enumerate(self._last_bits) if ch == "1"]
+        self.info = (f"Arduino an {port or 'seriellem Anschluss'}, {self._inputs} Eingänge, "
+                     f"geschlossen: {', '.join(closed) if closed else 'keiner'}")
+
+
 def make_source(settings: dict, emit: Emit, inputs: Callable[[], list[int]],
                 signal: Signal | None = None) -> Source:
     cfg = settings.get("source", {})
@@ -281,6 +428,8 @@ def make_source(settings: dict, emit: Emit, inputs: Callable[[], list[int]],
         return AtemSource(cfg, emit, signal)
     if kind == "tsl":
         return TslSource(cfg, emit, signal)
+    if kind == "gpio":
+        return GpioSource(cfg, emit, signal)
     if kind == "sim":
         return SimulatorSource(cfg, emit, inputs, signal)
     return Source(cfg, emit, signal)

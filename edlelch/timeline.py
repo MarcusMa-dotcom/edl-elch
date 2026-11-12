@@ -15,10 +15,10 @@ abbilden lässt: Es bleibt beim letzten Stand, dazu kommt ein Hinweis-Marker.
 """
 from __future__ import annotations
 
-from dataclasses import dataclass
+from dataclasses import dataclass, replace
 
 from .store import Event
-from .timecode import DEFAULT_RATE, RATES, Rate, frames_to_tc
+from .timecode import DEFAULT_RATE, RATES, Rate, doubled, frames_to_tc, record_factor
 
 
 @dataclass
@@ -55,12 +55,56 @@ class Marker:
 
 @dataclass
 class Timeline:
+    """Schnittfolge. Alle Framezahlen zählen in Bildern von rate.
+
+    Normalerweise ist rate die Rate des Timecodes. Nimmt die Kamera mit doppelter Bildrate auf
+    (50p bei 25er Timecode), ist factor 2 und rate die Rate der Aufnahme: Die Schnitte sind dann
+    auf das einzelne Bild genau, tc_rate bleibt die Rate des Timecodes.
+    """
     rate: Rate
     clips: list[Clip]
     markers: list[Marker]
+    tc_rate: Rate | None = None
+    factor: int = 1
+    problem: str = ""        # gewähltes Aufnahmeformat passt nicht zum Timecode
+
+    def __post_init__(self):
+        if self.tc_rate is None:
+            self.tc_rate = self.rate
 
     def tc(self, frames: int) -> str:
+        """Timecode in der Zählung des LTC. Das zweite Bild einer Nummer trägt den Zusatz +1."""
+        if self.factor == 1:
+            return frames_to_tc(frames, self.rate)
+        frames %= self.rate.day_frames
+        return frames_to_tc(frames // self.factor, self.tc_rate) + ("+1" if frames % self.factor else "")
+
+    def tc_native(self, frames: int) -> str:
+        """Timecode in der Zählung der Aufnahme (bei 50p laufen die Bilder von 00 bis 49)."""
         return frames_to_tc(frames, self.rate)
+
+    def listed(self) -> "Timeline":
+        """Dieselbe Schnittfolge im Raster des Timecodes, für Listen wie EDL und ALE.
+
+        Diese Formate kennen nur 24, 25 oder 30 Bilder. Jeder Punkt fällt auf die Timecode-Nummer,
+        in der er liegt. Die Schnitte bleiben lückenlos, die Dauer von Quelle und Programm gleich.
+        """
+        if self.factor == 1:
+            return self
+        k, day = self.factor, self.tc_rate.day_frames
+        clips: list[Clip] = []
+        for c in self.clips:
+            rec_in, rec_out = c.rec_in // k, c.rec_out // k
+            duration = (rec_out - rec_in) % day
+            if duration == 0:                     # kürzer als ein Timecode-Bild
+                continue
+            src_in = c.src_in // k
+            transition = min(duration, max(1, round(c.transition / k))) if c.transition and clips \
+                and clips[-1].rec_out == rec_in else 0
+            clips.append(replace(c, index=len(clips) + 1, rec_in=rec_in, rec_out=rec_out, src_in=src_in,
+                                 src_out=(src_in + duration) % day, duration=duration, transition=transition))
+        markers = [replace(m, frames=m.frames // k, duration=max(1, -(-m.duration // k))) for m in self.markers]
+        return Timeline(self.tc_rate, clips, markers, self.tc_rate, 1, self.problem)
 
     def incoming(self, i: int) -> int:
         """Dauer der Blende, mit der Clip i beginnt (0 = Schnitt)."""
@@ -78,11 +122,21 @@ def camera_for(config: dict, input_id: int) -> dict:
     return {"input": input_id, "name": f"Eingang {input_id}", "reel": f"IN{input_id}", "clip": "", "offset": 0}
 
 
-def build_timeline(events: list[Event], config: dict, now_frames: int | None = None) -> Timeline:
-    rate = DEFAULT_RATE
+def build_timeline(events: list[Event], config: dict, now_frames: int | None = None,
+                   now_frac: float = 0.0) -> Timeline:
+    tc_rate = DEFAULT_RATE
     for ev in events:
-        rate = RATES.get(ev.rate, DEFAULT_RATE)
+        tc_rate = RATES.get(ev.rate, DEFAULT_RATE)
         break
+    factor, problem = record_factor(config.get("record_fps", "tc"), tc_rate) if events else (1, "")
+    rate = tc_rate
+    if factor == 2:
+        # Aufnahme mit doppelter Bildrate: Jede Timecode-Nummer gilt für zwei Bilder. Die Lage des
+        # Ereignisses im Timecode-Bild entscheidet, ob es auf das erste oder das zweite fiel.
+        rate = doubled(tc_rate)
+        events = [replace(ev, frames=ev.frames * 2 + (1 if (ev.frac or 0.0) >= 0.5 else 0)) for ev in events]
+        if now_frames is not None:
+            now_frames = now_frames * 2 + (1 if now_frac >= 0.5 else 0)
     day = rate.day_frames
     g = int(config.get("global_offset", 0) or 0)
     mix_min = int(config.get("mix_min_frames", 2) or 0)
@@ -163,4 +217,4 @@ def build_timeline(events: list[Event], config: dict, now_frames: int | None = N
                        t.get("label", "Marker"), t.get("color", "blue"), ev.note)
     if current is not None and now_frames is not None:
         close(now_frames, still_open=True)
-    return Timeline(rate, clips, markers)
+    return Timeline(rate, clips, markers, tc_rate, factor, problem)

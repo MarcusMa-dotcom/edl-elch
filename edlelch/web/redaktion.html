@@ -1,0 +1,231 @@
+<!doctype html>
+<html lang="de">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>EDL-Elch: Redaktion</title>
+<style>
+:root {
+  --bg: #15171a; --panel: #1d2024; --panel2: #24282d; --line: #34393f;
+  --text: #e8e8e6; --muted: #979da4; --red: #d23a30; --green: #45a35e; --amber: #d4a026; --blue: #4d8fd6;
+  --mono: ui-monospace, "SF Mono", Menlo, Consolas, monospace;
+}
+* { box-sizing: border-box; }
+html, body { margin: 0; background: var(--bg); color: var(--text);
+  font: 15px/1.4 -apple-system, "Segoe UI", Roboto, Helvetica, Arial, sans-serif; }
+button, input, select { font: inherit; color: inherit; }
+header { display: flex; align-items: center; gap: 14px; padding: 0 16px; min-height: 46px; flex-wrap: wrap;
+  border-bottom: 1px solid var(--line); background: var(--panel); position: sticky; top: 0; z-index: 5; }
+header .name { font-weight: 600; }
+header .session { color: var(--muted); overflow: hidden; text-overflow: ellipsis; white-space: nowrap; min-width: 0; flex: 1; }
+header form { display: flex; align-items: center; gap: 10px; color: var(--muted); margin: 0; }
+main { padding: 16px; max-width: 1000px; margin: 0 auto; }
+.panel { background: var(--panel); border: 1px solid var(--line); border-radius: 4px; padding: 14px 16px; margin-bottom: 14px; }
+h2 { font-size: 12px; font-weight: 600; text-transform: uppercase; letter-spacing: .08em; color: var(--muted); margin: 0 0 10px; }
+.hint { color: var(--muted); font-size: 13px; margin: 8px 0 0; }
+.top { display: flex; align-items: center; gap: 18px; flex-wrap: wrap; }
+.tc { font: 600 clamp(34px, 9vw, 64px)/1 var(--mono); font-variant-numeric: tabular-nums; }
+.tc.system { color: var(--muted); } .tc.freewheel { color: var(--amber); }
+.rec { display: flex; align-items: center; gap: 8px; padding: 8px 14px; border: 1px solid var(--line); border-radius: 4px; color: var(--muted); }
+.rec.on { background: var(--red); border-color: var(--red); color: #fff; font-weight: 600; }
+.dot { width: 10px; height: 10px; border-radius: 50%; background: #5b6168; } .rec.on .dot { background: #fff; }
+.marks { display: grid; grid-template-columns: repeat(5, minmax(0, 1fr)); gap: 10px; }
+.mark { background: var(--panel2); border: 1px solid var(--line); border-left: 6px solid var(--blue); border-radius: 4px;
+  padding: 18px 14px; text-align: left; cursor: pointer; font-size: 17px; font-weight: 600; min-height: 84px; overflow: hidden; }
+.mark:disabled { opacity: .45; cursor: default; }
+.mark:not(:disabled):active { background: #30353b; }
+.mark kbd { font: 12px var(--mono); color: var(--muted); display: block; font-weight: 400; margin-bottom: 4px; }
+.c-green { border-left-color: var(--green); } .c-red { border-left-color: var(--red); } .c-yellow { border-left-color: var(--amber); }
+.c-blue { border-left-color: var(--blue); } .c-purple { border-left-color: #9a6fd0; }
+.row { display: grid; grid-template-columns: 118px minmax(90px, 190px) minmax(0, 1fr); gap: 10px; align-items: center;
+  padding: 7px 0 7px 10px; border-bottom: 1px solid #2a2e33; border-left: 4px solid var(--blue); margin-bottom: 2px; }
+.row.c-green { border-left-color: var(--green); } .row.c-red { border-left-color: var(--red); } .row.c-yellow { border-left-color: var(--amber); }
+.row.c-blue { border-left-color: var(--blue); } .row.c-purple { border-left-color: #9a6fd0; }
+.row .t { font-family: var(--mono); font-variant-numeric: tabular-nums; }
+.row.sys { color: #ffb4ad; border-left-color: var(--red); }
+.row input { width: 100%; background: #121416; border: 1px solid var(--line); border-radius: 3px; padding: 7px 9px; }
+.row input.saved { border-color: var(--green); }
+.empty { color: var(--muted); padding: 6px 0; }
+details { margin-bottom: 14px; }
+summary { cursor: pointer; color: var(--muted); padding: 4px 0; }
+label { display: block; color: var(--muted); font-size: 12px; margin: 10px 0 3px; }
+.edit { display: grid; grid-template-columns: repeat(5, minmax(0, 1fr)); gap: 10px; }
+.edit input, .edit select, .pw input { width: 100%; background: #121416; border: 1px solid var(--line); border-radius: 3px; padding: 7px 9px; }
+.pw { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 10px; max-width: 720px; }
+.btn { background: var(--panel2); border: 1px solid var(--line); border-radius: 4px; padding: 7px 14px; cursor: pointer; text-decoration: none; color: var(--text); }
+.btn.primary { background: #e8e8e6; color: #15171a; border-color: #e8e8e6; font-weight: 600; }
+.actions { display: flex; gap: 10px; align-items: center; margin-top: 12px; flex-wrap: wrap; }
+.ok { color: var(--green); } .err { color: #ff8f86; }
+@media (max-width: 720px) {
+  .marks, .edit { grid-template-columns: repeat(2, minmax(0, 1fr)); } .pw { grid-template-columns: 1fr; }
+  .row { grid-template-columns: 1fr 1fr; } .row .n { grid-column: 1 / -1; }
+}
+</style>
+</head>
+<body>
+<header>
+  <span class="name">EDL-Elch Redaktion</span>
+  <span class="session" id="sessionName"></span>
+  <a class="btn" id="adminLink" href="/" style="display:none">Zur Admin-Ansicht</a>
+  <form method="post" action="/logout" id="userBox" style="display:none"><span id="userName"></span><button class="btn">Abmelden</button></form>
+</header>
+<main>
+  <div class="panel top">
+    <div class="tc" id="tc">--:--:--:--</div>
+    <div class="rec" id="rec"><i class="dot"></i><span id="recText">Aufnahme läuft nicht</span></div>
+  </div>
+  <div class="panel">
+    <h2>Marker setzen</h2>
+    <div class="marks" id="marks"></div>
+    <p class="hint" id="markHint"></p>
+  </div>
+  <div class="panel">
+    <h2>Marker und Notizen</h2>
+    <div id="list"></div>
+  </div>
+  <details class="panel">
+    <summary>Marker benennen</summary>
+    <div class="edit" id="edit"></div>
+    <div class="actions"><button class="btn primary" id="editSave">Bezeichnungen speichern</button><span id="editMsg"></span></div>
+    <p class="hint">Die Bezeichnungen gelten für die geöffnete Session und stehen so auch im Export. Schon gesetzte Marker dieses Typs zeigen den neuen Namen.</p>
+  </details>
+  <details class="panel" id="pwBox" style="display:none">
+    <summary>Eigenes Passwort ändern</summary>
+    <div class="pw">
+      <div><label>Bisheriges Passwort</label><input type="password" id="pwOld" autocomplete="current-password"></div>
+      <div><label>Neues Passwort (mindestens 8 Zeichen)</label><input type="password" id="pwNew" autocomplete="new-password"></div>
+      <div><label>Neues Passwort wiederholen</label><input type="password" id="pwNew2" autocomplete="new-password"></div>
+    </div>
+    <div class="actions"><button class="btn primary" id="pwSave">Passwort ändern</button><span id="pwMsg"></span></div>
+  </details>
+</main>
+<script>
+const $ = id => document.getElementById(id);
+const esc = s => String(s ?? "").replace(/[&<>"']/g, c => ({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
+let state = null, data = null, rev = -1, focusNext = null;
+const rows = new Map();     // Marker-Zeilen nach Ereignisnummer, damit eine Notiz beim Tippen nicht neu gezeichnet wird
+
+async function api(method, url, body) {
+  const r = await fetch(url, {method, headers: body ? {"Content-Type": "application/json"} : {}, body: body ? JSON.stringify(body) : undefined});
+  if (r.status === 401) { location.href = "/login"; throw new Error("Bitte anmelden"); }
+  const out = await r.json().catch(() => ({}));
+  if (!r.ok) throw new Error(out.error || ("Fehler " + r.status));
+  return out;
+}
+function flash(el, text, bad) { el.textContent = text; el.className = bad ? "err" : "ok"; if (!bad) setTimeout(() => { if (el.textContent === text) el.textContent = ""; }, 3000); }
+
+function onState(s) {
+  state = s;
+  const tc = $("tc"); tc.textContent = s.tc; tc.className = "tc " + s.clock;
+  $("rec").classList.toggle("on", s.recording);
+  $("recText").textContent = s.recording ? "Aufnahme läuft" : "Aufnahme läuft nicht";
+  document.querySelectorAll("#marks .mark").forEach(el => el.disabled = !s.recording);
+  $("markHint").textContent = s.recording ? "Antippen oder die Taste drücken, die auf der Schaltfläche steht. Danach gleich die Notiz schreiben."
+    : "Marker lassen sich setzen, sobald die Aufnahme läuft. Notizen und Bezeichnungen gehen immer.";
+  if (s.rev !== rev) { rev = s.rev; load(); }
+}
+async function poll() {
+  let wait = 200;
+  try {
+    const r = await fetch("/api/state");
+    if (r.status === 401) { location.href = "/login"; return; }
+    onState(await r.json());
+  } catch (e) { $("recText").textContent = "Verbindung zum Programm unterbrochen"; wait = 1000; }
+  setTimeout(poll, wait);
+}
+
+async function load() {
+  data = await api("GET", "/api/redaktion");
+  $("sessionName").textContent = data.session.name;
+  $("marks").innerHTML = data.types.map((m, i) =>
+    `<button class="mark c-${esc(m.color)}" data-i="${i + 1}" ${state && state.recording ? "" : "disabled"}><kbd>${m.key ? "Taste " + esc(m.key_label || m.key) : "&nbsp;"}</kbd>${esc(m.label)}</button>`).join("");
+  document.querySelectorAll("#marks .mark").forEach(el => el.onclick = () => setMarker(Number(el.dataset.i)));
+  if (!$("edit").contains(document.activeElement)) fillEdit();
+  drawList();
+}
+function drawList() {
+  const list = $("list"), seen = new Set();
+  const items = data.markers.slice().reverse();          // neueste oben
+  let before = list.firstChild;
+  for (const m of items) {
+    seen.add(m.event_id);
+    let row = rows.get(m.event_id);
+    if (!row) {
+      row = document.createElement("div");
+      row.innerHTML = `<span class="t"></span><span class="l"></span><span class="n"></span>`;
+      if (m.type >= 0) {
+        const input = document.createElement("input");
+        input.placeholder = "Notiz"; input.maxLength = 2000; input.value = m.note;
+        input.onchange = () => saveNote(m.event_id, input);
+        input.onkeydown = e => { if (e.key === "Enter") input.blur(); };
+        row.querySelector(".n").append(input);
+      }
+      rows.set(m.event_id, row);
+    }
+    row.className = "row c-" + m.color + (m.type < 0 ? " sys" : "");
+    row.querySelector(".t").textContent = m.tc;
+    row.querySelector(".l").textContent = m.label + (m.duration > 1 ? " (" + m.duration + " Bilder)" : "");
+    const input = row.querySelector("input");
+    if (input) { if (document.activeElement !== input && !input.dirty) input.value = m.note; }
+    else row.querySelector(".n").textContent = m.note;
+    if (row !== before) list.insertBefore(row, before); else before = before.nextSibling;
+  }
+  for (const [id, row] of rows) if (!seen.has(id)) { row.remove(); rows.delete(id); }
+  let empty = list.querySelector(".empty");
+  if (!items.length && !empty) list.insertAdjacentHTML("beforeend", `<div class="empty">Noch keine Marker in dieser Session.</div>`);
+  if (items.length && empty) empty.remove();
+  if (focusNext && rows.has(focusNext)) { const el = rows.get(focusNext).querySelector("input"); if (el) el.focus(); focusNext = null; }
+}
+document.addEventListener("input", e => { if (e.target.closest("#list")) e.target.dirty = true; });
+async function saveNote(id, input) {
+  try {
+    await api("PUT", `/api/events/${id}/note`, {note: input.value});
+    input.dirty = false; input.classList.add("saved"); setTimeout(() => input.classList.remove("saved"), 1200);
+  } catch (e) { $("markHint").textContent = "Notiz nicht gespeichert: " + e.message; }
+}
+async function setMarker(n) {
+  try { const r = await api("POST", "/api/marker/" + n); focusNext = r.id; await load(); }
+  catch (e) { $("markHint").textContent = e.message; }
+}
+
+/* Marker benennen */
+function fillEdit() {
+  $("edit").innerHTML = data.types.map((m, i) => `<div><label>Marker ${i + 1}</label><input type="text" class="ml" maxlength="60" value="${esc(m.label)}">
+    <select class="mc" style="margin-top:6px">${[["green","Grün"],["red","Rot"],["yellow","Gelb"],["blue","Blau"],["purple","Violett"]].map(([k, n]) => `<option value="${k}" ${k === m.color ? "selected" : ""}>${n}</option>`).join("")}</select></div>`).join("");
+}
+$("editSave").onclick = async () => {
+  const labels = [...document.querySelectorAll("#edit .ml")], colors = [...document.querySelectorAll("#edit .mc")];
+  try {
+    await api("PUT", "/api/marker-labels", {markers: labels.map((l, i) => ({label: l.value, color: colors[i].value}))});
+    document.activeElement.blur(); await load(); fillEdit(); flash($("editMsg"), "Gespeichert");
+  } catch (e) { flash($("editMsg"), e.message, true); }
+};
+
+/* Tasten wie in der Admin-Ansicht: gleiche Kürzel, nicht beim Tippen in ein Feld */
+document.addEventListener("keydown", e => {
+  if (!data || e.repeat || ["Shift", "Control", "Alt", "Meta"].includes(e.key)) return;
+  const typing = /INPUT|SELECT|TEXTAREA/.test(e.target.tagName);
+  if (typing && !(e.ctrlKey || e.altKey || e.metaKey || /^F\d+$/.test(e.code))) return;
+  const c = (e.ctrlKey ? "Ctrl+" : "") + (e.altKey ? "Alt+" : "") + (e.shiftKey ? "Shift+" : "") + (e.metaKey ? "Meta+" : "") + (e.code || "Key:" + e.key);
+  const i = data.types.findIndex(m => m.key && m.key === c);
+  if (i >= 0) { setMarker(i + 1); e.preventDefault(); }
+});
+
+/* Wer ist angemeldet */
+api("GET", "/api/me").then(me => {
+  if (me.role === "admin") $("adminLink").style.display = "";
+  if (me.local) return;
+  $("userBox").style.display = ""; $("userName").textContent = me.name + " (" + me.role_label + ")";
+  $("pwBox").style.display = "";
+});
+$("pwSave").onclick = async () => {
+  try {
+    if ($("pwNew").value !== $("pwNew2").value) throw new Error("Die beiden neuen Passwörter sind nicht gleich");
+    await api("PUT", "/api/me/password", {current: $("pwOld").value, new: $("pwNew").value});
+    $("pwOld").value = $("pwNew").value = $("pwNew2").value = ""; flash($("pwMsg"), "Passwort geändert");
+  } catch (e) { flash($("pwMsg"), e.message, true); }
+};
+poll();
+</script>
+</body>
+</html>

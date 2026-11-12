@@ -29,12 +29,15 @@ main { padding: 16px; max-width: 1500px; margin: 0 auto; }
 .view { display: none; } .view.on { display: block; }
 .panel { background: var(--panel); border: 1px solid var(--line); border-radius: 4px; padding: 14px 16px; margin-bottom: 14px; }
 h2 { font-size: 12px; font-weight: 600; text-transform: uppercase; letter-spacing: .08em; color: var(--muted); margin: 0 0 10px; }
-.hint { color: var(--muted); font-size: 13px; margin: 6px 0 0; max-width: 78ch; }
+.hint { color: var(--muted); font-size: 13px; margin: 6px 0 0; max-width: 78ch; overflow-wrap: anywhere; }
 
 /* Aufnahme */
 .top { display: grid; grid-template-columns: minmax(0, 1fr) auto; gap: 16px; align-items: center; }
 .tc { font: 600 clamp(40px, 8vw, 84px)/1 var(--mono); letter-spacing: .02em; font-variant-numeric: tabular-nums; }
 .tc.system { color: var(--muted); } .tc.freewheel { color: var(--amber); }
+.fmt { margin: 8px 0 0; font-size: 13px; color: var(--muted); max-width: 90ch; display: none; }
+.fmt.on { display: block; } .fmt.bad { color: #ffb14a; }
+.fmt b { color: var(--text); font-weight: 600; } .fmt.bad b { color: #ffb14a; }
 .clockline { display: flex; align-items: center; gap: 12px; margin-top: 10px; color: var(--muted); flex-wrap: wrap; }
 .meter { width: 160px; height: 8px; background: #0e1012; border: 1px solid var(--line); }
 .meter i { display: block; height: 100%; width: 0; background: var(--green); }
@@ -89,10 +92,41 @@ input[type=number] { font-family: var(--mono); }
 .exp a { display: block; color: var(--text); text-decoration: none; background: var(--panel2); border: 1px solid var(--line);
   border-radius: 4px; padding: 8px 12px; margin-top: 8px; }
 .exp a small { color: var(--muted); display: block; }
+a.btn { color: var(--text); text-decoration: none; display: inline-block; }
+.btn.sm { padding: 3px 9px; font-size: 13px; text-decoration: none; color: var(--text); display: inline-block; }
+.btn.danger { background: var(--red); border-color: var(--red); color: #fff; font-weight: 600; }
+.btn:disabled { opacity: .45; cursor: default; }
+.badge { font-size: 11px; border: 1px solid var(--line); border-radius: 3px; padding: 0 5px; margin-left: 6px; color: var(--muted); }
+.badge.on { color: var(--green); border-color: var(--green); } .badge.warn { color: var(--amber); border-color: var(--amber); }
+.badge.rec { color: #fff; background: var(--red); border-color: var(--red); }
+#sTable td { white-space: normal; vertical-align: middle; } #sTable td.act { white-space: nowrap; text-align: right; }
+#sTable tr.cur td { background: #22262b; }
+.notice { border: 1px solid var(--amber); border-left-width: 5px; border-radius: 4px; background: #2a2618; padding: 10px 14px;
+  margin-bottom: 14px; display: flex; gap: 14px; align-items: center; }
+.notice p { margin: 0; flex: 1; }
+.keybox { display: flex; gap: 6px; margin-top: 6px; }
+.keybtn { flex: 1; min-width: 0; text-align: left; background: #121416; border: 1px solid var(--line); border-radius: 3px; padding: 6px 8px;
+  cursor: pointer; font-family: var(--mono); font-size: 13px; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.keybtn.none { color: var(--muted); font-family: inherit; }
+.keybtn.learn { border-color: var(--amber); color: var(--amber); font-family: inherit; }
+.check { display: flex; align-items: center; gap: 8px; color: var(--text); font-size: 14px; margin-top: 12px; }
+.check input { width: auto; }
+#modal { position: fixed; inset: 0; background: rgba(0, 0, 0, .6); display: none; align-items: center; justify-content: center; z-index: 20; padding: 16px; }
+#modal.on { display: flex; }
+#modal .box { background: var(--panel); border: 1px solid var(--line); border-radius: 6px; padding: 18px 20px; width: 100%; max-width: 520px; }
+#modal h3 { margin: 0 0 8px; font-size: 16px; }
+#modal p { margin: 0 0 8px; color: var(--muted); overflow-wrap: anywhere; }
+#modal .actions { justify-content: flex-end; }
+#uTable td { vertical-align: middle; white-space: normal; } #uTable td.act { white-space: nowrap; text-align: right; }
+#uTable select { width: auto; padding: 3px 6px; }
+#logBox { font: 12px/1.45 var(--mono); background: #121416; border: 1px solid var(--line); border-radius: 3px; padding: 8px 10px; margin: 10px 0 0;
+  max-height: 340px; overflow: auto; white-space: pre; }
+.about dt { color: var(--muted); font-size: 12px; margin-top: 10px; } .about dd { margin: 2px 0 0; max-width: 78ch; }
+input[type=password] { background: #121416; border: 1px solid var(--line); border-radius: 3px; padding: 6px 8px; width: 100%; }
 code { font-family: var(--mono); background: #121416; padding: 1px 5px; border-radius: 3px; }
 @media (max-width: 820px) {
   .top { grid-template-columns: 1fr; } .lists { grid-template-columns: 1fr; } .marks { grid-template-columns: repeat(2, 1fr); }
-  header { gap: 10px; } .chips .txt { display: none; } header .session { display: none; }
+  header { gap: 10px; } .chips .txt { display: none; } header .session { display: none; } #userName { display: none; }
 }
 </style>
 </head>
@@ -104,13 +138,16 @@ code { font-family: var(--mono); background: #121416; padding: 1px 5px; border-r
     <button data-view="rec" class="on">Aufnahme</button>
     <button data-view="setup">Einrichtung</button>
     <button data-view="export">Export</button>
+    <button data-view="settings">Einstellungen</button>
   </nav>
   <div class="chips">
     <span class="chip" id="chipLtc"><i class="dot"></i><span class="txt"></span></span>
     <span class="chip" id="chipSrc"><i class="dot"></i><span class="txt"></span></span>
+    <form method="post" action="/logout" id="userBox" class="chip" style="display:none"><span id="userName"></span><button class="btn sm">Abmelden</button></form>
   </div>
 </header>
 <main>
+<div class="notice" id="notice" style="display:none"><p id="noticeText"></p><button class="btn" id="noticeOk">Verstanden</button></div>
 
 <section class="view on" id="view-rec">
   <div class="panel top">
@@ -121,6 +158,7 @@ code { font-family: var(--mono); background: #121416; padding: 1px 5px; border-r
         <span class="meter" title="Pegel am LTC-Eingang"><i id="level"></i></span>
         <span id="levelText"></span>
       </div>
+      <p class="fmt" id="fmtNote"></p>
     </div>
     <div>
       <button class="rec" id="rec">Aufnahme starten</button>
@@ -131,10 +169,12 @@ code { font-family: var(--mono); background: #121416; padding: 1px 5px; border-r
     <h2>Kameras</h2>
     <div class="cams" id="cams"></div>
     <p class="hint" id="camHint"></p>
+    <label class="check" id="manualWrap" style="display:none"><input type="checkbox" id="manualOn"> Kameras von Hand schalten (Notfall, wenn das Tally ausfällt)</label>
   </div>
   <div class="panel">
     <h2>Marker</h2>
     <div class="marks" id="marks"></div>
+    <p class="hint" id="markHint"></p>
   </div>
   <div class="lists">
     <div class="panel">
@@ -149,16 +189,18 @@ code { font-family: var(--mono); background: #121416; padding: 1px 5px; border-r
 </section>
 
 <section class="view" id="view-setup">
-  <div class="grid2">
-    <div class="panel">
-      <h2>Session</h2>
-      <label>Name der Produktion</label>
-      <input type="text" id="sName">
-      <label>Gespeicherte Sessions</label>
-      <div class="row"><select id="sList"></select><button class="btn" id="sOpen" style="flex:none">Öffnen</button></div>
-      <div class="actions"><button class="btn" id="sNew">Neue Session anlegen</button><span id="sMsg"></span></div>
-      <p class="hint">Eine neue Session übernimmt Kameras, Offsets und Marker der aktuellen.</p>
+  <div class="panel">
+    <h2>Sessions</h2>
+    <div class="scroll" style="max-height:32vh"><table id="sTable"></table></div>
+    <div class="actions">
+      <button class="btn" id="sNew">Neue Session</button>
+      <button class="btn" id="sImport">Session aus Datei laden</button>
+      <input type="file" id="sFile" accept=".json,application/json" hidden>
+      <span id="sMsg"></span>
     </div>
+    <p class="hint" id="sHint"></p>
+  </div>
+  <div class="grid2">
     <div class="panel">
       <h2>Timecode (LTC über Soundkarte)</h2>
       <label>Audio-Eingang</label>
@@ -180,6 +222,7 @@ code { font-family: var(--mono); background: #121416; padding: 1px 5px; border-r
         <option value="manual">Manuell (Klick, Stream Deck, Adresse)</option>
         <option value="atem">Blackmagic ATEM (Netzwerk)</option>
         <option value="tsl">TSL UMD Tally (V3.1, V4.0, V5.0)</option>
+        <option value="gpio">Tally-Kontakte über Arduino (GPIO)</option>
         <option value="sim">Simulator (zufällige Schnitte)</option>
       </select>
       <div id="qAtem">
@@ -204,13 +247,31 @@ code { font-family: var(--mono); background: #121416; padding: 1px 5px; border-r
         <p class="hint">Bei V4.0 und V5.0 gilt eine Anzeige als auf Sendung, sobald eine ihrer Lampen rot ist.
           Über TCP das Protokoll fest einstellen: Die automatische Erkennung braucht dort bei einzelnen Paketen bis zu 0,1 Sekunden, der Schnitt würde so viel zu spät gestempelt.</p>
       </div>
+      <div id="qGpio">
+        <label>Anschluss des Arduino</label>
+        <div class="row"><select id="qGport"></select><button class="btn" id="qGrefresh" style="flex:none">Neu suchen</button></div>
+        <label class="check"><input type="checkbox" id="qGinv"> Kontakte arbeiten umgekehrt (in Ruhe geschlossen)</label>
+        <p class="hint">Ohne Haken gilt: Der Mischer schließt den Kontakt, verbindet also die beiden Adern, solange die Kamera auf Sendung ist. Das ist der übliche Fall.
+          Haken setzen, wenn es bei eurem Gerät andersherum ist: Der Kontakt ist in Ruhe geschlossen und öffnet, wenn die Kamera auf Sendung geht.
+          Zu erkennen daran, dass alle Kameras rot sind außer der, die wirklich auf Sendung ist.</p>
+        <p class="hint">Auf den Arduino gehört der Sketch <code>arduino/edlelch_gpio</code> aus dem Projekt. Jeder Tally-Kontakt schaltet einen Pin gegen GND:
+          Pin 2 ist Eingang 1, Pin 3 Eingang 2 und so weiter bis Pin 9. Nur potentialfreie Kontakte direkt anschließen, bei Tally mit Spannung einen Optokoppler dazwischen.
+          Blenden und DVE werden wie bei TSL aus den gleichzeitig geschlossenen Kontakten erkannt.</p>
+      </div>
       <div class="actions"><button class="btn primary" id="setSave">Eingang und Quelle übernehmen</button><span id="setMsg"></span></div>
     </div>
   </div>
 
   <div class="panel">
     <h2>Kameras und Offsets</h2>
-    <table id="camtable">
+    <div class="row" style="max-width:780px">
+      <div><label>Name der geöffneten Session</label><input type="text" id="sName"></div>
+      <div><label>Bildrate der Aufnahmen (Kameras, ISO-Recorder)</label><select id="recFps"></select></div>
+    </div>
+    <p class="hint">LTC zählt höchstens 30 Bilder pro Sekunde. Nehmen die Kameras mit 50 oder 60 Bildern auf, gilt jede Timecode-Nummer für zwei Bilder.
+      Mit der passenden Bildrate hier rechnet EDL-Elch jeden Schnitt auf das einzelne Bild der Aufnahme um. Offsets, Blendengrenze und Dauern zählen dann in Bildern der Aufnahme.
+      Die Wahl lässt sich auch nach der Aufnahme noch ändern.</p>
+    <table id="camtable" style="margin-top:10px">
       <thead><tr><th style="width:80px">Eingang</th><th>Name</th><th>Reel / Bandname</th><th>Clipname oder Datei der ISO-Aufnahme</th><th style="width:120px">Offset (Frames)</th><th></th></tr></thead>
       <tbody></tbody>
     </table>
@@ -230,26 +291,84 @@ code { font-family: var(--mono); background: #121416; padding: 1px 5px; border-r
     <p class="hint">Sind zwei Kameras gleichzeitig rot, wird daraus eine weiche Blende über genau diese Dauer. Kürzer als die erste Grenze gilt als harter Schnitt.
       Länger als die zweite ist vermutlich ein Bild-im-Bild-Effekt: Dann bleibt es beim harten Schnitt und die Markerliste bekommt einen Hinweis.
       Sind mehr als zwei Kameras rot, ist das ein DVE-Effekt. Er lässt sich nicht abbilden, es gibt keinen Schnitt, nur einen Hinweis-Marker über seine Dauer.</p>
-    <h2 style="margin-top:18px">Marker</h2>
+    <h2 style="margin-top:18px">Marker und Tasten</h2>
     <div class="marks" id="markEdit"></div>
-    <div class="actions"><button class="btn primary" id="cfgSave">Session, Kameras und Marker speichern</button><span id="cfgMsg"></span></div>
+    <div class="row" style="max-width:340px"><div><label>Taste für Aufnahme starten und stoppen</label>
+      <div class="keybox" id="recKey"></div></div></div>
+    <p class="hint">Taste festlegen: auf das Tastenfeld klicken und dann die gewünschte Taste oder Kombination drücken, zum Beispiel F13 oder Ctrl+Option+1.
+      Escape bricht ab, das Kreuz entfernt die Taste. Die Tasten wirken, solange dieses Fenster im Vordergrund ist.
+      Ein Stream Deck kann sie mit der Aktion „Hotkey“ senden. Soll es auch gehen, wenn ein anderes Programm vorn ist, die Adressen unter „Export“ verwenden.</p>
+    <div class="actions"><button class="btn primary" id="cfgSave">Session, Kameras, Marker und Tasten speichern</button><span id="cfgMsg"></span></div>
   </div>
 </section>
 
 <section class="view" id="view-export">
   <div class="panel">
     <h2>Export der aktuellen Session</h2>
+    <p class="fmt" id="expNote"></p>
     <div class="exp" id="exp"></div>
     <div class="actions"><button class="btn primary" id="expAll">Alle Dateien in den Export-Ordner schreiben</button><span id="expMsg"></span></div>
   </div>
   <div class="panel">
     <h2>Stream Deck und andere Steuerungen</h2>
     <p class="hint">Im Stream Deck die Aktion „Website“ mit „GET-Anfrage im Hintergrund“ verwenden. Das funktioniert auch, wenn dieses Fenster nicht im Vordergrund ist.
-      Solange das Fenster im Vordergrund ist, setzen auch die Tasten 1 bis 5 die Marker.</p>
+      Diese Adressen gelten nur an diesem Rechner. Von anderen Geräten aus geht die Bedienung über die Anmeldung.
+      Solange das Fenster im Vordergrund ist, wirken auch die Tasten, die unter „Einrichtung“ bei den Markern festgelegt sind.</p>
     <table><tbody id="urls"></tbody></table>
   </div>
 </section>
+<section class="view" id="view-settings">
+  <div class="panel">
+    <h2>Nutzer und Passwörter</h2>
+    <table id="uTable"></table>
+    <div class="row" style="max-width:900px;align-items:end;margin-top:6px">
+      <div><label>Neuer Nutzer</label><input type="text" id="uName" autocomplete="off"></div>
+      <div><label>Rolle</label><select id="uRole"><option value="redakteur">Redakteur</option><option value="admin">Admin</option></select></div>
+      <div><label>Passwort (mindestens 8 Zeichen)</label><input type="password" id="uPw" autocomplete="new-password"></div>
+      <div><label>Passwort wiederholen</label><input type="password" id="uPw2" autocomplete="new-password"></div>
+      <button class="btn primary" id="uAdd" style="flex:none">Nutzer anlegen</button>
+    </div>
+    <div class="actions"><span id="uMsg"></span></div>
+    <p class="hint"><b>Redakteur:</b> setzt Marker, benennt die Markertypen und schreibt Notizen an Marker. Sonst nichts. Er arbeitet in der Redaktionsansicht.
+      <b>Admin:</b> darf alles, also auch Aufnahme, Einrichtung, Sessions, Export und diese Nutzerverwaltung.</p>
+    <p class="hint">Passwörter werden nur als Hash gespeichert (PBKDF2-SHA256 mit eigenem Salz). Niemand kann sie auslesen, auch ein Admin nicht. Ein vergessenes Passwort wird hier neu gesetzt.
+      Nach einem Passwortwechsel muss sich der Nutzer auf allen Geräten neu anmelden.</p>
+    <p class="hint">An diesem Rechner selbst gilt ohne Anmeldung die Rolle Admin, damit das Fenster der App und ein Stream Deck ohne Passwort arbeiten. Die Nutzer hier sind für andere Geräte im Netzwerk.</p>
+  </div>
+  <div class="panel">
+    <h2>Zugriff</h2>
+    <label class="check"><input type="checkbox" id="netOn"> Web-App für andere Geräte im Netzwerk (mit Anmeldung)</label>
+    <p class="hint" id="netState"></p>
+    <label class="check"><input type="checkbox" id="httpOn"> Steuerung über HTTP-Adressen an diesem Rechner (Stream Deck und andere Steuerungen)</label>
+    <p class="hint">Aus heißt: Die Adressen aus dem Reiter „Export“, zum Beispiel <code>/api/marker/1</code>, lösen nichts mehr aus. Die Oberfläche und die Tasten arbeiten weiter. Der Schalter wirkt sofort.</p>
+    <p class="hint">Die Verbindung im Netzwerk ist nicht verschlüsselt (HTTP). Passwörter und Anmeldung gehen im Klartext über die Leitung. Deshalb nur im eigenen Produktionsnetz verwenden, nicht über das Internet.
+      Beim ersten Einschalten fragt macOS, ob EDL-Elch eingehende Verbindungen annehmen darf.</p>
+    <div class="actions"><a class="btn" href="/redaktion" target="_blank">Redaktionsansicht öffnen</a><span id="netMsg"></span></div>
+  </div>
+  <div class="panel">
+    <h2>Protokoll</h2>
+    <p class="hint" style="margin-top:0">EDL-Elch schreibt mit, was geschieht: Start und Ende, Zustand von Timecode und Quelle, jede Tally-Meldung, jeden Programmwechsel, Aufnahmen, Marker, Sessions,
+      Einstellungen, Anmeldungen, abgewiesene Zugriffe und Fehler. Passwörter und der Text von Notizen stehen nicht darin.</p>
+    <pre id="logBox"></pre>
+    <div class="actions"><a class="btn primary" href="/api/log/download" download>Protokoll herunterladen (ZIP)</a><button class="btn" id="logRefresh">Aktualisieren</button><span class="hint" id="logInfo" style="margin:0"></span></div>
+  </div>
+  <div class="panel">
+    <h2>Über EDL-Elch</h2>
+    <dl class="about">
+      <dt>Programm</dt><dd>EDL-Elch, Version <span id="aVersion"></span>. Protokolliert Schnitte und Marker einer Live-Produktion gegen LTC und gibt Schnittlisten aus.</dd>
+      <dt>Hersteller</dt><dd>MCS TEAM GmbH</dd>
+      <dt>Lizenz</dt><dd>Proprietäre Software. © 2026 MCS TEAM GmbH. Alle Rechte vorbehalten. Nutzung, Vervielfältigung, Veränderung und Weitergabe sind nur mit schriftlicher Zustimmung des Herstellers erlaubt.</dd>
+      <dt>Enthaltene Software Dritter</dt><dd>Flask, Werkzeug, Jinja (BSD), Waitress (ZPL 2.1), NumPy (BSD), sounddevice und PortAudio (MIT), pywebview (BSD), pyserial (BSD), tallytapir (MIT), bmdwire (LGPL 3.0).
+        Diese Bibliotheken stehen unter ihren eigenen Lizenzen und bleiben Eigentum ihrer Urheber.</dd>
+    </dl>
+  </div>
+</section>
 </main>
+<div id="modal"><div class="box">
+  <h3 id="mTitle"></h3><div id="mText"></div>
+  <div id="mFieldWrap"><label id="mLabel"></label><input type="text" id="mField"></div>
+  <div class="actions"><button class="btn" id="mCancel">Abbrechen</button><button class="btn" id="mExtra"></button><button class="btn primary" id="mOk"></button></div>
+</div></div>
 
 <script>
 const $ = id => document.getElementById(id);
@@ -258,18 +377,41 @@ let state = null, detail = null, rev = -1, devices = [];
 
 async function api(method, url, body) {
   const r = await fetch(url, {method, headers: body ? {"Content-Type": "application/json"} : {}, body: body ? JSON.stringify(body) : undefined});
+  if (r.status === 401) { location.href = "/login"; throw new Error("Bitte anmelden"); }
   const data = await r.json().catch(() => ({}));
   if (!r.ok) throw new Error(data.error || data.detail || ("Fehler " + r.status));
   return data;
 }
+
+/* ---- Dialog: ersetzt confirm() und prompt(), die im App-Fenster nicht überall gehen ---- */
+let modalDone = null;
+function ask({title, text, field, value, ok, extra, danger, password}) {
+  return new Promise(resolve => {
+    $("mTitle").textContent = title;
+    $("mText").innerHTML = (Array.isArray(text) ? text : [text]).map(t => `<p>${esc(t)}</p>`).join("");
+    $("mFieldWrap").style.display = field ? "" : "none";
+    $("mLabel").textContent = field || ""; $("mField").value = value || ""; $("mField").type = password ? "password" : "text";
+    $("mOk").textContent = ok || "OK"; $("mOk").className = "btn " + (danger ? "danger" : "primary");
+    $("mExtra").style.display = extra ? "" : "none"; $("mExtra").textContent = extra || "";
+    $("modal").classList.add("on");
+    (field ? $("mField") : $("mOk")).focus();
+    modalDone = answer => { modalDone = null; $("modal").classList.remove("on"); resolve(answer && {answer, value: $("mField").value}); };
+  });
+}
+$("mOk").onclick = () => modalDone && modalDone("ok");
+$("mExtra").onclick = () => modalDone && modalDone("extra");
+$("mCancel").onclick = () => modalDone && modalDone(null);
+$("modal").addEventListener("mousedown", e => { if (e.target === $("modal") && modalDone) modalDone(null); });
+
 function flash(el, text, bad) { el.textContent = text; el.className = bad ? "err" : "saved"; if (!bad) setTimeout(() => { if (el.textContent === text) el.textContent = ""; }, 3000); }
 
 /* ---- Ansichten ---- */
 document.querySelectorAll("nav button").forEach(b => b.onclick = () => {
   document.querySelectorAll("nav button").forEach(x => x.classList.toggle("on", x === b));
   document.querySelectorAll(".view").forEach(v => v.classList.toggle("on", v.id === "view-" + b.dataset.view));
-  if (b.dataset.view === "setup") fillSetup();
+  if (b.dataset.view === "setup") { if (setupDirty()) fillSessions(); else fillSetup(); }
   if (b.dataset.view === "export") fillExport();
+  if (b.dataset.view === "settings") fillSettings();
 });
 
 /* ---- Laufende Anzeige ---- */
@@ -294,16 +436,41 @@ function onState(s) {
   document.querySelectorAll(".cam").forEach(el => el.classList.toggle("air", Number(el.dataset.input) === s.program));
   document.querySelectorAll("#marks .mark").forEach(el => el.disabled = !s.recording);
   $("camHint").textContent = src.info || "";
+  $("manualWrap").style.display = src.type && src.type !== "manual" ? "" : "none";
+  $("markHint").textContent = s.recording ? "Marker per Klick auf die Schaltfläche oder mit der Taste, die darauf steht."
+    : "Die Marker lassen sich anklicken oder per Taste setzen, sobald die Aufnahme läuft.";
+  showFormat(s.format || {});
   if (s.rev !== rev) {
     const first = rev === -1;
     rev = s.rev;
     loadDetail().then(() => { if (first && location.hash.length > 1) openView(location.hash.slice(1)); });
   }
 }
-function connect() {
-  const ws = new WebSocket((location.protocol === "https:" ? "wss://" : "ws://") + location.host + "/ws");
-  ws.onmessage = e => onState(JSON.parse(e.data));
-  ws.onclose = () => { $("clockText").textContent = "Verbindung zum Programm unterbrochen"; setTimeout(connect, 1000); };
+function showFormat(f) {
+  const key = f.record_fps + "|" + f.problem + "|" + f.factor + "|" + (state ? state.rate_label : "");
+  if (showFormat.key === key) return;
+  showFormat.key = key;
+  const el = $("fmtNote"), ex = $("expNote");
+  if (f.problem) {
+    el.className = ex.className = "fmt on bad";
+    el.innerHTML = ex.innerHTML = `<b>Achtung:</b> ${esc(f.problem)} Die Aufnahme lässt sich so nicht starten.`;
+  } else if (f.factor === 2) {
+    el.className = ex.className = "fmt on";
+    el.innerHTML = `<b>Aufnahmeformat ${esc(f.label)}, Timecode ${esc(state.rate_label)}:</b> Jede Timecode-Nummer gilt für zwei Bilder. Schnitte und Marker werden auf das einzelne Bild umgerechnet. `
+      + `Ein „+1“ hinter einem Timecode bezeichnet das zweite Bild dieser Nummer. Offsets und Dauern zählen in Bildern der Aufnahme.`;
+    ex.innerHTML = `<b>Aufnahmeformat ${esc(f.label)}:</b> FCP-7-XML und FCPXML enthalten die Schnitte bildgenau mit doppelter Bildrate. EDL, ALE und Marker-Listen kennen nur die Zählung des Timecodes `
+      + `und nennen die Timecode-Nummer, in der der Schnitt liegt. Für eine Sequenz mit ${esc(f.label)} deshalb die XML verwenden.`;
+  } else { el.className = ex.className = "fmt"; el.innerHTML = ex.innerHTML = ""; }
+}
+async function poll() {    // laufender Zustand, zehnmal pro Sekunde
+  let wait = 100;
+  try {
+    const r = await fetch("/api/state");
+    if (r.status === 401) { location.href = "/login"; return; }
+    if (r.status === 403) { location.href = "/redaktion"; return; }
+    onState(await r.json());
+  } catch (e) { $("clockText").textContent = "Verbindung zum Programm unterbrochen"; wait = 1000; }
+  setTimeout(poll, wait);
 }
 
 /* ---- Aufnahme ---- */
@@ -314,9 +481,11 @@ async function loadDetail() {
   $("cams").innerHTML = detail.config.cameras.map(c =>
     `<button class="cam${manual ? " manual" : ""}${state && state.program === c.input ? " air" : ""}" data-input="${c.input}">
        <b>${esc(c.name)}</b><span>${esc(c.reel)} · Eingang ${c.input}</span><span>Offset ${c.offset > 0 ? "+" : ""}${c.offset} F</span></button>`).join("");
-  document.querySelectorAll(".cam").forEach(el => el.onclick = () => { if (manual) api("POST", "/api/cut/" + el.dataset.input); });
+  const byHand = () => manual || $("manualOn").checked;
+  document.querySelectorAll(".cam").forEach(el => { el.classList.toggle("manual", byHand()); el.onclick = () => { if (byHand()) api("POST", "/api/cut/" + el.dataset.input); }; });
+  $("manualOn").onchange = () => document.querySelectorAll(".cam").forEach(el => el.classList.toggle("manual", byHand()));
   $("marks").innerHTML = detail.config.markers.map((m, i) =>
-    `<button class="mark c-${esc(m.color)}" data-i="${i + 1}" ${state && state.recording ? "" : "disabled"}><kbd>Taste ${i + 1}</kbd>${esc(m.label)}</button>`).join("");
+    `<button class="mark c-${esc(m.color)}" data-i="${i + 1}" ${state && state.recording ? "" : "disabled"}><kbd>${m.key ? "Taste " + esc(m.key_label || m.key) : "keine Taste"}</kbd>${esc(m.label)}</button>`).join("");
   document.querySelectorAll("#marks .mark").forEach(el => el.onclick = () => setMarker(el.dataset.i));
   const clips = detail.clips.slice().reverse();
   $("clips").innerHTML = clips.length ? `<table><thead><tr><th>Nr.</th><th>Kamera</th><th class="m">Record In</th><th class="m">Record Out</th><th class="m">Dauer</th><th class="m">Source In</th><th>Offset</th></tr></thead><tbody>` +
@@ -325,23 +494,94 @@ async function loadDetail() {
       <td class="m">${c.offset ? (c.offset > 0 ? "+" : "") + c.offset : ""}${c.clock !== "locked" ? ` <span class="warn" title="Beim Schnitt lag kein verriegelter LTC an">${c.clock === "system" ? "Rechnerzeit" : "Freilauf"}</span>` : ""}</td></tr>`).join("") + "</tbody></table>"
     : `<div class="empty">Noch keine Schnitte. Aufnahme starten, dann wird jeder Wechsel des Programms protokolliert.</div>`;
   const marks = detail.markers.slice().reverse();
+  const typing = document.activeElement && document.activeElement.classList.contains("note") ? document.activeElement : null;
+  const keep = typing ? {id: typing.dataset.id, value: typing.value, a: typing.selectionStart, b: typing.selectionEnd} : null;
   $("markers").innerHTML = marks.length ? `<table><thead><tr><th class="m">Timecode</th><th>Marker</th><th>Notiz</th><th></th></tr></thead><tbody>` +
     marks.map(m => `<tr class="${m.type < 0 ? "sys" : ""}"><td class="m">${m.tc}</td><td>${esc(m.label)}${m.duration > 1 ? " (" + m.duration + " F)" : ""}</td>
       <td style="width:50%">${m.type < 0 ? esc(m.note) : `<input class="note" data-id="${m.event_id}" value="${esc(m.note)}" placeholder="Notiz">`}</td>
       <td><button class="x" data-id="${m.event_id}" title="Marker löschen">×</button></td></tr>`).join("") + "</tbody></table>"
     : `<div class="empty">Noch keine Marker.</div>`;
   document.querySelectorAll("#markers .note").forEach(el => el.onchange = () => api("PUT", `/api/events/${el.dataset.id}/note`, {note: el.value}));
+  if (keep) {             // eine Notiz, die gerade getippt wird, übersteht das Neuzeichnen der Liste
+    const el = document.querySelector(`#markers .note[data-id="${keep.id}"]`);
+    if (el) { el.value = keep.value; el.focus(); el.setSelectionRange(keep.a, keep.b); }
+  }
   document.querySelectorAll("#markers .x").forEach(el => el.onclick = () => api("DELETE", "/api/events/" + el.dataset.id));
   const mixes = detail.clips.filter(c => c.transition).length;
   $("counts").textContent = `${detail.clips.length} Clips` + (mixes ? `, davon ${mixes} mit Blende` : "") + ` · ${detail.markers.filter(m => m.type >= 0).length} Marker`;
+  const rc = detail.recovered || [];
+  $("notice").style.display = rc.length ? "" : "none";
+  $("noticeText").textContent = rc.length ? "EDL-Elch wurde beim letzten Mal nicht sauber beendet, während eine Aufnahme lief. Alle Schnitte und Marker sind erhalten, die Aufnahme wurde abgeschlossen: "
+    + rc.map(r => `„${r.name}“ bis ${r.tc}`).join(", ") + ". Zum Weiterschreiben in derselben Session die Aufnahme einfach wieder starten." : "";
+  if ($("view-setup").classList.contains("on")) fillSessions();
 }
+$("noticeOk").onclick = () => api("POST", "/api/recovered/dismiss");
 async function setMarker(n) { try { await api("POST", "/api/marker/" + n); } catch (e) { $("counts").textContent = e.message; } }
 $("rec").onclick = async () => { try { await api("POST", "/api/record/toggle"); } catch (e) { $("counts").textContent = e.message; } };
+
+/* ---- Tastenkürzel ---- */
+const MODKEYS = ["Shift", "Control", "Alt", "Meta", "AltGraph", "CapsLock", "Dead", "Fn", "OS"];
+function combo(e) {      // eindeutiger Name der Taste, unabhängig von der Tastaturbelegung
+  if (MODKEYS.includes(e.key)) return null;
+  return (e.ctrlKey ? "Ctrl+" : "") + (e.altKey ? "Alt+" : "") + (e.shiftKey ? "Shift+" : "") + (e.metaKey ? "Meta+" : "") + (e.code || "Key:" + e.key);
+}
+function comboLabel(e) {  // dieselbe Taste so, wie sie auf der Tastatur heißt
+  const mac = /Mac|iPhone|iPad/.test(navigator.platform);
+  const named = {Space: "Leertaste", Enter: "Eingabe", NumpadEnter: "Ziffernblock Eingabe", Tab: "Tab", Backspace: "Rücktaste", Delete: "Entf",
+    ArrowUp: "Pfeil hoch", ArrowDown: "Pfeil runter", ArrowLeft: "Pfeil links", ArrowRight: "Pfeil rechts", Home: "Pos1", End: "Ende", PageUp: "Bild hoch", PageDown: "Bild runter"};
+  const c = e.code || "";
+  let key;
+  if (named[c]) key = named[c];
+  else if (/^Numpad/.test(c)) key = "Ziffernblock " + ({Add: "+", Subtract: "−", Multiply: "×", Divide: "÷", Decimal: ","}[c.slice(6)] || c.slice(6));
+  else if (/^F\d+$/.test(c)) key = c;
+  else if (e.key && e.key.length === 1 && !e.altKey && e.key !== " ") key = e.key.toUpperCase();
+  else if (/^Key[A-Z]$/.test(c)) key = c.slice(3);
+  else if (/^Digit\d$/.test(c)) key = c.slice(5);
+  else key = c || e.key;
+  return (e.ctrlKey ? "Ctrl+" : "") + (e.altKey ? (mac ? "Option+" : "Alt+") : "") + (e.shiftKey ? "Umschalt+" : "") + (e.metaKey ? (mac ? "Cmd+" : "Win+") : "") + key;
+}
+let learning = null;      // Tastenfeld, das gerade auf einen Tastendruck wartet
+function keyBox(key, label) {
+  return `<button type="button" class="keybtn${key ? "" : " none"}" data-key="${esc(key || "")}" data-label="${esc(label || "")}" title="Klicken, dann Taste drücken">${key ? esc(label || key) : "keine Taste"}</button>`
+       + `<button type="button" class="x" title="Taste entfernen">×</button>`;
+}
+function setKey(btn, key, label) {
+  btn.dataset.key = key; btn.dataset.label = label;
+  btn.textContent = key ? (label || key) : "keine Taste";
+  btn.className = "keybtn" + (key ? "" : " none");
+}
+function stopLearning() { if (learning) { setKey(learning, learning.dataset.key, learning.dataset.label); learning = null; } }
+function bindKeyBoxes() {
+  document.querySelectorAll(".keybtn").forEach(btn => {
+    btn.onclick = () => { stopLearning(); learning = btn; btn.textContent = "Taste drücken …"; btn.className = "keybtn learn"; btn.blur(); };
+    btn.nextElementSibling.onclick = () => { stopLearning(); setKey(btn, "", ""); };
+  });
+}
 document.addEventListener("keydown", e => {
-  if (e.metaKey || e.ctrlKey || e.altKey || /INPUT|SELECT|TEXTAREA/.test(e.target.tagName)) return;
-  if (!$("view-rec").classList.contains("on")) return;
-  if (e.key >= "1" && e.key <= "5") { setMarker(e.key); e.preventDefault(); }
-});
+  if (modalDone) {        // Dialog offen: Eingabe bestätigt, Escape bricht ab
+    if (e.key === "Escape") { modalDone(null); e.preventDefault(); }
+    else if (e.key === "Enter" && e.target.tagName !== "BUTTON") { modalDone("ok"); e.preventDefault(); }
+    return;
+  }
+  const c = combo(e);
+  if (!c) return;
+  if (learning) {         // Taste lernen
+    e.preventDefault(); e.stopPropagation();
+    if (c === "Escape") { stopLearning(); return; }
+    const other = [...document.querySelectorAll(".keybtn")].find(b => b !== learning && b.dataset.key === c);
+    if (other) { setKey(other, "", ""); flash($("cfgMsg"), "Die Taste war schon vergeben und wurde dort entfernt"); }
+    learning.dataset.key = c; learning.dataset.label = comboLabel(e);
+    stopLearning();
+    return;
+  }
+  if (e.repeat || !detail) return;
+  // Beim Tippen in ein Feld gelten nur Kombinationen und Funktionstasten, keine einzelnen Buchstaben oder Ziffern.
+  const typing = /INPUT|SELECT|TEXTAREA/.test(e.target.tagName);
+  if (typing && !(e.ctrlKey || e.altKey || e.metaKey || /^F\d+$/.test(e.code))) return;
+  const i = detail.config.markers.findIndex(m => m.key && m.key === c);
+  if (i >= 0) { setMarker(i + 1); e.preventDefault(); }
+  else if (detail.config.record_key && detail.config.record_key === c) { $("rec").click(); e.preventDefault(); }
+}, true);
 
 /* ---- Einrichtung ---- */
 function camRow(c) {
@@ -364,23 +604,59 @@ async function loadDevices(selected) {
   $("aDev").innerHTML = html; $("aDev").value = selected || "";
   fillChannels();
 }
-function showSource() { $("qAtem").style.display = $("qType").value === "atem" ? "" : "none"; $("qTsl").style.display = $("qType").value === "tsl" ? "" : "none"; }
+function showSource() { for (const [id, t] of [["qAtem", "atem"], ["qTsl", "tsl"], ["qGpio", "gpio"]]) $(id).style.display = $("qType").value === t ? "" : "none"; }
+async function loadPorts(selected) {
+  const ports = await api("GET", "/api/serial-ports");
+  let html = `<option value="">Automatisch suchen</option>` + ports.map(p => `<option value="${esc(p.device)}">${esc(p.device)}${p.description ? " (" + esc(p.description) + ")" : ""}</option>`).join("");
+  if (selected && !ports.some(p => p.device === selected)) html += `<option value="${esc(selected)}">${esc(selected)} (nicht angeschlossen)</option>`;
+  $("qGport").innerHTML = html; $("qGport").value = selected || "";
+}
+const when = t => t ? new Date(t * 1000).toLocaleString("de-DE", {dateStyle: "short", timeStyle: "short"}) : "";
+function fillSessions() {
+  if (!detail) return;
+  const rec = state && state.recording;
+  $("sTable").innerHTML = `<thead><tr><th>Session</th><th>Angelegt</th><th>Letzte Aufnahme</th><th class="m">Schnitte</th><th class="m">Marker</th><th></th></tr></thead><tbody>` +
+    detail.sessions.map(x => { const cur = x.id === detail.session.id; return `<tr class="${cur ? "cur" : ""}"><td>${esc(x.name)}`
+      + (cur ? (rec ? `<span class="badge rec">Aufnahme läuft</span>` : `<span class="badge on">geöffnet</span>`) : "")
+      + (x.recovered ? `<span class="badge warn" title="Das Programm wurde während einer Aufnahme beendet. Die Aufnahme ist bis dahin gesichert.">nach Absturz gesichert</span>` : "")
+      + `</td><td>${when(x.created)}</td><td>${x.takes ? when(x.last) : "noch keine"}</td><td class="m">${x.cuts}</td><td class="m">${x.markers}</td><td class="act">`
+      + (cur ? "" : `<button class="btn sm" data-open="${x.id}">Öffnen</button> `)
+      + `<a class="btn sm" href="/api/sessions/${x.id}/file" download title="Session mit allen Schnitten und Markern als Datei sichern">Als Datei sichern</a> `
+      + `<button class="btn sm" data-del="${x.id}">Löschen</button></td></tr>`; }).join("") + "</tbody>";
+  document.querySelectorAll("#sTable [data-open]").forEach(b => b.onclick = () => openSession(Number(b.dataset.open)));
+  document.querySelectorAll("#sTable [data-del]").forEach(b => b.onclick = () => deleteSession(Number(b.dataset.del)));
+  $("sHint").textContent = `Jeder Schnitt und jeder Marker wird sofort gespeichert, ein eigenes Speichern gibt es nicht. Nach jedem Stopp schreibt EDL-Elch die Session zusätzlich als Datei nach ${detail.data_dir}/sessions. `
+    + "Eine Session-Datei enthält Einrichtung, Schnitte und Marker und lässt sich auf jedem Rechner wieder laden.";
+}
+let setupSnapshot = null;
+const setupForm = () => JSON.stringify({name: $("sName").value.trim(), config: readConfig()});
+const setupDirty = () => setupSnapshot !== null && setupSnapshot !== setupForm();
 async function fillSetup() {
   if (!detail) return;
   const s = detail.settings, c = detail.config;
+  stopLearning();
+  fillSessions();
   $("sName").value = detail.session.name;
-  $("sList").innerHTML = detail.sessions.map(x => `<option value="${x.id}" ${x.id === detail.session.id ? "selected" : ""}>${esc(x.name)} (${x.cuts} Schnitte, ${x.markers} Marker)</option>`).join("");
+  $("recFps").innerHTML = detail.format.choices.map(x => `<option value="${x.key}">${x.key === "tc" ? "Wie der Timecode" : esc(x.label) + " (Timecode mit " + esc(x.timecode.join(" oder ")) + ")"}</option>`).join("");
+  $("recFps").value = c.record_fps || "tc";
+  document.querySelector("#camtable tbody").innerHTML = c.cameras.map(camRow).join(""); bindCamRows();
+  $("gOff").value = c.global_offset; $("mixMin").value = c.mix_min_frames; $("mixMax").value = c.mix_max_seconds;
+  $("markEdit").innerHTML = c.markers.map((m, i) => `<div><label>Marker ${i + 1}</label><input type="text" class="ml" value="${esc(m.label)}">
+    <select class="mc" style="margin-top:6px">${[["green","Grün"],["red","Rot"],["yellow","Gelb"],["blue","Blau"],["purple","Violett"]].map(([k, n]) => `<option value="${k}" ${k === m.color ? "selected" : ""}>${n}</option>`).join("")}</select>
+    <div class="keybox">${keyBox(m.key, m.key_label)}</div></div>`).join("");
+  $("recKey").innerHTML = keyBox(c.record_key, c.record_key_label);
+  bindKeyBoxes();
+  setupSnapshot = setupForm();
+  loadPorts(s.source.gpio_port);
+  $("qGinv").checked = !!s.source.gpio_invert;
   await loadDevices(s.audio.device);
   $("aCh").value = s.audio.channel; $("aRate").value = s.rate;
   $("aErr").textContent = state && state.ltc.error ? state.ltc.error : "Auf dem Mac fragt das System beim ersten Start nach der Erlaubnis für das Mikrofon. Ohne sie kommt kein Signal an.";
   $("qType").value = s.source.type; $("qIp").value = s.source.atem_ip; $("qMe").value = s.source.atem_me;
   $("qTr").value = s.source.tsl_transport; $("qProto").value = s.source.tsl_protocol; $("qPort").value = s.source.tsl_port; $("qFirst").value = s.source.tsl_first_address; $("qTally").value = s.source.tsl_tally;
   showSource();
-  document.querySelector("#camtable tbody").innerHTML = c.cameras.map(camRow).join(""); bindCamRows();
-  $("gOff").value = c.global_offset; $("mixMin").value = c.mix_min_frames; $("mixMax").value = c.mix_max_seconds;
-  $("markEdit").innerHTML = c.markers.map((m, i) => `<div><label>Taste ${i + 1}</label><input type="text" class="ml" value="${esc(m.label)}">
-    <select class="mc" style="margin-top:6px">${[["green","Grün"],["red","Rot"],["yellow","Gelb"],["blue","Blau"],["purple","Violett"]].map(([k, n]) => `<option value="${k}" ${k === m.color ? "selected" : ""}>${n}</option>`).join("")}</select></div>`).join("");
 }
+$("qGrefresh").onclick = () => loadPorts($("qGport").value);
 $("aDev").onchange = fillChannels;
 $("aRefresh").onclick = () => loadDevices($("aDev").value);
 $("qType").onchange = showSource;
@@ -392,7 +668,8 @@ $("setSave").onclick = async () => {
   try {
     await api("PUT", "/api/settings", {audio: {device: $("aDev").value || null, channel: Number($("aCh").value || 0)}, rate: $("aRate").value,
       source: {type: $("qType").value, atem_ip: $("qIp").value.trim(), atem_me: Number($("qMe").value), tsl_transport: $("qTr").value, tsl_protocol: $("qProto").value,
-               tsl_port: Number($("qPort").value), tsl_first_address: Number($("qFirst").value), tsl_tally: Number($("qTally").value)}});
+               tsl_port: Number($("qPort").value), tsl_first_address: Number($("qFirst").value), tsl_tally: Number($("qTally").value),
+               gpio_port: $("qGport").value, gpio_invert: $("qGinv").checked}});
     flash($("setMsg"), "Übernommen");
   } catch (e) { flash($("setMsg"), e.message, true); }
 };
@@ -401,23 +678,164 @@ function readConfig() {
     input: Number(tr.querySelector(".ci").value), name: tr.querySelector(".cn").value, reel: tr.querySelector(".cr").value,
     clip: tr.querySelector(".cc").value, offset: Math.round(Number(tr.querySelector(".co").value) || 0)}));
   const labels = [...document.querySelectorAll("#markEdit .ml")], colors = [...document.querySelectorAll("#markEdit .mc")];
+  const keys = [...document.querySelectorAll("#markEdit .keybtn")], rk = document.querySelector("#recKey .keybtn");
   return {global_offset: Math.round(Number($("gOff").value) || 0), mix_min_frames: Math.round(Number($("mixMin").value) || 2),
-          mix_max_seconds: Number($("mixMax").value) || 0, cameras, markers: labels.map((l, i) => ({label: l.value, color: colors[i].value}))};
+          mix_max_seconds: Number($("mixMax").value) || 0, cameras,
+          markers: labels.map((l, i) => ({label: l.value, color: colors[i].value, key: keys[i].dataset.key, key_label: keys[i].dataset.label})),
+          record_fps: $("recFps").value || "tc",
+          record_key: rk ? rk.dataset.key : "", record_key_label: rk ? rk.dataset.label : ""};
+}
+async function confirmFormat() {     // Meldung, wenn sich das Aufnahmeformat ändert. false = abgebrochen
+  const now = $("recFps").value || "tc", before = detail.config.record_fps || "tc";
+  if (now === before) return true;
+  const ch = detail.format.choices.find(x => x.key === now);
+  const a = now === "tc"
+    ? await ask({title: "Aufnahmeformat wie der Timecode", ok: "Übernehmen",
+        text: ["Die Aufnahmen haben dieselbe Bildrate wie der Timecode. Jede Timecode-Nummer ist genau ein Bild.",
+               "Offsets, Blendengrenze und Dauern zählen ab jetzt wieder in Bildern des Timecodes. Bitte die Offsets der Kameras prüfen: Sie werden nicht umgerechnet."]})
+    : await ask({title: "Aufnahmeformat " + ch.label, ok: "Übernehmen",
+        text: [`Die Kameras nehmen mit ${ch.label} auf, der Timecode muss dazu mit ${ch.timecode.join(" oder ")} laufen. Jede Timecode-Nummer gilt dann für zwei Bilder. EDL-Elch rechnet jeden Schnitt und jeden Marker auf das einzelne Bild um.`,
+               "Offsets, Blendengrenze und Dauern zählen ab jetzt in Bildern der Aufnahme. Bitte die Offsets der Kameras prüfen: Sie werden nicht umgerechnet. Ein Framesynchronizer mit einem Bild Laufzeit bekommt den Offset −1.",
+               "FCP-7-XML und FCPXML geben die Schnitte bildgenau aus. EDL, ALE und Marker-Listen kennen nur die Zählung des Timecodes und nennen die Timecode-Nummer, in der der Schnitt liegt.",
+               "Voraussetzung: Der Timecode-Generator ist zum Videotakt verkoppelt. Sonst ist die Zuordnung zum ersten oder zweiten Bild zufällig."]});
+  return !!a;
+}
+async function saveSetup() {
+  stopLearning();
+  await api("PUT", "/api/config", {name: $("sName").value.trim() || detail.session.name, config: readConfig()});
+  await loadDetail(); await fillSetup();
 }
 $("cfgSave").onclick = async () => {
-  try { await api("PUT", "/api/config", {name: $("sName").value.trim() || detail.session.name, config: readConfig()}); flash($("cfgMsg"), "Gespeichert"); }
+  try { if (!(await confirmFormat())) return; await saveSetup(); flash($("cfgMsg"), "Gespeichert"); }
   catch (e) { flash($("cfgMsg"), e.message, true); }
 };
-$("sNew").onclick = async () => {
-  const name = prompt("Name der neuen Session", "");
-  if (name === null) return;
-  try { await api("POST", "/api/sessions", {name}); await loadDetail(); fillSetup(); flash($("sMsg"), "Neue Session angelegt"); }
+
+/* ---- Sessions: jeder Wechsel wird bestätigt ---- */
+const countText = x => `${x.cuts} ${x.cuts === 1 ? "Schnitt" : "Schnitten"} und ${x.markers} ${x.markers === 1 ? "Marker" : "Markern"}`;
+const currentSession = () => detail.sessions.find(x => x.id === detail.session.id) || {name: detail.session.name, cuts: 0, markers: 0};
+async function readyToSwitch() {     // false = abgebrochen
+  if (state && state.recording) {
+    const a = await ask({title: "Die Aufnahme läuft", ok: "Aufnahme stoppen und fortfahren", danger: true,
+      text: `In der Session „${detail.session.name}“ läuft gerade die Aufnahme. Zum Wechseln muss sie gestoppt werden. Ab dann werden keine Schnitte und Marker mehr protokolliert.`});
+    if (!a) return false;
+    await api("POST", "/api/record/stop");
+  }
+  if (setupDirty()) {
+    const a = await ask({title: "Ungespeicherte Änderungen", ok: "Speichern und fortfahren", extra: "Verwerfen",
+      text: "In der Einrichtung gibt es Änderungen an Name, Kameras, Offsets, Markern oder Tasten, die noch nicht gespeichert sind."});
+    if (!a) return false;
+    if (a.answer === "ok") await saveSetup();
+  }
+  return true;
+}
+async function sessionAction(run, done) {
+  try { if (await run() === false) return; await loadDetail(); await fillSetup(); flash($("sMsg"), done); }
   catch (e) { flash($("sMsg"), e.message, true); }
+}
+$("sNew").onclick = () => sessionAction(async () => {
+  const cur = currentSession();
+  const a = await ask({title: "Neue Session anlegen", field: "Name der neuen Session", ok: "Anlegen und wechseln",
+    value: "Produktion " + new Date().toLocaleDateString("de-DE", {day: "2-digit", month: "2-digit", year: "numeric"}),
+    text: [`Die geöffnete Session „${cur.name}“ mit ${countText(cur)} bleibt gespeichert und lässt sich jederzeit wieder öffnen. Es geht nichts verloren.`,
+           "Die neue Session ist leer und übernimmt Kameras, Offsets, Marker und Tasten."]});
+  if (!a || !(await readyToSwitch())) return false;
+  await api("POST", "/api/sessions", {name: a.value});
+}, "Neue Session angelegt");
+function openSession(id) {
+  const target = detail.sessions.find(x => x.id === id), cur = currentSession();
+  return sessionAction(async () => {
+    const a = await ask({title: "Session wechseln", ok: "Öffnen",
+      text: [`Session „${target.name}“ mit ${countText(target)} öffnen?`, `Die bisher geöffnete Session „${cur.name}“ bleibt gespeichert. Neue Aufnahmen werden an die geöffnete Session angehängt.`]});
+    if (!a || !(await readyToSwitch())) return false;
+    await api("POST", `/api/sessions/${id}/select`);
+  }, "Geöffnet");
+}
+function deleteSession(id) {
+  const target = detail.sessions.find(x => x.id === id), cur = id === detail.session.id;
+  return sessionAction(async () => {
+    const a = await ask({title: "Session löschen", ok: "Löschen", danger: true,
+      text: [`Session „${target.name}“ mit ${countText(target)} löschen?`,
+             `Sie verschwindet aus der Liste. Vorher legt EDL-Elch eine Session-Datei in ${detail.data_dir}/Papierkorb ab, aus der sie sich wieder laden lässt.`]});
+    if (!a || (cur && !(await readyToSwitch()))) return false;
+    await api("DELETE", "/api/sessions/" + id);
+  }, "Gelöscht, Sicherung liegt im Papierkorb");
+}
+$("sImport").onclick = () => { $("sFile").value = ""; $("sFile").click(); };
+$("sFile").onchange = () => sessionAction(async () => {
+  const file = $("sFile").files[0];
+  if (!file) return false;
+  let data;
+  try { data = JSON.parse(await file.text()); } catch (e) { throw new Error("Die Datei lässt sich nicht lesen. Erwartet wird eine Session-Datei (.edlelch.json)."); }
+  if (!data || data.format !== "edlelch-session" || !Array.isArray(data.events)) throw new Error("Das ist keine Session-Datei von EDL-Elch.");
+  const n = kind => data.events.filter(e => e.kind === kind).length;
+  const a = await ask({title: "Session aus Datei laden", ok: "Laden und öffnen",
+    text: [`„${data.name || file.name}“ mit ${countText({cuts: n("cut"), markers: n("marker")})} wird als zusätzliche Session angelegt und geöffnet.`,
+           `Die bisher geöffnete Session „${detail.session.name}“ bleibt gespeichert.`]});
+  if (!a || !(await readyToSwitch())) return false;
+  await api("POST", "/api/sessions/import", {data, open: true});
+}, "Session geladen");
+
+/* ---- Einstellungen: Nutzer, Netzwerk, Über ---- */
+async function fillSettings() {
+  try {
+    const [users, net, me] = await Promise.all([api("GET", "/api/users"), api("GET", "/api/network"), api("GET", "/api/me")]);
+    $("aVersion").textContent = me.version;
+    $("uTable").innerHTML = users.length ? `<thead><tr><th>Name</th><th>Rolle</th><th>Angelegt</th><th></th></tr></thead><tbody>` + users.map(u =>
+      `<tr><td>${esc(u.name)}${u.self ? `<span class="badge on">angemeldet</span>` : ""}</td>
+       <td><select data-role="${u.id}"><option value="redakteur" ${u.role === "redakteur" ? "selected" : ""}>Redakteur</option><option value="admin" ${u.role === "admin" ? "selected" : ""}>Admin</option></select></td>
+       <td>${when(u.created)}</td><td class="act"><button class="btn sm" data-pw="${u.id}">Passwort neu setzen</button> <button class="btn sm" data-udel="${u.id}" ${u.self ? "disabled" : ""}>Löschen</button></td></tr>`).join("") + "</tbody>"
+      : `<tbody><tr><td class="empty">Noch keine Nutzer. Ohne Nutzer kann sich von anderen Geräten niemand anmelden.</td></tr></tbody>`;
+    const name = id => users.find(u => u.id === id).name;
+    const act = async (run, done) => { try { if (await run() === false) return; await fillSettings(); flash($("uMsg"), done); } catch (e) { flash($("uMsg"), e.message, true); } };
+    document.querySelectorAll("#uTable [data-role]").forEach(el => el.onchange = () => act(() => api("PUT", "/api/users/" + el.dataset.role, {role: el.value}), "Rolle geändert"));
+    document.querySelectorAll("#uTable [data-pw]").forEach(el => el.onclick = () => act(async () => {
+      const id = Number(el.dataset.pw);
+      const a = await ask({title: "Passwort neu setzen", field: `Neues Passwort für „${name(id)}“ (mindestens 8 Zeichen)`, password: true, ok: "Setzen",
+        text: "Das bisherige Passwort gilt danach nicht mehr. Der Nutzer wird auf allen Geräten abgemeldet."});
+      if (!a) return false;
+      await api("PUT", "/api/users/" + id, {password: a.value});
+    }, "Passwort gesetzt"));
+    document.querySelectorAll("#uTable [data-udel]").forEach(el => el.onclick = () => act(async () => {
+      const id = Number(el.dataset.udel);
+      const a = await ask({title: "Nutzer löschen", ok: "Löschen", danger: true, text: `Nutzer „${name(id)}“ löschen? Er kann sich danach nicht mehr anmelden. Seine Marker und Notizen bleiben erhalten.`});
+      if (!a) return false;
+      await api("DELETE", "/api/users/" + id);
+    }, "Gelöscht"));
+    loadLog();
+    $("httpOn").checked = net.http_control;
+    $("netOn").checked = net.enabled;
+    const urls = net.addresses.map(a => `http://${a}:${net.port}/`);
+    const at = urls.length ? " unter " + urls.join(" oder ") : "";
+    $("netState").textContent = net.enabled && net.listening ? "Eingeschaltet. Andere Geräte erreichen EDL-Elch" + at + "."
+      : net.enabled ? "Eingeschaltet, wirkt aber erst nach einem Neustart von EDL-Elch. Dann erreichbar" + at + "."
+      : net.listening ? "Abgeschaltet. Anfragen von anderen Geräten werden ab sofort abgewiesen."
+      : "Abgeschaltet. EDL-Elch ist nur an diesem Rechner erreichbar.";
+  } catch (e) { flash($("uMsg"), e.message, true); }
+}
+$("uAdd").onclick = async () => {
+  try {
+    if ($("uPw").value !== $("uPw2").value) throw new Error("Die beiden Passwörter sind nicht gleich");
+    await api("POST", "/api/users", {name: $("uName").value, role: $("uRole").value, password: $("uPw").value});
+    $("uName").value = $("uPw").value = $("uPw2").value = "";
+    await fillSettings(); flash($("uMsg"), "Nutzer angelegt");
+  } catch (e) { flash($("uMsg"), e.message, true); }
 };
-$("sOpen").onclick = async () => {
-  try { await api("POST", `/api/sessions/${$("sList").value}/select`); await loadDetail(); fillSetup(); flash($("sMsg"), "Geöffnet"); }
-  catch (e) { flash($("sMsg"), e.message, true); }
+$("netOn").onchange = $("httpOn").onchange = async () => {
+  try { await api("PUT", "/api/network", {enabled: $("netOn").checked, http_control: $("httpOn").checked}); await fillSettings(); flash($("netMsg"), "Gespeichert"); }
+  catch (e) { flash($("netMsg"), e.message, true); }
 };
+async function loadLog() {
+  try {
+    const l = await api("GET", "/api/log?lines=300");
+    const box = $("logBox"); box.textContent = l.lines.join("\n"); box.scrollTop = box.scrollHeight;
+    $("logInfo").textContent = `${l.files.length} ${l.files.length === 1 ? "Datei" : "Dateien"}, ${Math.round(l.files.reduce((a, f) => a + f.size, 0) / 1024)} kB, Ordner ${l.dir}`;
+  } catch (e) { $("logBox").textContent = e.message; }
+}
+$("logRefresh").onclick = loadLog;
+api("GET", "/api/me").then(me => {
+  if (me.local) return;
+  $("userBox").style.display = ""; $("userName").textContent = me.name + " (" + me.role_label + ")";
+}).catch(() => {});
 
 /* ---- Export ---- */
 function fillExport() {
@@ -427,8 +845,8 @@ function fillExport() {
   const f = Object.fromEntries(detail.formats.map(x => [x.key, x]));
   $("exp").innerHTML = groups.map(([name, keys]) => `<div><b>${name}</b>` + keys.map(k =>
     `<a href="/api/export/${k}" download>${esc(f[k].label)}<small>.${f[k].ext}</small></a>`).join("") + "</div>").join("");
-  const base = location.origin;
-  const rows = detail.config.markers.map((m, i) => [`Marker „${m.label}“`, `${base}/api/marker/${i + 1}`])
+  const base = "http://127.0.0.1:" + (location.port || "80");
+  const rows = detail.config.markers.map((m, i) => [`Marker „${m.label}“` + (m.key ? ` (Taste ${m.key_label || m.key})` : ""), `${base}/api/marker/${i + 1}`])
     .concat([["Aufnahme starten oder stoppen", `${base}/api/record/toggle`], ["Schnitt auf Eingang 1 (Quelle „Manuell“)", `${base}/api/cut/1`]]);
   $("urls").innerHTML = rows.map(([a, b]) => `<tr><td>${esc(a)}</td><td><code>${esc(b)}</code></td></tr>`).join("");
 }
@@ -445,7 +863,7 @@ function openView(name) {
 document.querySelectorAll("nav button").forEach(b => b.addEventListener("click", () => history.replaceState(null, "", "#" + b.dataset.view)));
 window.addEventListener("hashchange", () => openView(location.hash.slice(1)));
 
-connect();
+poll();
 </script>
 </body>
 </html>

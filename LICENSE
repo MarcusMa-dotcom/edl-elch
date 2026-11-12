@@ -1,0 +1,27 @@
+EDL-Elch
+Copyright © 2026 MCS TEAM GmbH. Alle Rechte vorbehalten.
+
+Proprietäre Software
+
+Diese Software einschließlich Quelltext, Dokumentation und Testmaterial ist Eigentum der
+MCS TEAM GmbH. Nutzung, Vervielfältigung, Veränderung und Weitergabe, ganz oder in Teilen,
+sind nur mit vorheriger schriftlicher Zustimmung der MCS TEAM GmbH erlaubt.
+
+Die Software wird ohne Gewähr bereitgestellt, soweit dies gesetzlich zulässig ist.
+
+Software Dritter
+
+EDL-Elch verwendet Bibliotheken Dritter. Sie stehen unter ihren eigenen Lizenzen und sind
+von dieser Lizenz nicht erfasst:
+
+  Flask, Werkzeug, Jinja, MarkupSafe, itsdangerous, click, blinker   BSD-3-Clause / MIT
+  Waitress                                                           ZPL 2.1
+  NumPy                                                              BSD-3-Clause
+  sounddevice, PortAudio                                             MIT
+  pywebview                                                          BSD-3-Clause
+  pyserial                                                           BSD-3-Clause
+  tallytapir                                                         MIT
+  bmdwire (atemwire)                                                 LGPL-3.0
+
+Hinweis zu bmdwire: Die LGPL verlangt unter anderem, dass die Bibliothek austauschbar bleibt
+und ihr Lizenztext mitgeliefert wird. In der Mac-App liegt sie als eigenes Python-Paket vor.

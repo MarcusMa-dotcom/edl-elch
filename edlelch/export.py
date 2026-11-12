@@ -61,6 +61,8 @@ def _clip_name(c: Clip) -> str:
 
 # ---- CMX 3600 ----------------------------------------------------------------
 def edl(name: str, tl: Timeline) -> str:
+    unit = f" AT {tl.rate.base} FPS" if tl.factor > 1 else ""     # Offsets zählen in Bildern der Aufnahme
+    tl = tl.listed()
     lines = [f"TITLE: {name}", _fcm(tl), ""]
     for i, c in enumerate(tl.clips):
         if c.transition:
@@ -77,11 +79,12 @@ def edl(name: str, tl: Timeline) -> str:
                          f"{tl.tc(c.src_in)} {tl.tc(c.src_out)} {tl.tc(c.rec_in)} {tl.tc(c.rec_out)}")
             lines.append(f"* FROM CLIP NAME: {_clip_name(c)}")
         if c.offset:
-            lines.append(f"* EDL-ELCH OFFSET: {c.offset:+d} FRAMES")
+            lines.append(f"* EDL-ELCH OFFSET: {c.offset:+d} FRAMES{unit}")
     return "\r\n".join(lines) + "\r\n"
 
 
 def resolve_markers(name: str, tl: Timeline) -> str:
+    tl = tl.listed()
     lines = [f"TITLE: {name}", _fcm(tl), ""]
     for m in tl.markers:
         a, b = tl.tc(m.frames), tl.tc(m.frames + m.duration)
@@ -94,6 +97,8 @@ def resolve_markers(name: str, tl: Timeline) -> str:
 
 # ---- Avid ----------------------------------------------------------------------
 def ale(name: str, tl: Timeline) -> str:
+    unit = f" bei {tl.rate.base} Bildern" if tl.factor > 1 else ""
+    tl = tl.listed()
     fps = {"23.976": "23.976", "24": "24", "25": "25", "29.97": "29.97", "29.97df": "29.97", "30": "30"}[tl.rate.key]
     out = ["Heading", "FIELD_DELIM\tTABS", "VIDEO_FORMAT\t1080", "AUDIO_FORMAT\t48khz", f"FPS\t{fps}", "",
            "Column", "Name\tTape\tStart\tEnd\tTracks\tComments", "", "Data"]
@@ -107,11 +112,12 @@ def ale(name: str, tl: Timeline) -> str:
         for c in sorted(seen.values(), key=lambda c: c.input):
             start = (first + c.offset) % day
             out.append(f"{_clip_name(c)}\t{c.reel}\t{tl.tc(start)}\t{tl.tc(start + span)}\tV\t"
-                       f"{c.name}, Offset {c.offset:+d} Frames")
+                       f"{c.name}, Offset {c.offset:+d} Frames{unit}")
     return "\r\n".join(out) + "\r\n"
 
 
 def avid_markers(name: str, tl: Timeline) -> str:
+    tl = tl.listed()
     rows = []
     for m in tl.markers:
         text = m.label + (f": {m.note}" if m.note else "")
@@ -136,7 +142,7 @@ def _rate_el(parent, tl: Timeline):
 def _tc_el(parent, tl: Timeline, frames: int, reel: str | None = None):
     t = _sub(parent, "timecode")
     _rate_el(t, tl)
-    _sub(t, "string", tl.tc(frames))
+    _sub(t, "string", tl.tc_native(frames))
     _sub(t, "frame", frames)
     _sub(t, "displayformat", "DF" if tl.rate.drop else "NDF")
     if reel:
@@ -230,7 +236,9 @@ def fcp7xml(name: str, tl: Timeline) -> str:
 
 # ---- FCPXML (Final Cut Pro) ----------------------------------------------------
 FCP_FORMATS = {"23.976": "FFVideoFormat1080p2398", "24": "FFVideoFormat1080p24", "25": "FFVideoFormat1080p25",
-               "29.97": "FFVideoFormat1080p2997", "29.97df": "FFVideoFormat1080p2997", "30": "FFVideoFormat1080p30"}
+               "29.97": "FFVideoFormat1080p2997", "29.97df": "FFVideoFormat1080p2997", "30": "FFVideoFormat1080p30",
+               "50": "FFVideoFormat1080p50", "59.94": "FFVideoFormat1080p5994", "59.94df": "FFVideoFormat1080p5994",
+               "60": "FFVideoFormat1080p60"}
 
 
 def fcpxml(name: str, tl: Timeline) -> str:

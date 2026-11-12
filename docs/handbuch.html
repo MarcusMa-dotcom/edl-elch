@@ -5,7 +5,7 @@
 <title>EDL-Elch Handbuch</title>
 <style>
 @page { size: A4; margin: 22mm 19mm 20mm 19mm;
-  @bottom-left { content: "EDL-Elch Handbuch, Version 0.1.0"; font: 8pt "Helvetica Neue", Helvetica, Arial, sans-serif; color: #666; }
+  @bottom-left { content: "EDL-Elch Handbuch, Version 0.3.0"; font: 8pt "Helvetica Neue", Helvetica, Arial, sans-serif; color: #666; }
   @bottom-right { content: counter(page); font: 8pt "Helvetica Neue", Helvetica, Arial, sans-serif; color: #666; } }
 @page :first { @bottom-left { content: ""; } @bottom-right { content: ""; } }
 * { box-sizing: border-box; }
@@ -25,6 +25,8 @@ pre { font: 8.4pt/1.35 Menlo, Consolas, monospace; background: #f0f0ee; padding:
 figure { margin: 8pt 0 11pt; break-inside: avoid; }
 figure img, figure svg { width: 100%; display: block; border: 0.5pt solid #999; }
 figure.narrow img { width: 78%; }
+figure.tall img { width: 84%; }
+figure.small img { width: 40%; }
 figcaption { font-size: 8.5pt; color: #444; margin-top: 3pt; }
 .note { border-left: 3pt solid #1a1a1a; padding: 4pt 0 4pt 9pt; margin: 7pt 0 10pt; break-inside: avoid; }
 .state { font-size: 8.5pt; font-weight: 600; text-transform: uppercase; letter-spacing: .04em; }
@@ -48,7 +50,8 @@ figcaption { font-size: 8.5pt; color: #444; margin-top: 3pt; }
   </div>
   <div class="meta">
     <p>Handbuch: Aufbau, Bedienung, Funktionsweise, Import in die Schnittprogramme</p>
-    <p>Version 0.1.0, Stand 12. November 2026</p>
+    <p>Hersteller: MCS TEAM GmbH. Proprietäre Software, alle Rechte vorbehalten.</p>
+    <p>Version 0.3.0, Stand 12. November 2026</p>
   </div>
 </div>
 
@@ -56,15 +59,18 @@ figcaption { font-size: 8.5pt; color: #444; margin-top: 3pt; }
 <div class="toc">
   <p class="l1">1 Überblick</p>
   <p class="l1">2 Installation</p><p>2.1 Mac-App</p><p>2.2 Aus dem Quelltext</p><p>2.3 Ohne Fenster, zum Beispiel Raspberry Pi</p>
-  <p class="l1">3 Aufbau und Verkabelung</p>
-  <p class="l1">4 Einrichtung</p><p>4.1 Session</p><p>4.2 Timecode</p><p>4.3 Quelle für das Programmsignal</p><p>4.4 Kameras und Offsets</p><p>4.5 Blenden und Marker</p>
-  <p class="l1">5 Aufnahme</p><p>5.1 Die Anzeige</p><p>5.2 Ablauf einer Produktion</p><p>5.3 Marker und Stream Deck</p>
-  <p class="l1">6 Wie EDL-Elch arbeitet</p><p>6.1 Timecode lesen</p><p>6.2 Schnitte erkennen</p><p>6.3 Blenden und DVE</p><p>6.4 Offsets</p><p>6.5 Datensicherheit</p>
+  <p class="l1">3 Aufbau und Verkabelung</p><p>3.1 Tally-Kontakte über einen Arduino</p>
+  <p class="l1">4 Einrichtung</p><p>4.1 Sessions</p><p>4.2 Timecode</p><p>4.3 Quelle für das Programmsignal</p><p>4.4 Kameras und Offsets</p><p>4.5 Blenden, Marker und Tasten</p><p>4.6 Aufnahmeformat: 50p bei 25er Timecode</p>
+  <p class="l1">5 Aufnahme</p><p>5.1 Die Anzeige</p><p>5.2 Ablauf einer Produktion</p><p>5.3 Marker, Tasten und Stream Deck</p>
+  <p class="l1">6 Wie EDL-Elch arbeitet</p><p>6.1 Timecode lesen</p><p>6.2 Schnitte erkennen</p><p>6.3 Blenden und DVE</p><p>6.4 Offsets</p><p>6.5 Datensicherheit und Absturz</p>
   <p class="l1">7 Export</p>
   <p class="l1">8 Import in die Schnittprogramme</p><p>8.1 Adobe Premiere Pro</p><p>8.2 DaVinci Resolve</p><p>8.3 Avid Media Composer</p><p>8.4 Final Cut Pro</p>
   <p class="l1">9 Probelauf ohne Technik</p>
   <p class="l1">10 Fehlersuche</p>
   <p class="l1">11 Referenz</p><p>11.1 Startoptionen</p><p>11.2 Adressen der Schnittstelle</p><p>11.3 Dateien und Ordner</p><p>11.4 Grenzen und Prüfstand</p>
+  <p class="l1">12 Web-App, Nutzer und Rollen</p><p>12.1 Die beiden Rollen</p><p>12.2 Nutzer und Passwörter</p><p>12.3 Zugriff ein- und ausschalten</p><p>12.4 Redaktionsansicht</p><p>12.5 Sicherheit</p>
+  <p class="l1">13 Protokoll</p>
+  <p class="l1">14 Hersteller und Lizenz</p>
 </div>
 
 <h1>1 Überblick</h1>
@@ -133,25 +139,63 @@ cd edl-elch
 <p>Die App selbst baut <code>packaging/build_mac.sh</code>. Das Ergebnis liegt danach unter <code>release/</code>.</p>
 
 <h2>2.3 Ohne Fenster, zum Beispiel Raspberry Pi</h2>
-<p>Mit <code>./start.sh --headless --host 0.0.0.0</code> läuft nur die Web-Oberfläche. Sie ist dann von jedem Rechner im Netz unter <code>http://&lt;Adresse&gt;:8765/</code> bedienbar. Es gibt keine Anmeldung, deshalb nur im Produktionsnetz verwenden. Unter Linux wird zusätzlich das Paket <code>libportaudio2</code> gebraucht. Auf einem Raspberry Pi ist EDL-Elch noch nicht erprobt.</p>
+<p>Mit <code>./start.sh --headless --host 0.0.0.0</code> läuft nur die Web-App. Sie ist dann von jedem Rechner im Netz unter <code>http://&lt;Adresse&gt;:8765/</code> erreichbar, dort aber nur nach Anmeldung, siehe Kapitel 12. Vorher am Gerät selbst mindestens einen Admin anlegen und den Zugriff einschalten. Unter Linux wird zusätzlich das Paket <code>libportaudio2</code> gebraucht. Auf einem Raspberry Pi ist EDL-Elch noch nicht erprobt.</p>
 
 <h1>3 Aufbau und Verkabelung</h1>
 <table>
   <tr><th style="width:26%">Verbindung</th><th>Was zu beachten ist</th></tr>
   <tr><td>LTC an die Soundkarte</td><td>Ausgang des Timecode-Generators auf einen Line-Eingang. Pegel so einstellen, dass die Anzeige in EDL-Elch zwischen etwa −20 und −6 dBFS liegt. Keine Klangbearbeitung, kein Limiter, kein Rauschfilter auf diesem Kanal. Die Polarität ist egal.</td></tr>
   <tr><td>Bildmischer an das Netzwerk</td><td>Der Mischer sendet TSL UMD an die Adresse des Rechners. Port und Protokoll müssen zu den Einstellungen in EDL-Elch passen. Über UDP funktioniert die automatische Erkennung des Protokolls, über TCP das Protokoll fest einstellen.</td></tr>
+  <tr><td>Tally-Kontakte über Arduino</td><td>Für Mischer ohne TSL: Jeder Tally-Kontakt schaltet einen Eingang eines Arduino, der am USB-Anschluss des Rechners hängt. Siehe Abschnitt 3.1.</td></tr>
   <tr><td>ISO-Recorder</td><td>Jede Kamera wird einzeln aufgezeichnet. Der Recorder schreibt denselben Timecode in die Datei, der als LTC bei EDL-Elch ankommt.</td></tr>
   <tr><td>Stream Deck</td><td>Optional, für Marker und Start/Stopp. Es ruft Adressen von EDL-Elch auf, siehe Abschnitt 5.3.</td></tr>
 </table>
 <div class="note">Wenn eine Kamera über einen Framesynchronizer oder eine Wandlerkarte läuft, kommt ihr Bild am Mischer später an als auf dem ISO-Recorder. Diese Laufzeit gleicht der Offset der Kamera aus, siehe Abschnitt 4.4.</div>
 
-<h1>4 Einrichtung</h1>
-<p>Alle Einstellungen liegen im Reiter <b>Einrichtung</b>. Die obere Reihe (Session, Timecode, Quelle) gilt für das Programm, der untere Block (Kameras, Offsets, Marker) gehört zur Session und wird mit ihr gespeichert.</p>
-<figure><img src="bilder/oberflaeche-setup.png" alt="Reiter Einrichtung">
-<figcaption>Reiter „Einrichtung“. Im Bild ist als Audio-Eingang ein virtuelles Kabel gewählt, weil die Aufnahme aus einem Probelauf stammt.</figcaption></figure>
+<h2>3.1 Tally-Kontakte über einen Arduino</h2>
+<p>Gibt der Mischer sein Rotlicht nur als Schaltkontakt aus (GPI, Tally-Buchse), liest ein Arduino die Kontakte und meldet sie über USB. EDL-Elch wertet sie aus wie TSL: ein geschlossener Kontakt ist ein harter Schnitt, zwei sind eine weiche Blende, mehr als zwei ein DVE.</p>
+<h3>Arduino vorbereiten</h3>
+<ol class="steps">
+  <li>Im Projekt liegt der Sketch <span class="mono">arduino/edlelch_gpio/edlelch_gpio.ino</span>. In der Arduino-Software öffnen, Board und Anschluss wählen, hochladen.</li>
+  <li>Die Tally-Kontakte anschließen: je Kamera eine Ader an einen Pin, die gemeinsame Ader an GND.</li>
+  <li>In EDL-Elch unter „Einrichtung“ als Quelle <b>Tally-Kontakte über Arduino (GPIO)</b> wählen und übernehmen. Der Punkt oben rechts wird grün, sobald der Arduino sich meldet.</li>
+</ol>
+<table>
+  <tr><th style="width:26%">Pin am Arduino</th><th>Bedeutung</th></tr>
+  <tr><td>2 bis 9</td><td>Eingang 1 bis 8, in dieser Reihenfolge. Die Liste <span class="mono">PINS</span> am Anfang des Sketches lässt sich ändern und verlängern.</td></tr>
+  <tr><td>GND</td><td>Gemeinsamer Bezug aller Kontakte.</td></tr>
+  <tr><td>LED auf dem Board</td><td>Leuchtet, solange mindestens ein Kontakt geschlossen ist. So lässt sich die Verdrahtung ohne Rechner prüfen.</td></tr>
+</table>
+<div class="note">Nur potentialfreie Kontakte (Relais) oder Open-Collector-Ausgänge direkt anschließen. Die Eingänge arbeiten mit dem internen Pull-up-Widerstand, der Kontakt schaltet gegen GND. Führt der Tally-Ausgang eine Spannung, zum Beispiel 12 oder 24 Volt für Rotlichtlampen, gehört ein Optokoppler oder ein Relais dazwischen. Sonst wird der Arduino zerstört.</div>
+<h3>Was der Arduino sendet</h3>
+<p>Textzeilen mit 115200 Baud. Jede Änderung wird sofort gemeldet, danach ist der Eingang 5 Millisekunden gesperrt, damit das Prellen des Kontakts keine weiteren Meldungen auslöst. Ohne Änderung wiederholt der Arduino den Stand einmal pro Sekunde als Lebenszeichen.</p>
+<pre>EDLELCH GPIO 1 8     Begrüßung: Protokollversion 1, acht Eingänge
+T 01000000           Stand aller Eingänge, erstes Zeichen = Eingang 1, 1 = geschlossen</pre>
+<p>EDL-Elch stempelt den Zeitpunkt, an dem die Zeile am Rechner ankommt. Der Weg über USB kostet je nach Board wenige Millisekunden. Boards mit eigenem USB (Leonardo, Micro) und der Uno R3 geben die Daten sofort weiter. Nachbauten mit FTDI-Chip sammeln bis zu 16 Millisekunden, bei 25 Bildern ist das fast ein halbes Bild. Eine feste Laufzeit gleicht der globale Offset aus.</p>
+<p class="state">Stand der Prüfung</p>
+<p>Der Sketch ist auf dem Rechner mit einer nachgebildeten Arduino-Umgebung übersetzt und geprüft, auch mit prellenden Kontakten. Der Empfang in EDL-Elch ist mit einem simulierten seriellen Anschluss geprüft. Mit einem echten Arduino und einem echten Mischer ist beides noch nicht gelaufen.</p>
 
-<h2>4.1 Session</h2>
-<p>Eine Session ist eine Produktion: ein Name, eine Kameraliste, alle Schnitte und Marker. <b>Neue Session anlegen</b> übernimmt Kameras, Offsets und Marker der aktuellen Session als Vorlage. Über die Liste lassen sich ältere Sessions wieder öffnen, um sie erneut zu exportieren. Der Name der Session wird zum Namen der Sequenz und der Exportdateien.</p>
+<h1>4 Einrichtung</h1>
+<p>Alle Einstellungen liegen im Reiter <b>Einrichtung</b>. Oben steht die Liste der Sessions. Timecode und Quelle gelten für das Programm. Der untere Block (Kameras, Offsets, Marker, Tasten) gehört zur geöffneten Session und wird mit ihr gespeichert.</p>
+<figure class="tall"><img src="bilder/oberflaeche-setup.png" alt="Reiter Einrichtung">
+<figcaption>Reiter „Einrichtung“ mit drei Sessions.</figcaption></figure>
+
+<h2>4.1 Sessions</h2>
+<p>Eine Session ist eine Produktion: ein Name, eine Kameraliste, Tasten, alle Schnitte und Marker. Der Name der Session wird zum Namen der Sequenz und der Exportdateien. Es ist immer genau eine Session geöffnet, ihr Name steht oben neben „EDL-Elch“. Neue Aufnahmen landen in der geöffneten Session.</p>
+<figure><img src="bilder/sessions.png" alt="Liste der Sessions">
+<figcaption>Liste der Sessions. Die geöffnete ist markiert. „Nach Absturz gesichert“ heißt: Das Programm wurde während einer Aufnahme beendet, die Aufnahme ist bis dahin vollständig vorhanden.</figcaption></figure>
+<table>
+  <tr><th style="width:26%">Aktion</th><th>Was passiert</th></tr>
+  <tr><td>Neue Session</td><td>Legt eine leere Session an und öffnet sie. Kameras, Offsets, Marker und Tasten kommen aus der bisher geöffneten Session. Die bisherige bleibt vollständig gespeichert.</td></tr>
+  <tr><td>Öffnen</td><td>Wechselt zu einer älteren Session, um sie anzusehen, erneut zu exportieren oder weiterzuschreiben. Eine neue Aufnahme wird hinten angehängt.</td></tr>
+  <tr><td>Als Datei sichern</td><td>Lädt die Session als Datei <span class="mono">&lt;Name&gt;.edlelch.json</span> herunter. Sie enthält Einrichtung, Schnitte und Marker und lässt sich auf jedem Rechner wieder laden, zum Beispiel am Schnittplatz.</td></tr>
+  <tr><td>Session aus Datei laden</td><td>Legt aus einer Session-Datei eine zusätzliche Session an und öffnet sie. Bestehende Sessions werden nie überschrieben. Gibt es den Namen schon, bekommt die geladene Session eine Nummer dahinter.</td></tr>
+  <tr><td>Löschen</td><td>Entfernt die Session aus der Liste. Vorher legt EDL-Elch eine Session-Datei im Ordner <span class="mono">Papierkorb</span> ab, aus der sie sich wieder laden lässt.</td></tr>
+  <tr><td>Umbenennen</td><td>Im unteren Block das Feld „Name der geöffneten Session“ ändern und speichern.</td></tr>
+</table>
+<p>Ein eigenes Speichern gibt es nicht: Jeder Schnitt und jeder Marker steht sofort in der Datenbank. Jeder Wechsel der Session wird vorher abgefragt. Der Dialog nennt, was mit der bisherigen Session geschieht. Läuft gerade eine Aufnahme, muss sie für den Wechsel gestoppt werden, EDL-Elch fragt eigens nach. Gibt es in der Einrichtung ungespeicherte Änderungen, bietet der Dialog Speichern oder Verwerfen an.</p>
+<figure class="narrow"><img src="bilder/dialog-neue-session.png" alt="Dialog Neue Session anlegen">
+<figcaption>Rückfrage vor dem Anlegen einer neuen Session.</figcaption></figure>
 
 <h2>4.2 Timecode</h2>
 <table>
@@ -166,6 +210,7 @@ cd edl-elch
 <table>
   <tr><th style="width:26%">Art</th><th>Verwendung</th></tr>
   <tr><td>TSL UMD Tally</td><td>Der übliche Weg. EDL-Elch lauscht auf dem eingestellten Port und wertet aus, welche Anzeigen rot sind.</td></tr>
+  <tr><td>Tally-Kontakte über Arduino (GPIO)</td><td>Für Mischer, die ihr Rotlicht nur als Schaltkontakt ausgeben. Aufbau in Abschnitt 3.1.</td></tr>
   <tr><td>Blackmagic ATEM</td><td>IP-Adresse und M/E eintragen. EDL-Elch liest den Program-Bus direkt. Mit einem echten ATEM noch nicht erprobt.</td></tr>
   <tr><td>Manuell</td><td>Schnitt per Klick auf eine Kamerakachel oder über die Adresse <code>/api/cut/&lt;Eingang&gt;</code>.</td></tr>
   <tr><td>Simulator</td><td>Schaltet zufällig um. Nur zum Ausprobieren der Oberfläche.</td></tr>
@@ -178,6 +223,16 @@ cd edl-elch
   <tr><td>TSL-Adresse von Eingang 1</td><td>Manche Mischer zählen die Anzeigen ab 0, andere ab 1. Hier steht die Adresse, die zu Kamera-Eingang 1 gehört.</td></tr>
   <tr><td>Programm-Tally bei V3.1</td><td>V3.1 kennt vier Tally-Bits ohne Farbe. Hier steht, welches davon „auf Sendung“ bedeutet, meist Tally 1. Bei V4.0 und V5.0 gilt eine Anzeige als auf Sendung, sobald eine ihrer Lampen rot ist.</td></tr>
 </table>
+
+<h3>Einstellungen für den Arduino</h3>
+<figure class="narrow"><img src="bilder/gpio.png" alt="Quelle Tally-Kontakte über Arduino">
+<figcaption>Quelle „Tally-Kontakte über Arduino (GPIO)“.</figcaption></figure>
+<table>
+  <tr><th style="width:26%">Feld</th><th>Bedeutung</th></tr>
+  <tr><td>Anschluss des Arduino</td><td>„Automatisch suchen“ nimmt den ersten USB-Anschluss, der nach einem Arduino aussieht. Hängen mehrere serielle Geräte am Rechner, den Anschluss fest wählen.</td></tr>
+  <tr><td>Kontakte arbeiten umgekehrt</td><td>Ein Tally-Ausgang ist je Kamera ein Schalter. „Geschlossen“ heißt, die beiden Adern sind verbunden, „offen“ heißt, sie sind getrennt. Ohne Haken gilt der übliche Fall: Der Mischer schließt den Kontakt, solange die Kamera auf Sendung ist. Haken setzen, wenn es andersherum ist, der Kontakt also in Ruhe geschlossen ist und öffnet, wenn die Kamera auf Sendung geht.</td></tr>
+</table>
+<p>Ist der Arduino verbunden, steht unter den Kamerakacheln im Reiter „Aufnahme“, welche Kontakte gerade geschlossen sind. Wird er abgezogen, sucht EDL-Elch alle zwei Sekunden neu und macht nach dem Einstecken von selbst weiter.</p>
 
 <h2>4.4 Kameras und Offsets</h2>
 <table>
@@ -201,14 +256,53 @@ cd edl-elch
   <li>An einem Schnitt auf jede Kamera das Bild der Sequenz mit dem Programm vergleichen. Die verbleibende Abweichung in Bildern ist der Offset dieser Kamera.</li>
 </ol>
 
-<h2>4.5 Blenden und Marker</h2>
+<h2>4.5 Blenden, Marker und Tasten</h2>
 <table>
   <tr><th style="width:26%">Feld</th><th>Bedeutung</th></tr>
   <tr><td>Blende ab (Frames)</td><td>Sind zwei Kameras kürzer gleichzeitig rot als dieser Wert, gilt der Wechsel als harter Schnitt. Voreinstellung 2.</td></tr>
   <tr><td>Längste Blende (Sekunden)</td><td>Sind zwei Kameras länger rot, ist das vermutlich ein Bild-im-Bild. Dann bleibt es beim harten Schnitt, und die Markerliste bekommt einen Hinweis. Voreinstellung 10, mit 0 abschaltbar.</td></tr>
-  <tr><td>Marker, Taste 1 bis 5</td><td>Bezeichnung und Farbe der fünf Markertypen.</td></tr>
+  <tr><td>Marker 1 bis 5</td><td>Bezeichnung, Farbe und Taste der fünf Markertypen.</td></tr>
+  <tr><td>Taste für Aufnahme</td><td>Startet und stoppt die Aufnahme. Voreingestellt ist keine Taste, damit die Aufnahme nicht versehentlich endet.</td></tr>
 </table>
-<p>Mit <b>Session, Kameras und Marker speichern</b> wird der untere Block übernommen.</p>
+<h3>Tasten festlegen</h3>
+<figure><img src="bilder/tasten.png" alt="Marker und Tasten">
+<figcaption>Marker 2 wartet auf einen Tastendruck. Die nächste gedrückte Taste wird übernommen.</figcaption></figure>
+<ol class="steps">
+  <li>Auf das Tastenfeld unter dem Marker klicken. Es zeigt „Taste drücken …“.</li>
+  <li>Die gewünschte Taste oder Kombination drücken, auch direkt am Stream Deck. Sie wird sofort eingetragen. Möglich sind einzelne Tasten, Funktionstasten wie F13 bis F19 und Kombinationen mit Ctrl, Option, Umschalt und Cmd.</li>
+  <li>Escape bricht ab. Das Kreuz neben dem Feld entfernt die Taste.</li>
+  <li>Mit <b>Session, Kameras, Marker und Tasten speichern</b> übernehmen.</li>
+</ol>
+<p>Jede Taste gibt es nur einmal. War sie schon vergeben, wird sie an der alten Stelle entfernt. Sessions aus einer älteren Version behalten die Tasten 1 bis 5. Die Tasten gehören zur Session und gehen in neue Sessions mit.</p>
+<p>Die Tasten wirken in allen drei Reitern, solange das Fenster von EDL-Elch im Vordergrund ist. Während in einem Textfeld getippt wird, gelten nur Funktionstasten und Kombinationen mit Ctrl, Option oder Cmd, damit eine Ziffer in einer Notiz keinen Marker setzt. Systemweite Tasten gibt es nicht: Ist ein anderes Programm vorn, die Adressen aus Abschnitt 5.3 verwenden.</p>
+
+<h2>4.6 Aufnahmeformat: 50p bei 25er Timecode</h2>
+<p>LTC zählt höchstens 30 Bilder pro Sekunde. Nehmen die Kameras mit 50 oder 60 Bildern auf, gilt jede Timecode-Nummer für zwei Bilder. Ohne weitere Angabe weiß EDL-Elch nicht, auf welches der beiden ein Schnitt fiel, und der Schnitt kann in einer 50p-Sequenz um ein Bild danebenliegen.</p>
+<figure class="narrow"><img src="bilder/aufnahmeformat.png" alt="Auswahl Bildrate der Aufnahmen">
+<figcaption>„Bildrate der Aufnahmen“ im Reiter „Einrichtung“, über der Kameratabelle.</figcaption></figure>
+<table>
+  <tr><th style="width:26%">Bildrate der Aufnahmen</th><th style="width:30%">Timecode muss laufen mit</th><th>Wirkung</th></tr>
+  <tr><td>Wie der Timecode</td><td>beliebig</td><td>Eine Timecode-Nummer ist ein Bild. Voreinstellung.</td></tr>
+  <tr><td>50p</td><td>25 fps</td><td rowspan="3">Zwei Bilder je Timecode-Nummer. EDL-Elch rechnet jeden Schnitt und jeden Marker auf das einzelne Bild um.</td></tr>
+  <tr><td>59,94p</td><td>29,97 fps, mit oder ohne Drop-Frame</td></tr>
+  <tr><td>60p</td><td>30 fps</td></tr>
+</table>
+<p>Beim Speichern einer geänderten Bildrate zeigt EDL-Elch eine Meldung mit den Folgen. Solange ein Format mit doppelter Bildrate gewählt ist, steht im Reiter „Aufnahme“ ein Hinweis unter dem Timecode. Passt das Format nicht zum anliegenden Timecode, zum Beispiel 50p bei 29,97, erscheint dort eine Warnung, und die Aufnahme lässt sich nicht starten.</p>
+<figure class="narrow"><img src="bilder/dialog-format.png" alt="Meldung beim Wechsel des Aufnahmeformats">
+<figcaption>Meldung beim Wechsel des Aufnahmeformats.</figcaption></figure>
+<h3>Was sich mit doppelter Bildrate ändert</h3>
+<ul>
+  <li><b>Offsets, Blendengrenze und Dauern zählen in Bildern der Aufnahme</b>, bei 50p also 50 pro Sekunde. Ein Framesynchronizer mit einem Bild Laufzeit bekommt den Offset −1. Vorhandene Offsets rechnet EDL-Elch nicht um.</li>
+  <li><b>Anzeige:</b> Timecodes stehen weiter in der Zählung des LTC. Das zweite Bild einer Nummer trägt den Zusatz „+1“, zum Beispiel <span class="mono">10:00:04:00+1</span>.</li>
+  <li><b>FCP-7-XML und FCPXML</b> enthalten die Schnitte bildgenau mit doppelter Bildrate. Für eine Sequenz mit 50p diese Dateien verwenden.</li>
+  <li><b>EDL, ALE und Marker-Listen</b> kennen nur 24, 25 oder 30 Bilder. Sie nennen die Timecode-Nummer, in der der Schnitt liegt. Die Schnitte bleiben lückenlos.</li>
+  <li>Die Wahl lässt sich auch nach der Aufnahme ändern. EDL-Elch speichert zu jedem Ereignis die Lage innerhalb des Timecode-Bildes und rechnet erst beim Anzeigen und Exportieren um.</li>
+</ul>
+<figure><img src="bilder/format-50p.png" alt="Reiter Aufnahme mit Aufnahmeformat 50p">
+<figcaption>Aufnahme mit 50p bei 25er Timecode. Schnitte auf dem zweiten Bild einer Nummer tragen „+1“.</figcaption></figure>
+<div class="note">Voraussetzung ist ein Timecode-Generator, der zum Videotakt verkoppelt ist. Nur dann beginnt jede Timecode-Nummer zusammen mit dem ersten der beiden Bilder. Ohne Verkopplung ist die Zuordnung zum ersten oder zweiten Bild zufällig. Liegen im Schnitt alle Schnitte gleichmäßig ein Bild daneben, gleicht das der globale Offset aus, der jetzt in Bildern der Aufnahme zählt.</div>
+<p class="state">Stand der Prüfung</p>
+<p>Geprüft im Probelauf mit simuliertem LTC über Audio und simuliertem Mischer, siehe Kapitel 9, Lauf E. Der Import einer 50p-XML in Premiere und der Abgleich mit echten 50p-Aufnahmen stehen noch aus. Wie der ISO-Recorder den Timecode bei 50p in die Datei schreibt, ist dabei zu prüfen.</p>
 
 <h1>5 Aufnahme</h1>
 <figure><img src="bilder/oberflaeche-rec.png" alt="Reiter Aufnahme">
@@ -220,6 +314,8 @@ cd edl-elch
   <tr><td>Timecode</td><td>Der Timecode, den EDL-Elch gerade führt. Weiß: LTC verriegelt. Gelb: Freilauf. Grau: Rechnerzeit.</td></tr>
   <tr><td>Zeile darunter</td><td>Zustand der Uhr, Pegel am LTC-Eingang, Gerät und Kanal. Springt der Timecode im Betrieb, wird die Zahl der Sprünge angezeigt.</td></tr>
   <tr><td>Kamerakacheln</td><td>Name, Reel, Eingang und Offset. Rot ist die Kamera auf Sendung. Darunter steht, was die Quelle zuletzt gemeldet hat.</td></tr>
+  <tr><td>Kameras von Hand schalten</td><td>Notfall-Schalter unter den Kacheln, sichtbar bei den Quellen TSL, GPIO und ATEM. Fällt das Tally aus, den Haken setzen: Dann protokolliert ein Klick auf eine Kachel den Schnitt von Hand. Bei der Quelle „Manuell“ geht das immer.</td></tr>
+  <tr><td>Marker-Schaltflächen</td><td>Setzen den Marker per Klick, zusätzlich zu den Tasten. Sie sind grau, solange keine Aufnahme läuft.</td></tr>
   <tr><td>Schnittliste</td><td>Neuester Clip oben. Record In und Out sind der Timecode im Programm, Source In der Timecode in der ISO-Aufnahme samt Offset. „Blende 12 F“ kennzeichnet eine weiche Blende.</td></tr>
   <tr><td>Markerliste</td><td>Marker der Redaktion mit Notizfeld. Rot sind Hinweise des Programms, etwa DVE.</td></tr>
   <tr><td>Oben rechts</td><td>Zwei Punkte für Timecode und Quelle. Grün heißt verriegelt beziehungsweise verbunden.</td></tr>
@@ -244,14 +340,15 @@ cd edl-elch
 </ol>
 <div class="note">Eine Session verträgt nur eine Bildrate. Wechselt sie zwischen zwei Abschnitten, verlangt EDL-Elch eine neue Session.</div>
 
-<h2>5.3 Marker und Stream Deck</h2>
+<h2>5.3 Marker, Tasten und Stream Deck</h2>
 <p>Marker werden nur während einer laufenden Aufnahme angenommen. Es gibt drei Wege:</p>
 <ul>
-  <li><b>Tasten 1 bis 5</b>, solange das Fenster von EDL-Elch im Vordergrund ist und der Reiter „Aufnahme“ offen.</li>
+  <li><b>Tasten</b>, solange das Fenster von EDL-Elch im Vordergrund ist. Voreingestellt sind 1 bis 5, jede Taste lässt sich frei festlegen, siehe Abschnitt 4.5. Die Taste steht auf der Marker-Schaltfläche.</li>
   <li><b>Klick</b> auf die Marker-Schaltflächen.</li>
-  <li><b>Adresse aufrufen.</b> Das funktioniert auch, wenn das Fenster nicht im Vordergrund ist, und von anderen Geräten im Netz.</li>
+  <li><b>Adresse aufrufen.</b> Das funktioniert auch, wenn das Fenster nicht im Vordergrund ist. Die Adressen gelten nur am Rechner, auf dem EDL-Elch läuft, und lassen sich in den Einstellungen abschalten.</li>
+  <li><b>Redaktionsansicht</b> im Browser eines anderen Geräts, nach Anmeldung, siehe Kapitel 12.</li>
 </ul>
-<p>Im Stream Deck die Aktion <b>Website</b> verwenden und <b>GET-Anfrage im Hintergrund</b> anhaken:</p>
+<p>Das Stream Deck kann beide Wege gehen. Mit der Aktion <b>Hotkey</b> sendet es eine Taste, die in EDL-Elch für den Marker gelernt wurde. Das ist einfach, verlangt aber, dass EDL-Elch im Vordergrund ist. Unabhängig davon arbeitet die Aktion <b>Website</b> mit angehakter <b>GET-Anfrage im Hintergrund</b>:</p>
 <table class="keys">
   <tr><th>Adresse</th><th>Wirkung</th></tr>
   <tr><td><code>http://127.0.0.1:8765/api/marker/1</code> bis <code>/5</code></td><td>Marker des Typs 1 bis 5 setzen. Mit <code>?note=Text</code> gleich mit Notiz.</td></tr>
@@ -276,7 +373,7 @@ cd edl-elch
   <tr><td>zwei gleichzeitig</td><td>weiche Blende</td><td>Schnitt auf die neue Kamera mit einer Blende über genau die Zeit, in der beide rot waren. Die Blende beginnt, wo die zweite Kamera rot wird, und endet, wenn die erste erlischt.</td></tr>
   <tr><td>mehr als zwei</td><td>DVE-Effekt</td><td>Nicht abbildbar. Kein Schnitt, dafür ein Hinweis-Marker „DVE“ über die Dauer des Effekts mit den beteiligten Kameras. Endet der Effekt auf einer anderen Kamera, steht dort ein Schnitt.</td></tr>
 </table>
-<p>Wird eine Blende zurückgenommen, stehen zwei Schnitte im Protokoll: hin und zurück. Blenden und DVE erkennt bisher nur die TSL-Quelle. Beim ATEM wird eine Blende noch als harter Schnitt am Ende der Überblendung protokolliert.</p>
+<p>Wird eine Blende zurückgenommen, stehen zwei Schnitte im Protokoll: hin und zurück. Blenden und DVE erkennen die Quellen TSL und GPIO. Beim ATEM wird eine Blende noch als harter Schnitt am Ende der Überblendung protokolliert.</p>
 
 <h2>6.4 Offsets</h2>
 <p>Gespeichert wird immer der rohe Timecode des Ereignisses. Die Offsets kommen erst beim Anzeigen und Exportieren dazu:</p>
@@ -284,12 +381,19 @@ cd edl-elch
 Source-Timecode = Record-Timecode + Offset der Kamera</pre>
 <p>Der globale Offset wirkt nur auf Schnitte des Mischers, nicht auf Start, Stopp und Marker.</p>
 
-<h2>6.5 Datensicherheit</h2>
+<h2>6.5 Datensicherheit und Absturz</h2>
 <ul>
-  <li>Jedes Ereignis wird sofort einzeln in eine SQLite-Datenbank geschrieben.</li>
+  <li>Jedes Ereignis wird sofort einzeln in eine SQLite-Datenbank geschrieben und auf die Platte gezwungen, bevor es weitergeht. Ein Absturz des Programms, des Rechners oder ein Stromausfall kostet deshalb höchstens das Ereignis, das in genau diesem Augenblick geschrieben wurde.</li>
+  <li>Während der Aufnahme merkt sich EDL-Elch jede Sekunde den aktuellen Timecode. Beim nächsten Start schließt das Programm die offene Aufnahme an dieser Stelle ab und zeigt einen Hinweis. Die Session steht danach mit dem Vermerk „nach Absturz gesichert“ in der Liste.</li>
+  <li>Nach einem Absturz einfach die Aufnahme wieder starten. Sie wird in derselben Session angehängt. Zwischen den beiden Abschnitten bleibt in der Sequenz die Lücke, in der das Programm nicht lief.</li>
   <li>Bei jedem Stopp wird die Datenbank in eine einzige Datei zurückgeschrieben. Davor liegen frische Ereignisse in der Begleitdatei <span class="mono">edlelch.sqlite-wal</span>. Wer die Datenbank während einer Aufnahme kopiert, muss diese Datei mitnehmen.</li>
-  <li>Während der Aufnahme merkt sich EDL-Elch jede Sekunde den aktuellen Timecode. Stürzt der Rechner ab oder fällt der Strom aus, schließt das Programm beim nächsten Start den offenen Clip an dieser Stelle ab.</li>
+  <li>Zusätzlich schreibt EDL-Elch bei jedem Stopp die Session als eigene Datei in den Ordner <span class="mono">sessions</span>. Diese Datei ist unabhängig von der Datenbank und lässt sich in jedem EDL-Elch laden.</li>
+  <li>Wird das Fenster während einer Aufnahme geschlossen oder das Programm beendet, schließt EDL-Elch die Aufnahme vorher ordentlich ab.</li>
 </ul>
+<figure><img src="bilder/hinweis-absturz.png" alt="Hinweis nach einem Absturz">
+<figcaption>Hinweis beim ersten Start nach einem Absturz während der Aufnahme.</figcaption></figure>
+<p class="state">Stand der Prüfung</p>
+<p>Geprüft mit der gebauten Mac-App: Das Programm wurde mitten in der Aufnahme hart beendet, unmittelbar nach einem Marker. Nach dem Neustart waren alle sechs Clips und der Marker vorhanden. Ein Stromausfall des Rechners selbst ist nicht geprüft.</p>
 
 <h1>7 Export</h1>
 <figure><img src="bilder/oberflaeche-export.png" alt="Reiter Export">
@@ -397,6 +501,7 @@ Source-Timecode = Record-Timecode + Offset der Kamera</pre>
 <pre>probelauf/probelauf.sh laufD udp auto --dauer 180 --aussetzer 3 --seed 1 --dve --mithoeren VB-Cable</pre>
 <p>Das Skript startet ein eigenes EDL-Elch auf Port 8770. Als Verbindung zwischen Simulator und Programm dient hier das virtuelle Audiokabel „VB-Cable“. Mit einem echten Kabel vom Ausgang zum Eingang einer Soundkarte genügt der Simulator allein:</p>
 <pre>.venv/bin/python -m edlelch.sim --audio-out "&lt;Ausgang&gt;" --dauer 120</pre>
+<p>Mit <code>--aufnahme 50</code> stellt der Simulator das Aufnahmeformat auf 50p und legt die Schnitte abwechselnd in das erste und das zweite Bild einer Timecode-Nummer. Verglichen wird dann auf das einzelne 50p-Bild.</p>
 <p>Der Schalter <code>--mithoeren</code> ist bei virtuellen Kabeln nötig. Deren Durchlaufzeit wandert und springt, gemessen bis 1,5 Bilder in 100 Sekunden. Der Simulator hört deshalb den Timecode am Ausgang des Kabels mit und richtet die Schnitte danach aus.</p>
 <h3>Ergebnisse</h3>
 <table>
@@ -404,6 +509,7 @@ Source-Timecode = Record-Timecode + Offset der Kamera</pre>
   <tr><td>A</td><td>25 fps, TSL V5.0 über UDP, 180 s, LTC-Ausfall 3 s</td><td>50 von 50 Schnitten und 11 von 11 Markern bildgenau</td></tr>
   <tr><td>B</td><td>29,97 Drop-Frame, TSL V3.1 über TCP, über einen Minutenwechsel</td><td>24 von 24 Schnitten und 3 von 3 Markern bildgenau</td></tr>
   <tr><td>C</td><td>25 fps fest, TSL V4.0 über UDP, Schnitt an zufälliger Stelle im Bild</td><td>25 von 26 bildgenau, einer im Folgebild</td></tr>
+  <tr><td>E</td><td>Aufnahmeformat 50p bei 25 fps LTC, TSL V5.0 über UDP, 100 s, DVE-Effekte. Schnitte abwechselnd im ersten und zweiten Bild einer Timecode-Nummer</td><td>26 von 26 Schnitten, 9 von 9 Markern und 2 von 2 DVE-Hinweisen auf das einzelne 50p-Bild genau</td></tr>
   <tr><td>D</td><td>wie A, zusätzlich Blenden und DVE-Effekte</td><td>58 von 58 Schnitten, 14 von 14 Markern, 4 Blenden mit exakter Dauer, 3 von 3 DVE-Hinweisen mit exaktem Beginn und exakter Dauer</td></tr>
 </table>
 <h3>Testmaterial im Repository</h3>
@@ -422,6 +528,15 @@ Source-Timecode = Record-Timecode + Offset der Kamera</pre>
   <tr><td>„Freilauf“ während der Produktion</td><td>Das LTC ist ausgefallen. Die Uhr läuft weiter, die Schnitte sind markiert. Kabel und Generator prüfen.</td></tr>
   <tr><td>Anzeige „Timecode-Sprünge“</td><td>Der anliegende Timecode ist gesprungen, etwa weil der Generator neu gestartet wurde. Die Schnitte danach tragen den neuen Timecode.</td></tr>
   <tr><td>Quelle TSL ist grün, aber keine Kachel wird rot</td><td>Es kommen keine Pakete an: Port, Zieladresse am Mischer, Firewall, UDP oder TCP. Unter <code>http://127.0.0.1:8765/api/source/log</code> steht, was zuletzt empfangen wurde.</td></tr>
+  <tr><td>Quelle GPIO bleibt rot: „Kein Arduino gefunden“</td><td>Der Arduino ist nicht angeschlossen oder wird nicht als solcher erkannt. Unter „Einrichtung“ den Anschluss fest wählen, „Neu suchen“ aktualisiert die Liste.</td></tr>
+  <tr><td>Quelle GPIO: „keine Daten vom Arduino“</td><td>Der Sketch <span class="mono">edlelch_gpio</span> ist nicht aufgespielt, oder ein anderes Programm hält den Anschluss offen, zum Beispiel der serielle Monitor der Arduino-Software.</td></tr>
+  <tr><td>Am Arduino sind alle Kacheln rot, solange nichts auf Sendung ist</td><td>Die Kontakte arbeiten umgekehrt: in Ruhe geschlossen, auf Sendung offen. „Kontakte arbeiten umgekehrt“ anhaken.</td></tr>
+  <tr><td>Eine Taste setzt keinen Marker</td><td>Das Fenster von EDL-Elch ist nicht im Vordergrund, die Aufnahme läuft nicht, oder der Cursor steht in einem Textfeld. Die gültige Taste steht auf der Marker-Schaltfläche.</td></tr>
+  <tr><td>Beim Start erscheint „nicht sauber beendet“</td><td>EDL-Elch wurde während einer Aufnahme abgebrochen. Die Daten sind vollständig, siehe Abschnitt 6.5. Mit „Verstanden“ verschwindet der Hinweis.</td></tr>
+  <tr><td>„Das Aufnahmeformat 50p passt nicht zum Timecode“</td><td>Unter „Einrichtung“ ist eine Bildrate gewählt, die nicht das Doppelte des anliegenden Timecodes ist. Bildrate ändern oder den Timecode-Generator umstellen, siehe Abschnitt 4.6.</td></tr>
+  <tr><td>Anderes Gerät: „Der Zugriff von anderen Geräten ist abgeschaltet“ oder keine Verbindung</td><td>Unter „Einstellungen“ die Web-App für andere Geräte einschalten und EDL-Elch neu starten. macOS muss eingehende Verbindungen für EDL-Elch erlauben.</td></tr>
+  <tr><td>Anmeldung: „Zu viele Fehlversuche“</td><td>Nach fünf falschen Passwörtern ist die Anmeldung für diesen Namen von diesem Gerät eine Minute gesperrt.</td></tr>
+  <tr><td>Stream Deck löst nichts mehr aus</td><td>Unter „Einstellungen“ ist die Steuerung über HTTP-Adressen abgeschaltet, oder das Stream Deck hängt an einem anderen Rechner. Die Adressen gelten nur am Rechner von EDL-Elch.</td></tr>
   <tr><td>Die falsche Kachel wird rot</td><td>„TSL-Adresse von Eingang 1“ passt nicht, oder die Spalte Eingang der Kameras.</td></tr>
   <tr><td>Bei TSL V3.1 werden Kameras rot, die in der Vorschau sind</td><td>„Programm-Tally bei V3.1“ steht auf dem falschen Bit.</td></tr>
   <tr><td>Alle Schnitte liegen gleichmäßig einige Bilder daneben</td><td>Globalen Offset einstellen, siehe Abschnitt 4.4. Über TCP außerdem das TSL-Protokoll fest einstellen.</td></tr>
@@ -436,8 +551,8 @@ Source-Timecode = Record-Timecode + Offset der Kamera</pre>
 <h2>11.1 Startoptionen</h2>
 <table class="keys">
   <tr><th>Option</th><th>Wirkung</th></tr>
-  <tr><td><code>--headless</code></td><td>Kein Fenster, nur die Web-Oberfläche.</td></tr>
-  <tr><td><code>--host 0.0.0.0</code></td><td>Oberfläche im Netzwerk erreichbar. Voreinstellung ist nur der eigene Rechner.</td></tr>
+  <tr><td><code>--headless</code></td><td>Kein Fenster, nur die Web-App.</td></tr>
+  <tr><td><code>--host 0.0.0.0</code></td><td>Auch aus dem Netzwerk erreichbar, dort nur nach Anmeldung. <code>--host 127.0.0.1</code> erzwingt: nur dieser Rechner. Ohne Angabe gilt der Schalter in den Einstellungen.</td></tr>
   <tr><td><code>--port 8765</code></td><td>Port der Oberfläche.</td></tr>
   <tr><td><code>--data-dir &lt;Ordner&gt;</code></td><td>Ablage von Datenbank und Exporten. Voreinstellung <span class="mono">~/Documents/EDL-Elch</span>.</td></tr>
   <tr><td><code>--no-audio</code></td><td>Soundkarte nicht öffnen, Rechnerzeit statt LTC. Zum Ausprobieren.</td></tr>
@@ -452,16 +567,28 @@ Source-Timecode = Record-Timecode + Offset der Kamera</pre>
   <tr><td><code>GET|POST /api/record/start</code>, <code>/stop</code>, <code>/toggle</code></td><td>Aufnahme steuern.</td></tr>
   <tr><td><code>GET|POST /api/marker/&lt;1-5&gt;</code></td><td>Marker setzen, optional <code>?note=</code>.</td></tr>
   <tr><td><code>GET|POST /api/cut/&lt;Eingang&gt;</code></td><td>Schnitt von Hand.</td></tr>
+  <tr><td><code>POST /api/sessions</code></td><td>Neue Session anlegen und öffnen, Name im Feld <span class="mono">name</span>.</td></tr>
+  <tr><td><code>POST /api/sessions/&lt;Nr&gt;/select</code></td><td>Session öffnen.</td></tr>
+  <tr><td><code>PUT /api/sessions/&lt;Nr&gt;</code>, <code>DELETE /api/sessions/&lt;Nr&gt;</code></td><td>Session umbenennen oder löschen. Vor dem Löschen geht eine Session-Datei in den Papierkorb.</td></tr>
+  <tr><td><code>GET /api/sessions/&lt;Nr&gt;/file</code></td><td>Session als Datei laden.</td></tr>
+  <tr><td><code>POST /api/sessions/import</code></td><td>Session aus einer Session-Datei anlegen, Inhalt im Feld <span class="mono">data</span>.</td></tr>
+  <tr><td><code>GET /api/serial-ports</code></td><td>Serielle Anschlüsse für den Arduino.</td></tr>
   <tr><td><code>GET /api/export/&lt;Format&gt;</code></td><td>Datei laden. Formate: <span class="mono">edl, fcp7xml, fcpxml, ale, avid_markers, resolve_markers, csv</span>.</td></tr>
   <tr><td><code>POST /api/export-all</code></td><td>Alle Formate in den Export-Ordner schreiben.</td></tr>
   <tr><td><code>GET /api/source/log</code></td><td>Was die Quelle zuletzt empfangen hat und woher jeder Programmwechsel kam.</td></tr>
 </table>
 
+<p>Während einer laufenden Aufnahme lehnt die Schnittstelle das Wechseln, Laden und Löschen der geöffneten Session ab.</p>
+<p>Rechte: Ein Redakteur darf <code>/api/state</code>, <code>/api/redaktion</code>, <code>/api/marker/&lt;1-5&gt;</code>, <code>/api/events/&lt;Nr&gt;/note</code> und <code>/api/marker-labels</code> aufrufen, alles andere nur ein Admin. Von anderen Geräten gehen ändernde Aufrufe nur per POST, PUT oder DELETE nach der Anmeldung. Die GET-Adressen für Aufnahme, Marker und Schnitt gelten nur am eigenen Rechner. Weitere Adressen: <code>/api/users</code> (Nutzer), <code>/api/network</code> (Schalter für den Zugriff), <code>/api/log</code> und <code>/api/log/download</code> (Protokoll).</p>
+
 <h2>11.3 Dateien und Ordner</h2>
 <table class="keys">
   <tr><th>Ort</th><th>Inhalt</th></tr>
-  <tr><td><span class="mono">~/Documents/EDL-Elch/edlelch.sqlite</span></td><td>Alle Sessions, Ereignisse und Einstellungen.</td></tr>
+  <tr><td><span class="mono">~/Documents/EDL-Elch/edlelch.sqlite</span></td><td>Alle Sessions, Ereignisse, Einstellungen und Nutzer (Passwörter nur als Hash).</td></tr>
   <tr><td><span class="mono">~/Documents/EDL-Elch/exports/&lt;Session&gt;/</span></td><td>Exportdateien.</td></tr>
+  <tr><td><span class="mono">~/Documents/EDL-Elch/sessions/</span></td><td>Session-Dateien, nach jedem Stopp neu geschrieben.</td></tr>
+  <tr><td><span class="mono">~/Documents/EDL-Elch/logs/</span></td><td>Protokoll, siehe Kapitel 13.</td></tr>
+  <tr><td><span class="mono">~/Documents/EDL-Elch/Papierkorb/</span></td><td>Session-Dateien gelöschter Sessions. EDL-Elch räumt diesen Ordner nicht auf.</td></tr>
   <tr><td><span class="mono">~/Library/Logs/EDL-Elch.log</span></td><td>Meldungen der Mac-App.</td></tr>
 </table>
 <h3>Aufbau des Quelltexts</h3>
@@ -470,26 +597,107 @@ Source-Timecode = Record-Timecode + Offset der Kamera</pre>
   <tr><td><span class="mono">edlelch/ltc/decoder.py</span></td><td>LTC-Decoder, reines Python mit numpy</td></tr>
   <tr><td><span class="mono">edlelch/ltc/audio.py</span></td><td>Soundkarte lesen, Bildrate messen</td></tr>
   <tr><td><span class="mono">edlelch/clock.py</span></td><td>Master-Clock, Freilauf, Sprungerkennung</td></tr>
-  <tr><td><span class="mono">edlelch/sources.py</span></td><td>TSL (Bibliothek tallytapir), ATEM (Bibliothek bmdwire), Simulator, manuell</td></tr>
-  <tr><td><span class="mono">edlelch/engine.py</span></td><td>Zustand, Aufnahme, Wiederanlauf</td></tr>
+  <tr><td><span class="mono">edlelch/sources.py</span></td><td>TSL (Bibliothek tallytapir), Arduino (Bibliothek pyserial), ATEM (Bibliothek bmdwire), Simulator, manuell</td></tr>
+  <tr><td><span class="mono">edlelch/engine.py</span></td><td>Zustand, Aufnahme, Sessions, Wiederanlauf</td></tr>
   <tr><td><span class="mono">edlelch/store.py</span></td><td>Datenbank</td></tr>
   <tr><td><span class="mono">edlelch/timeline.py</span></td><td>Schnittfolge bilden, Offsets und Blenden einrechnen</td></tr>
   <tr><td><span class="mono">edlelch/export.py</span></td><td>Alle Exportformate</td></tr>
-  <tr><td><span class="mono">edlelch/server.py</span>, <span class="mono">edlelch/web/</span></td><td>Schnittstelle und Oberfläche</td></tr>
+  <tr><td><span class="mono">edlelch/server.py</span>, <span class="mono">edlelch/web/</span></td><td>Web-App mit Flask: Schnittstelle, Anmeldung, Rechte, Admin-Ansicht, Redaktionsansicht</td></tr>
+  <tr><td><span class="mono">edlelch/auth.py</span></td><td>Rollen, Passwort-Hashes, Bremse gegen das Durchprobieren von Passwörtern</td></tr>
+  <tr><td><span class="mono">edlelch/log.py</span></td><td>Protokoll</td></tr>
+  <tr><td><span class="mono">arduino/edlelch_gpio/</span></td><td>Sketch für den Arduino</td></tr>
   <tr><td><span class="mono">edlelch/sim.py</span></td><td>Simulator für den Probelauf</td></tr>
   <tr><td><span class="mono">tests/</span></td><td>Automatische Tests, Aufruf <code>.venv/bin/python -m pytest</code></td></tr>
 </table>
 
 <h2>11.4 Grenzen und Prüfstand</h2>
 <ul>
-  <li>Mit echter Hardware noch nicht erprobt: Focusrite, TSL von einem echten Mischer, ATEM. Alle Prüfungen liefen mit simuliertem LTC und simuliertem Mischer.</li>
+  <li>Mit echter Hardware noch nicht erprobt: Focusrite, TSL von einem echten Mischer, ATEM, Arduino. Alle Prüfungen liefen mit simuliertem LTC, simuliertem Mischer und simuliertem seriellen Anschluss.</li>
   <li>Die Latenz von Soundkarte und Netzwerk ist nicht gemessen. Dafür ist der globale Offset da.</li>
   <li>Im Schnittprogramm geprüft ist nur der Import der FCP-7-XML in Premiere Pro 2027.</li>
-  <li>Blenden und DVE erkennt nur die TSL-Quelle.</li>
+  <li>Blenden und DVE erkennen nur die Quellen TSL und GPIO.</li>
+  <li>Die Tasten für Marker und Aufnahme wirken nur, solange das Fenster von EDL-Elch im Vordergrund ist.</li>
+  <li>Aufnahmeformate mit doppelter Bildrate sind nur im Probelauf geprüft, nicht mit echten 50p-Aufnahmen und nicht im Schnittprogramm.</li>
+  <li>Die Web-App überträgt unverschlüsselt (HTTP). Sie gehört in das eigene Produktionsnetz, nicht ins Internet.</li>
+  <li>Anmeldung und Rollen sind mit automatischen Tests und im Browser am selben Rechner geprüft. Der Zugriff von einem zweiten Gerät über das Netzwerk ist noch nicht ausprobiert.</li>
   <li>DVE-Effekte, Wischblenden und Keys lassen sich nicht abbilden. Ein DVE erscheint als Hinweis-Marker.</li>
   <li>Die Mac-App läuft nur auf Macs mit Apple-Chip und ist nicht bei Apple signiert.</li>
-  <li>Noch nicht gebaut: Tally über Schaltkontakte (GPIO, Arduino), systemweite Tastenkürzel, Multicam-Clip in der XML, AAF.</li>
+  <li>Noch nicht gebaut: Tally direkt an den GPIO-Pins eines Raspberry Pi (ohne Arduino), systemweite Tastenkürzel, Multicam-Clip in der XML, AAF.</li>
 </ul>
+
+<h1>12 Web-App, Nutzer und Rollen</h1>
+<p>Die Oberfläche von EDL-Elch ist eine Web-App. Das Fenster der Mac-App zeigt sie, und jeder Browser im Netzwerk kann sie öffnen, wenn der Zugriff eingeschaltet ist. Von anderen Geräten geht nichts ohne Anmeldung.</p>
+<h2>12.1 Die beiden Rollen</h2>
+<table>
+  <tr><th style="width:22%">Rolle</th><th>Darf</th><th style="width:30%">Arbeitet in</th></tr>
+  <tr><td>Redakteur</td><td>Marker setzen, die fünf Markertypen benennen, Notizen an Marker schreiben. Sonst nichts: keine Aufnahme, keine Einrichtung, keine Sessions, kein Export, keine Marker löschen.</td><td>Redaktionsansicht, <span class="mono">/redaktion</span></td></tr>
+  <tr><td>Admin</td><td>Alles: Aufnahme, Einrichtung, Sessions, Export, Nutzer, Zugriff, Protokoll.</td><td>Admin-Ansicht, <span class="mono">/</span>, und auf Wunsch die Redaktionsansicht</td></tr>
+</table>
+<p>Am Rechner, auf dem EDL-Elch läuft, gilt ohne Anmeldung die Rolle Admin. So arbeiten das Fenster der App und ein Stream Deck ohne Passwort. Wer sich dort anmeldet, bekommt die Rolle seines Kontos, zum Beispiel um die Redaktionsansicht auszuprobieren.</p>
+<h2>12.2 Nutzer und Passwörter</h2>
+<ol class="steps">
+  <li>Reiter <b>Einstellungen</b> öffnen.</li>
+  <li>Unter „Neuer Nutzer“ Name, Rolle und Passwort zweimal eintragen, <b>Nutzer anlegen</b>. Das Passwort braucht mindestens 8 Zeichen.</li>
+  <li>Die Rolle lässt sich in der Liste jederzeit ändern. <b>Passwort neu setzen</b> vergibt ein neues Passwort, <b>Löschen</b> entfernt den Nutzer. Seine Marker und Notizen bleiben.</li>
+</ol>
+<p>Passwörter werden nie im Klartext gespeichert, sondern als Hash (PBKDF2-SHA256 mit 600 000 Runden und eigenem Salz je Passwort). Niemand kann ein Passwort auslesen, auch ein Admin nicht. Ein vergessenes Passwort wird neu gesetzt. Nach jedem Passwortwechsel endet die Anmeldung dieses Nutzers auf allen anderen Geräten. Jeder Nutzer kann sein Passwort in der Redaktionsansicht selbst ändern.</p>
+<figure class="tall"><img src="bilder/einstellungen.png" alt="Reiter Einstellungen">
+<figcaption>Reiter „Einstellungen“: Nutzer, Zugriff, Protokoll und die Angaben zum Programm.</figcaption></figure>
+<h2>12.3 Zugriff ein- und ausschalten</h2>
+<table>
+  <tr><th style="width:34%">Schalter</th><th>Wirkung</th></tr>
+  <tr><td>Web-App für andere Geräte im Netzwerk</td><td>Aus (Voreinstellung): EDL-Elch ist nur am eigenen Rechner erreichbar, Anfragen von anderen Geräten werden abgewiesen. Ein: Andere Geräte erreichen die Anmeldeseite unter der angezeigten Adresse. Das Einschalten wirkt nach einem Neustart von EDL-Elch, das Abschalten sofort.</td></tr>
+  <tr><td>Steuerung über HTTP-Adressen an diesem Rechner</td><td>Ein (Voreinstellung): Die Adressen aus Abschnitt 5.3 lösen Marker, Start/Stopp und Schnitte aus, für Stream Deck und andere Steuerungen. Aus: Diese Adressen lösen nichts mehr aus. Die Oberfläche und die Tasten arbeiten weiter. Wirkt sofort.</td></tr>
+</table>
+<h2>12.4 Redaktionsansicht</h2>
+<figure class="small"><img src="bilder/login.png" alt="Anmeldung">
+<figcaption>Anmeldung von einem anderen Gerät.</figcaption></figure>
+<p>Ein Redakteur öffnet im Browser die Adresse aus den Einstellungen, zum Beispiel <span class="mono">http://192.168.10.21:8765/</span>, und meldet sich an. Er landet in der Redaktionsansicht. Sie passt sich an Tablet und Telefon an.</p>
+<figure><img src="bilder/redaktion.png" alt="Redaktionsansicht">
+<figcaption>Redaktionsansicht während einer Aufnahme.</figcaption></figure>
+<ul>
+  <li><b>Marker setzen:</b> Schaltfläche antippen oder die Taste drücken, die darauf steht. Das geht, solange die Aufnahme läuft. Der Timecode wird im Augenblick des Antippens genommen.</li>
+  <li><b>Notiz schreiben:</b> Nach dem Setzen steht der Cursor im Notizfeld des neuen Markers. Die Notiz wird beim Verlassen des Felds oder mit der Eingabetaste gespeichert, das Feld leuchtet kurz grün. Notizen lassen sich jederzeit nachtragen, auch nach der Aufnahme. Kommen währenddessen neue Marker dazu, bleibt die angefangene Notiz erhalten.</li>
+  <li><b>Marker benennen:</b> Bezeichnung und Farbe der fünf Markertypen ändern. Sie gelten für die geöffnete Session und stehen so im Export.</li>
+  <li><b>Eigenes Passwort ändern</b> und <b>Abmelden.</b></li>
+</ul>
+<h2>12.5 Sicherheit</h2>
+<ul>
+  <li>Die Verbindung ist nicht verschlüsselt (HTTP). Passwörter gehen bei der Anmeldung im Klartext über das Netz. Deshalb nur im eigenen Produktionsnetz verwenden, nicht über das Internet und nicht in fremden WLANs.</li>
+  <li>Nach fünf falschen Passwörtern ist die Anmeldung für diesen Namen von diesem Gerät eine Minute gesperrt.</li>
+  <li>Eine Anmeldung gilt sieben Tage oder bis zum Abmelden.</li>
+  <li>Ändernde Anfragen, die eine fremde Webseite im Browser auslöst, weist EDL-Elch ab.</li>
+  <li>Wer am Rechner selbst sitzt, ist Admin. Der Rechner gehört deshalb in die Regie, nicht an einen öffentlichen Platz.</li>
+</ul>
+<p class="state">Stand der Prüfung</p>
+<p>Anmeldung, Rollen und Rechte sind mit automatischen Tests für jede Adresse der Schnittstelle geprüft und im Browser am selben Rechner durchgespielt. Der Zugriff von einem zweiten Gerät über das Netzwerk ist noch nicht ausprobiert.</p>
+
+<h1>13 Protokoll</h1>
+<p>EDL-Elch schreibt laufend mit, was geschieht. Das Protokoll liegt im Datenordner unter <span class="mono">logs/edlelch.log</span>. Im Reiter „Einstellungen“ zeigt der Abschnitt „Protokoll“ die letzten Zeilen. <b>Protokoll herunterladen (ZIP)</b> lädt alle Protokolldateien samt einer kurzen Beschreibung des Rechners, zum Weitergeben bei der Fehlersuche.</p>
+<table>
+  <tr><th style="width:30%">Bereich</th><th>Was im Protokoll steht</th></tr>
+  <tr><td>Programm</td><td>Start mit Version und Datenordner, Ende, Wiederanlauf nach einem Absturz, unerwartete Fehler mit Herkunft.</td></tr>
+  <tr><td>Timecode</td><td>LTC verriegelt, Freilauf, Rechnerzeit, erkannte Bildrate, Sprünge, Fehler am Audio-Eingang.</td></tr>
+  <tr><td>Quelle</td><td>Verbunden oder getrennt, jede Tally-Meldung (welcher Eingang rot oder aus), jeder Programmwechsel mit Timecode, Lage im Bild und Herkunft.</td></tr>
+  <tr><td>Aufnahme</td><td>Start und Stopp mit Timecode, Blenden, DVE, Marker mit Typ und Timecode.</td></tr>
+  <tr><td>Sessions und Einrichtung</td><td>Anlegen, Öffnen, Umbenennen, Laden, Löschen, gespeicherte Einrichtung mit Offsets und Aufnahmeformat, Exporte.</td></tr>
+  <tr><td>Zugriff</td><td>Anmeldungen mit Name und Adresse des Geräts, fehlgeschlagene und gesperrte Anmeldungen, Abmeldungen, angelegte und geänderte Nutzer, Aufrufe der HTTP-Adressen, abgewiesene Anfragen.</td></tr>
+</table>
+<p>Nicht im Protokoll stehen Passwörter und der Text von Notizen. Eine Protokolldatei wird höchstens 2 MB groß, dann beginnt eine neue. Fünf ältere bleiben liegen, mehr als etwa 12 MB werden es nicht.</p>
+<pre>2026-11-12 12:37:32.933 INFO    Aufnahme gestartet bei 12:37:32:23 (25 fps, locked), Session „Abendshow“, Programm auf Eingang 1
+2026-11-12 12:37:33.450 INFO    Quelle TSL: Eingang 3 rot  (192.168.10.5 v5.0 Adresse 2 „CAM 3“)
+2026-11-12 12:37:33.471 INFO    Programm: Eingang 3 bei 12:37:33:11 +0.25 (locked)
+2026-11-12 12:37:34.831 INFO    Marker 1 „Sehr gut“ bei 12:37:34:20 +0.79 (Nr. 30)
+2026-11-12 12:41:02.118 WARNING Anmeldung fehlgeschlagen: „Redaktion“ von 192.168.10.44</pre>
+
+<h1>14 Hersteller und Lizenz</h1>
+<table>
+  <tr><th style="width:26%">Angabe</th><th>Inhalt</th></tr>
+  <tr><td>Hersteller</td><td>MCS TEAM GmbH</td></tr>
+  <tr><td>Lizenz</td><td>Proprietäre Software. © 2026 MCS TEAM GmbH. Alle Rechte vorbehalten. Nutzung, Vervielfältigung, Veränderung und Weitergabe sind nur mit schriftlicher Zustimmung des Herstellers erlaubt. Der vollständige Text steht in der Datei <span class="mono">LICENSE</span>.</td></tr>
+  <tr><td>Software Dritter</td><td>Flask, Werkzeug, Jinja (BSD), Waitress (ZPL 2.1), NumPy (BSD), sounddevice und PortAudio (MIT), pywebview (BSD), pyserial (BSD), tallytapir (MIT), bmdwire (LGPL 3.0). Diese Bibliotheken stehen unter ihren eigenen Lizenzen.</td></tr>
+</table>
+<p>Dieselben Angaben stehen im Programm unter „Einstellungen“, Abschnitt „Über EDL-Elch“.</p>
 
 </body>
 </html>

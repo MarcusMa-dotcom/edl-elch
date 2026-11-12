@@ -24,6 +24,7 @@ class Reading:
     frames: int
     rate: Rate
     state: str
+    frac: float = 0.0     # Lage innerhalb des Timecode-Bildes, 0 bis unter 1
 
     @property
     def text(self) -> str:
@@ -104,17 +105,17 @@ class MasterClock:
             if self._ever_locked and self._rate is not None:
                 rate = self._rate
                 f = self._anchor_f + (t - self._anchor_t) * rate.fps
-                frames = int(math.floor(f + 1e-6)) % rate.day_frames
+                whole = math.floor(f + 1e-6)
+                frames = int(whole) % rate.day_frames
                 fresh = (now - self._last_obs) < self.LOCK_TIMEOUT
                 state = LOCKED if fresh and self._good >= 2 and self._bad == 0 else FREEWHEEL
-                return Reading(frames, rate, state)
+                return Reading(frames, rate, state, min(0.999999, max(0.0, f - whole)))
             rate = self.fallback_rate
         wall = time.time() - (now - t)
         lt = time.localtime(wall)
         secs = lt.tm_hour * 3600 + lt.tm_min * 60 + lt.tm_sec + (wall % 1.0)
         # Tageszeit wird mit der Nennrate gezählt (bei 29,97/23,976 läuft sie dadurch
         # minimal anders als ein echter Timecode, das ist nur der Notbehelf ohne LTC).
-        frames = int(secs * rate.base)
-        if rate.drop:
-            frames = int(secs * rate.fps)
-        return Reading(frames % rate.day_frames, rate, SYSTEM)
+        pos = secs * (rate.fps if rate.drop else rate.base)
+        frames = int(pos)
+        return Reading(frames % rate.day_frames, rate, SYSTEM, pos - frames)

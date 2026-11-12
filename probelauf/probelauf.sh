@@ -43,14 +43,15 @@ p = json.load(open(sys.argv[1])); r = p["ergebnis"]
 from edlelch.timecode import RATES, tc_to_frames
 rate = RATES[p["rate"]]; start = tc_to_frames(p["start"], rate)
 d = get("/api/detail"); st = get("/api/state"); log = get("/api/source/log")
+k = d.get("format", {}).get("factor", 1)          # Bilder der Aufnahme je Timecode-Nummer
 print({k: v for k, v in r.items() if k != "session"})
 print("LTC:", {k: st["ltc"][k] for k in ("rate", "dropped", "jumps")}, "| Uhrzustände der Clips:", sorted({c["clock"] for c in d["clips"]}))
 cuts = [e for e in p["plan"] if e["kind"] == "cut"]
 print("Hinweise:", [(m["tc"], m["label"], m["duration"]) for m in d["markers"] if m["type"] < 0])
 unmatched = []
 for c in d["clips"][1:]:
-    best = min(cuts, key=lambda e: abs(start + e["n"] - c["rec_in"]))
-    if best["input"] != c["input"] or abs(c["rec_in"] - start - best["n"]) > 3:
+    best = min(cuts, key=lambda e: abs(start + e["n"] - c["rec_in"] // k))
+    if best["input"] != c["input"] or abs(c["rec_in"] // k - start - best["n"]) > 3:
         unmatched.append((c["rec_in_tc"], c["input"], c["clock"]))
 print("Schnitte ohne Gegenstück im Plan:", unmatched)
 if unmatched:

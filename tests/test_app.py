@@ -348,42 +348,40 @@ def test_sim_plan_is_repeatable_and_ordered():
 
 
 def test_web_api(tmp_path):
-    from fastapi.testclient import TestClient
     from edlelch.server import create_app
     engine = Engine(tmp_path, audio=False)
-    client = TestClient(create_app(engine))
-    assert "EDL-Elch" in client.get("/").text
+    client = create_app(engine).test_client()          # vom eigenen Rechner: Admin ohne Anmeldung
+    assert "EDL-Elch" in client.get("/").get_data(as_text=True)
     assert client.get("/api/marker/1").status_code == 409          # Aufnahme läuft nicht
-    assert client.get("/api/cut/1").json() == {"program": 1}
-    assert client.get("/api/record/toggle").json() == {"recording": True}
+    assert client.get("/api/cut/1").json == {"program": 1}
+    assert client.get("/api/record/toggle").json == {"recording": True}
     time.sleep(0.15)
     client.post("/api/cut/4")
     assert client.get("/api/marker/2?note=Applaus").status_code == 200
     assert client.get("/api/marker/9").status_code == 404
     assert client.put("/api/settings", json={"rate": "25"}).status_code == 409
     time.sleep(0.15)
-    with client.websocket_connect("/ws") as ws:
-        s = ws.receive_json()
-        assert s["recording"] and s["program"] == 4 and s["clock"] == "system"
-    assert client.post("/api/record/stop").json() == {"recording": False}
-    d = client.get("/api/detail").json()
+    s = client.get("/api/state").json
+    assert s["recording"] and s["program"] == 4 and s["clock"] == "system"
+    assert client.post("/api/record/stop").json == {"recording": False}
+    d = client.get("/api/detail").json
     assert [c["input"] for c in d["clips"]] == [1, 4] and d["markers"][0]["note"] == "Applaus"
     cfg = d["config"]
     cfg["cameras"][3]["offset"] = 2
     cfg["cameras"][3]["reel"] = "ISO 4"
     assert client.put("/api/config", json={"name": "Probe", "config": cfg}).status_code == 200
     r = client.get("/api/export/edl")
-    assert "Probe.edl" in r.headers["content-disposition"]
-    assert "TITLE: Probe" in r.text and "ISO_4" in r.text and "* EDL-ELCH OFFSET: +2 FRAMES" in r.text
+    assert "Probe.edl" in r.headers["Content-Disposition"]
+    assert "TITLE: Probe" in r.get_data(as_text=True) and "ISO_4" in r.get_data(as_text=True) and "* EDL-ELCH OFFSET: +2 FRAMES" in r.get_data(as_text=True)
     for fmt in ("fcp7xml", "fcpxml", "ale", "avid_markers", "resolve_markers", "csv"):
         assert client.get(f"/api/export/{fmt}").status_code == 200
     assert client.get("/api/export/nope").status_code == 404
-    log = client.get("/api/source/log").json()
-    assert [e["input"] for e in log["program"]] == [1, 4] and log["program"][0]["origin"].startswith("HTTP von")
+    log = client.get("/api/source/log").json
+    assert [e["input"] for e in log["program"]] == [1, 4] and log["program"][0]["origin"].startswith("von Hand")
     mid = d["markers"][0]["event_id"]
     assert client.delete(f"/api/events/{mid}").status_code == 200
-    assert client.get("/api/detail").json()["markers"] == []
-    new = client.post("/api/sessions", json={"name": "Zweite"}).json()["id"]
-    d2 = client.get("/api/detail").json()
+    assert client.get("/api/detail").json["markers"] == []
+    new = client.post("/api/sessions", json={"name": "Zweite"}).json["id"]
+    d2 = client.get("/api/detail").json
     assert d2["session"]["id"] == new and d2["clips"] == [] and d2["config"]["cameras"][3]["offset"] == 2
     engine.shutdown()
