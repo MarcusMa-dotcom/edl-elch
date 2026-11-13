@@ -14,14 +14,21 @@ import time
 from dataclasses import dataclass
 from pathlib import Path
 
+MAX_CAMERAS = 99
+PROGRAM_INPUT = 0     # Nummer des Programm-Feeds (Rückfall, wenn keine Kamera auf Sendung ist)
+
 DEFAULT_CONFIG = {
     "global_offset": 0,     # Frames, wirkt auf alle Schnitte (Laufzeit Mischer -> Logger)
     "mix_min_frames": 2,    # zwei Kameras kürzer rot als das: harter Schnitt
     "mix_max_seconds": 10,  # länger als das: keine Blende, sondern Hinweis-Marker (0 = keine Grenze)
+    # input: Nummer der Kamera (1 bis 99). tally: Nummer, unter der die Quelle diese Kamera meldet
+    # (TSL-Adresse ab der ersten Adresse gezählt, Eingang am ATEM, Kontakt am Arduino).
     "cameras": [
-        {"input": i, "name": f"Kamera {i}", "reel": f"CAM{i}", "clip": "", "offset": 0}
+        {"input": i, "tally": i, "name": f"Kamera {i}", "reel": f"CAM{i}", "clip": "", "offset": 0}
         for i in range(1, 9)
     ],
+    # Rückfall auf das Programm: Ist keine Kamera auf Sendung, wird auf die Programm-Aufzeichnung geschnitten.
+    "program": {"enabled": False, "name": "Programm", "reel": "PGM", "clip": "", "offset": 0},
     # key: Tastenkürzel als "Ctrl+Alt+Shift+Meta+<KeyboardEvent.code>", leer = keins.
     # key_label: dieselbe Taste so, wie sie beim Lernen auf der Tastatur hieß (nur zur Anzeige).
     "markers": [
@@ -79,6 +86,8 @@ class Event:
 
 def normalize_config(config: dict) -> dict:
     """Ältere Sessions kennen noch keine Tastenkürzel: Marker n bekommt dann die Taste n."""
+    for cam in config.get("cameras", []):
+        cam.setdefault("tally", cam.get("input", 0))      # ältere Sessions: Tally-Nummer = Kameranummer
     for i, m in enumerate(config.get("markers", [])):
         if "key" not in m:
             m["key"], m["key_label"] = (f"Digit{i + 1}", str(i + 1)) if i < 9 else ("", "")

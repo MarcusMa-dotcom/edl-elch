@@ -13,6 +13,7 @@ from collections import deque
 from typing import Callable
 
 from .log import log
+from .store import PROGRAM_INPUT
 
 Emit = Callable[[int, float], None]
 # signal(art, zeitpunkt, eingang, notiz): "mixend" Ende einer Blende, "dve"/"dveend" DVE-Effekt
@@ -31,6 +32,22 @@ class Source:
         self.info = ""
         self._stop = threading.Event()
         self.trace: deque = deque(maxlen=500)   # was zuletzt empfangen wurde, zur Fehlersuche
+        # Von der Engine gesetzt: Tally-Nummer -> Kamera (None = jede Nummer ist ihre eigene Kamera)
+        # und ob ohne Kamera auf Sendung auf den Programm-Feed zurückgefallen wird.
+        self.cameras: Callable[[], dict[int, int] | None] = lambda: None
+        self.fallback: Callable[[], bool] = lambda: False
+        self._unknown: set[int] = set()
+
+    def camera(self, tally_id: int) -> int | None:
+        """Kamera zu einer Tally-Nummer der Quelle. None: gehört zu keiner eingerichteten Kamera."""
+        table = self.cameras()
+        if table is None:
+            return tally_id
+        cam = table.get(tally_id)
+        if cam is None and tally_id not in self._unknown:
+            self._unknown.add(tally_id)
+            self.note(f"Tally-Nummer {tally_id} gehört zu keiner eingerichteten Kamera und wird nicht gewertet")
+        return cam
 
     def note(self, text: str) -> None:
         self.trace.append({"wall": time.time(), "text": text})
@@ -79,6 +96,15 @@ class AtemSource(Source):
     def start(self) -> None:
         threading.Thread(target=self._run, name="atem-source", daemon=True).start()
 
+    def program_source(self, source_id: int, t: float) -> None:
+        """Der Program-Bus zeigt jetzt den Eingang source_id des Mischers."""
+        cam = self.camera(source_id)
+        self.note(f"Program-Bus auf Eingang {source_id}" + ("" if cam is not None else " (keine Kamera)"))
+        if cam is not None:
+            self.emit(cam, t)
+        elif self.fallback():
+            self.emit(PROGRAM_INPUT, t)       # keine Kamera auf Sendung: Programm-Feed
+
     def _run(self) -> None:
         ip = (self.cfg.get("atem_ip") or "").strip()
         me = int(self.cfg.get("atem_me", 0) or 0)
@@ -100,10 +126,10 @@ class AtemSource(Source):
                 def on_program(field, _me=me):
                     t = time.monotonic()      # zuerst die Zeit, dann alles andere
                     if int(field.index) == _me:
-                        self.emit(int(field.source), t)
+                        self.program_source(int(field.source), t)
 
                 proto.on(f"change:program-bus-input:{me}", on_program)
-                self.emit(int(atem.get_program_source(me)), time.monotonic())
+                self.program_source(int(atem.get_program_source(me)), time.monotonic())
                 self.connected = True
                 self.info = f"{atem.product_name} ({ip}), M/E {me + 1}"
                 while not self._stop.wait(0.5):
@@ -130,6 +156,11 @@ class TallySource(Source):
       zwei rot           weiche Blende: Schnitt auf die neue Kamera, beim Erlöschen
                          der alten meldet die Quelle das Ende der Blende
       mehr als zwei rot  DVE-Effekt, nicht abbildbar: kein Schnitt, nur ein Hinweis
+      keine rot          der letzte Stand bleibt stehen. Mit eingeschaltetem Rückfall: Schnitt
+                         auf den Programm-Feed, sobald eine Zehntelsekunde lang keine Kamera rot war
+
+    Gewertet werden nur Tally-Nummern, die zu einer eingerichteten Kamera gehören. Anzeigen für
+    Programm, Vorschau oder andere Quellen des Mischers stören die Auswertung so nicht.
 
     Ein Mischer meldet einen Wechsel als mehrere Anzeigen kurz nacheinander. Deshalb
     wird der Zeitpunkt der ersten Änderung gestempelt und der neue Stand erst nach
@@ -147,8 +178,13 @@ class TallySource(Source):
         self._dve = False
         self._burst_t: float | None = None
         self.window: float | None = 0.02      # Sammelzeit in Sekunden, None = nur von Hand (Tests)
+        self._idle_t: float | None = None     # seit wann keine Kamera rot ist (Rückfall auf Programm)
+        self.fallback_delay: float | None = 0.1   # so lange ohne Rotlicht, bis das Programm gilt; None = sofort
 
-    def set_tally(self, input_id: int, on: bool, t: float, origin: str = "") -> None:
+    def set_tally(self, tally_id: int, on: bool, t: float, origin: str = "") -> None:
+        input_id = self.camera(tally_id)
+        if input_id is None:
+            return
         with self._lock:
             if self._on.get(input_id, False) == on:
                 return
@@ -176,12 +212,16 @@ class TallySource(Source):
             if new == old:
                 return
             count = len(new)
+            if count:
+                self._idle_t = None         # wieder eine Kamera rot: kein Rückfall
             if self._dve:
                 if count <= 1:              # DVE vorbei
                     self._dve = False
                     self.signal("dveend", t)
                     if count == 1:
                         self._switch(next(iter(new)), t)
+                    else:
+                        self._none_red(t)
                 return
             if count >= 3:
                 self._dve = True
@@ -204,7 +244,29 @@ class TallySource(Source):
                 else:
                     self._switch(only, t)           # harter Schnitt oder abgebrochene Blende
                 self._mix = None
-            # count == 0: nichts auf Sendung gemeldet, letzter Stand bleibt stehen
+            else:
+                self._none_red(t)
+
+    def _none_red(self, t: float) -> None:
+        """Keine Kamera ist rot (Aufruf mit gehaltener Sperre). Ohne Rückfall bleibt der letzte Stand stehen."""
+        self._mix = None
+        if not self.fallback() or self._current == PROGRAM_INPUT:
+            return
+        if self.fallback_delay is None:
+            self._switch(PROGRAM_INPUT, t)
+            return
+        # Erst werten, wenn es dabei bleibt: Meldet der Mischer bei einem harten Schnitt die alte Kamera
+        # aus und die neue etwas später an, entstünde sonst ein kurzer Clip auf dem Programm.
+        self._idle_t = t
+        timer = threading.Timer(self.fallback_delay, self._idle_check, args=(t,))
+        timer.daemon = True
+        timer.start()
+
+    def _idle_check(self, t: float) -> None:
+        with self._lock:
+            if self._idle_t == t and not self._stable and not any(self._on.values()):
+                self._idle_t = None
+                self._switch(PROGRAM_INPUT, t)      # gestempelt, als die letzte Kamera erlosch
 
     def _switch(self, input_id: int, t: float) -> None:
         if input_id != self._current:
@@ -421,15 +483,22 @@ class GpioSource(TallySource):
 
 
 def make_source(settings: dict, emit: Emit, inputs: Callable[[], list[int]],
-                signal: Signal | None = None) -> Source:
+                signal: Signal | None = None, cameras: Callable[[], dict[int, int] | None] | None = None,
+                fallback: Callable[[], bool] | None = None) -> Source:
     cfg = settings.get("source", {})
     kind = cfg.get("type", "manual")
     if kind == "atem":
-        return AtemSource(cfg, emit, signal)
-    if kind == "tsl":
-        return TslSource(cfg, emit, signal)
-    if kind == "gpio":
-        return GpioSource(cfg, emit, signal)
-    if kind == "sim":
-        return SimulatorSource(cfg, emit, inputs, signal)
-    return Source(cfg, emit, signal)
+        source: Source = AtemSource(cfg, emit, signal)
+    elif kind == "tsl":
+        source = TslSource(cfg, emit, signal)
+    elif kind == "gpio":
+        source = GpioSource(cfg, emit, signal)
+    elif kind == "sim":
+        source = SimulatorSource(cfg, emit, inputs, signal)
+    else:
+        source = Source(cfg, emit, signal)
+    if cameras is not None:
+        source.cameras = cameras
+    if fallback is not None:
+        source.fallback = fallback
+    return source

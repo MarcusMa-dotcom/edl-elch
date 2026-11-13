@@ -52,6 +52,15 @@ h2 { font-size: 12px; font-weight: 600; text-transform: uppercase; letter-spacin
 .cam b { display: block; font-size: 16px; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
 .cam span { display: block; font-size: 12px; color: var(--muted); font-family: var(--mono); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
 .cam.air span { color: #ffd9d5; }
+.cam.pgm { border-style: dashed; }
+/* Viele Kameras: Kacheln schrittweise kleiner */
+.cams.m { grid-template-columns: repeat(auto-fill, minmax(150px, 1fr)); gap: 6px; }
+.cams.m .cam { padding: 7px 9px; } .cams.m .cam b { font-size: 14px; }
+.cams.s { grid-template-columns: repeat(auto-fill, minmax(104px, 1fr)); gap: 5px; }
+.cams.s .cam { padding: 5px 7px; } .cams.s .cam b { font-size: 13px; } .cams.s .cam span { font-size: 11px; } .cams.s .cam span.off { display: none; }
+.cams.xs { grid-template-columns: repeat(auto-fill, minmax(58px, 1fr)); gap: 4px; }
+.cams.xs .cam { padding: 5px 4px; text-align: center; } .cams.xs .cam b { font-size: 13px; font-family: var(--mono); } .cams.xs .cam span { display: none; }
+.exp a.off { opacity: .35; cursor: not-allowed; }
 .marks { display: grid; grid-template-columns: repeat(5, minmax(0, 1fr)); gap: 8px; }
 .mark { background: var(--panel2); border: 1px solid var(--line); border-left: 5px solid var(--blue); border-radius: 4px;
   padding: 10px 12px; text-align: left; cursor: pointer; overflow: hidden; }
@@ -271,11 +280,25 @@ code { font-family: var(--mono); background: #121416; padding: 1px 5px; border-r
     <p class="hint">LTC zählt höchstens 30 Bilder pro Sekunde. Nehmen die Kameras mit 50 oder 60 Bildern auf, gilt jede Timecode-Nummer für zwei Bilder.
       Mit der passenden Bildrate hier rechnet EDL-Elch jeden Schnitt auf das einzelne Bild der Aufnahme um. Offsets, Blendengrenze und Dauern zählen dann in Bildern der Aufnahme.
       Die Wahl lässt sich auch nach der Aufnahme noch ändern.</p>
+    <div class="row" style="max-width:250px"><div><label>Anzahl der Kameras (1 bis 99)</label><input type="number" id="camCount" min="1" max="99" step="1"></div></div>
     <table id="camtable" style="margin-top:10px">
-      <thead><tr><th style="width:80px">Eingang</th><th>Name</th><th>Reel / Bandname</th><th>Clipname oder Datei der ISO-Aufnahme</th><th style="width:120px">Offset (Frames)</th><th></th></tr></thead>
+      <thead><tr><th style="width:74px">Kamera</th><th style="width:74px" title="Nummer, unter der die Quelle diese Kamera meldet">Tally</th><th>Name</th><th>Reel / Bandname</th><th>Clipname oder Datei der ISO-Aufnahme</th><th style="width:120px">Offset (Frames)</th><th></th></tr></thead>
       <tbody></tbody>
     </table>
     <div class="actions"><button class="btn" id="camAdd">Kamera hinzufügen</button></div>
+    <p class="hint"><b>Tally</b> ist die Nummer, unter der der Mischer diese Kamera meldet. Normalerweise ist sie gleich der Kameranummer, also 1, 2, 3.
+      Liegt eine Kamera am Mischer auf einem anderen Eingang, hier dessen Nummer eintragen. Bei TSL zählt die Nummer ab der „TSL-Adresse von Eingang 1“,
+      beim ATEM ist es die Nummer des Eingangs am Mischer, beim Arduino die Nummer des Kontakts. Meldungen zu Nummern, die keiner Kamera gehören, werden nicht gewertet.</p>
+    <label class="check"><input type="checkbox" id="pgOn"> Rückfall auf das Programm: Ist keine Kamera auf Sendung, auf die Programm-Aufzeichnung schneiden</label>
+    <div class="row" id="pgRow" style="max-width:900px">
+      <div><label>Name</label><input type="text" id="pgName"></div>
+      <div><label>Reel / Bandname</label><input type="text" id="pgReel"></div>
+      <div><label>Clipname oder Datei der Programm-Aufnahme</label><input type="text" id="pgClip" placeholder="z. B. PGM_0001.mov"></div>
+      <div style="max-width:130px"><label>Offset (Frames)</label><input type="number" id="pgOff" step="1"></div>
+    </div>
+    <p class="hint">Mit Haken gilt: Hat keine eingerichtete Kamera Rotlicht, etwa bei Einspielern, Grafik oder Schwarz, schneidet EDL-Elch auf die mitgezeichnete Programm-Aufnahme
+      und beim nächsten Rotlicht zurück auf die Kamera. Ohne Haken bleibt die zuletzt gemeldete Kamera stehen. Das Programm gilt erst, wenn eine Zehntelsekunde lang keine Kamera rot war;
+      der Schnitt trägt trotzdem den Zeitpunkt, zu dem die letzte Kamera erlosch. Der Offset gleicht die Laufzeit der Programm-Aufnahme aus.</p>
     <p class="hint">Der Offset verschiebt nur den Quell-Timecode der Kamera, der Schnittpunkt im Programm bleibt gleich.
       Beispiel: Kommt Kamera 3 über einen Framesynchronizer zwei Frames später am Mischer an, zeigt das Programm im Moment des Schnitts
       ein Bild, das in der ISO-Aufnahme zwei Frames früher liegt. Dann gehört hier −2 hinein. Die Offsets lassen sich auch nach der Aufnahme ändern,
@@ -482,9 +505,16 @@ async function loadDetail() {
   detail = await api("GET", "/api/detail");
   $("sessionName").textContent = detail.session.name;
   const manual = detail.settings.source.type === "manual";
+  const prog = detail.config.program || {};
+  const tiles = detail.config.cameras.length + (prog.enabled ? 1 : 0);
+  const size = tiles > 40 ? "xs" : tiles > 20 ? "s" : tiles > 10 ? "m" : "";     // viele Kameras: kleinere Kacheln
+  $("cams").className = "cams " + size;
+  const air = i => state && state.program === i ? " air" : "";
   $("cams").innerHTML = detail.config.cameras.map(c =>
-    `<button class="cam${manual ? " manual" : ""}${state && state.program === c.input ? " air" : ""}" data-input="${c.input}">
-       <b>${esc(c.name)}</b><span>${esc(c.reel)} · Eingang ${c.input}</span><span>Offset ${c.offset > 0 ? "+" : ""}${c.offset} F</span></button>`).join("");
+    `<button class="cam${manual ? " manual" : ""}${air(c.input)}" data-input="${c.input}" title="${esc(c.name)}, ${esc(c.reel)}, Tally ${c.tally}, Offset ${c.offset}">
+       <b>${size === "xs" ? c.input : esc(c.name)}</b><span>${esc(c.reel)} · Kamera ${c.input}${c.tally !== c.input ? " · Tally " + c.tally : ""}</span><span class="off">Offset ${c.offset > 0 ? "+" : ""}${c.offset} F</span></button>`).join("")
+    + (prog.enabled ? `<button class="cam pgm${manual ? " manual" : ""}${air(0)}" data-input="0" title="${esc(prog.name)}: Rückfall, wenn keine Kamera auf Sendung ist">
+       <b>${size === "xs" ? "PGM" : esc(prog.name)}</b><span>${esc(prog.reel)} · Rückfall</span><span class="off">Offset ${prog.offset > 0 ? "+" : ""}${prog.offset} F</span></button>` : "");
   const byHand = () => manual || $("manualOn").checked;
   document.querySelectorAll(".cam").forEach(el => { el.classList.toggle("manual", byHand()); el.onclick = () => { if (byHand()) api("POST", "/api/cut/" + el.dataset.input); }; });
   $("manualOn").onchange = () => document.querySelectorAll(".cam").forEach(el => el.classList.toggle("manual", byHand()));
@@ -618,11 +648,30 @@ document.addEventListener("keydown", e => {
 
 /* ---- Einrichtung ---- */
 function camRow(c) {
-  return `<tr><td><input type="number" class="ci" min="0" value="${c.input}"></td><td><input type="text" class="cn" value="${esc(c.name)}"></td>
+  return `<tr><td><input type="number" class="ci" min="1" max="99" value="${c.input}"></td><td><input type="number" class="ct" min="0" value="${c.tally ?? c.input}"></td><td><input type="text" class="cn" value="${esc(c.name)}"></td>
     <td><input type="text" class="cr" value="${esc(c.reel)}"></td><td><input type="text" class="cc" value="${esc(c.clip)}" placeholder="z. B. CAM1_0001.mov"></td>
     <td><input type="number" class="co" step="1" value="${c.offset}"></td><td><button class="x" title="Kamera entfernen">×</button></td></tr>`;
 }
-function bindCamRows() { document.querySelectorAll("#camtable .x").forEach(b => b.onclick = () => b.closest("tr").remove()); }
+const camRows = () => [...document.querySelectorAll("#camtable tbody tr")];
+function bindCamRows() {
+  document.querySelectorAll("#camtable .x").forEach(b => b.onclick = () => { if (camRows().length > 1) b.closest("tr").remove(); bindCamRows(); });
+  $("camCount").value = camRows().length;
+  $("camAdd").disabled = camRows().length >= 99;
+}
+function addCamera() {     // nächste freie Kameranummer und Tally-Nummer
+  if (camRows().length >= 99) return false;
+  const used = new Set(camRows().map(tr => Number(tr.querySelector(".ci").value))), tallies = new Set(camRows().map(tr => Number(tr.querySelector(".ct").value)));
+  let n = 1; while (used.has(n)) n++;
+  let t = n; while (tallies.has(t)) t++;
+  document.querySelector("#camtable tbody").insertAdjacentHTML("beforeend", camRow({input: n, tally: t, name: "Kamera " + n, reel: "CAM" + n, clip: "", offset: 0}));
+  return true;
+}
+$("camCount").onchange = () => {
+  const want = Math.max(1, Math.min(99, Math.round(Number($("camCount").value) || 1)));
+  while (camRows().length < want && addCamera());
+  while (camRows().length > want) camRows().pop().remove();     // von hinten entfernen
+  bindCamRows();
+};
 function fillChannels() {
   const d = devices.find(x => x.name === $("aDev").value);
   const n = d ? d.channels : 2, cur = $("aCh").value;
@@ -673,6 +722,9 @@ async function fillSetup() {
   $("recFps").innerHTML = detail.format.choices.map(x => `<option value="${x.key}">${x.key === "tc" ? "Wie der Timecode" : esc(x.label) + " (Timecode mit " + esc(x.timecode.join(" oder ")) + ")"}</option>`).join("");
   $("recFps").value = c.record_fps || "tc";
   document.querySelector("#camtable tbody").innerHTML = c.cameras.map(camRow).join(""); bindCamRows();
+  const pg = c.program || {};
+  $("pgOn").checked = !!pg.enabled; $("pgName").value = pg.name || "Programm"; $("pgReel").value = pg.reel || "PGM"; $("pgClip").value = pg.clip || ""; $("pgOff").value = pg.offset || 0;
+  $("pgRow").style.display = pg.enabled ? "" : "none";
   $("gOff").value = c.global_offset; $("mixMin").value = c.mix_min_frames; $("mixMax").value = c.mix_max_seconds;
   $("markEdit").innerHTML = c.markers.map((m, i) => `<div><label>Marker ${i + 1}</label><input type="text" class="ml" value="${esc(m.label)}">
     <select class="mc" style="margin-top:6px">${[["green","Grün"],["red","Rot"],["yellow","Gelb"],["blue","Blau"],["purple","Violett"]].map(([k, n]) => `<option value="${k}" ${k === m.color ? "selected" : ""}>${n}</option>`).join("")}</select>
@@ -693,10 +745,8 @@ $("qGrefresh").onclick = () => loadPorts($("qGport").value);
 $("aDev").onchange = fillChannels;
 $("aRefresh").onclick = () => loadDevices($("aDev").value);
 $("qType").onchange = showSource;
-$("camAdd").onclick = () => {
-  const body = document.querySelector("#camtable tbody"), n = body.children.length + 1;
-  body.insertAdjacentHTML("beforeend", camRow({input: n, name: "Kamera " + n, reel: "CAM" + n, clip: "", offset: 0})); bindCamRows();
-};
+$("camAdd").onclick = () => { addCamera(); bindCamRows(); };
+$("pgOn").onchange = () => { $("pgRow").style.display = $("pgOn").checked ? "" : "none"; };
 $("setSave").onclick = async () => {
   try {
     await api("PUT", "/api/settings", {audio: {device: $("aDev").value || null, channel: Number($("aCh").value || 0)}, rate: $("aRate").value,
@@ -708,12 +758,13 @@ $("setSave").onclick = async () => {
 };
 function readConfig() {
   const cameras = [...document.querySelectorAll("#camtable tbody tr")].map(tr => ({
-    input: Number(tr.querySelector(".ci").value), name: tr.querySelector(".cn").value, reel: tr.querySelector(".cr").value,
+    input: Number(tr.querySelector(".ci").value), tally: Number(tr.querySelector(".ct").value), name: tr.querySelector(".cn").value, reel: tr.querySelector(".cr").value,
     clip: tr.querySelector(".cc").value, offset: Math.round(Number(tr.querySelector(".co").value) || 0)}));
+  const program = {enabled: $("pgOn").checked, name: $("pgName").value, reel: $("pgReel").value, clip: $("pgClip").value, offset: Math.round(Number($("pgOff").value) || 0)};
   const labels = [...document.querySelectorAll("#markEdit .ml")], colors = [...document.querySelectorAll("#markEdit .mc")];
   const keys = [...document.querySelectorAll("#markEdit .keybtn")], rk = document.querySelector("#recKey .keybtn");
   return {global_offset: Math.round(Number($("gOff").value) || 0), mix_min_frames: Math.round(Number($("mixMin").value) || 2),
-          mix_max_seconds: Number($("mixMax").value) || 0, cameras,
+          mix_max_seconds: Number($("mixMax").value) || 0, cameras, program,
           markers: labels.map((l, i) => ({label: l.value, color: colors[i].value, key: keys[i].dataset.key, key_label: keys[i].dataset.label})),
           record_fps: $("recFps").value || "tc",
           record_key: rk ? rk.dataset.key : "", record_key_label: rk ? rk.dataset.label : ""};
@@ -874,13 +925,16 @@ api("GET", "/api/me").then(me => {
 function fillExport() {
   if (!detail) return;
   const groups = [["Avid Media Composer", ["edl", "ale", "avid_markers"]], ["Adobe Premiere Pro", ["fcp7xml", "edl"]],
-                  ["DaVinci Resolve", ["edl", "fcp7xml", "resolve_markers"]], ["Final Cut Pro", ["fcpxml"]], ["Sonstiges", ["csv"]]];
+                  ["DaVinci Resolve", ["edl", "fcp7xml", "resolve_markers"]], ["Final Cut Pro (FCP X)", ["fcpxml"]], ["Sonstiges", ["csv"]]];
   const f = Object.fromEntries(detail.formats.map(x => [x.key, x]));
   const mc = $("expMode").value === "1";
-  $("exp").innerHTML = groups.map(([name, keys]) => `<div><b>${name}</b>` + keys.map(k =>
-    `<a href="/api/export/${k}${mc && f[k].multicam ? "?multicam=1" : ""}" download>${esc(f[k].label)}${mc && f[k].multicam ? " als Multicam-Sequenz" : ""}<small>.${f[k].ext}</small></a>`).join("") + "</div>").join("");
+  // Bei „Multicam-Sequenz“ sind Formate ohne Multicam ausgegraut und nicht anklickbar.
+  $("exp").innerHTML = groups.map(([name, keys]) => `<div><b>${name}</b>` + keys.map(k => mc && !f[k].multicam
+    ? `<a class="off" aria-disabled="true" title="Dieses Format kennt keine Multicam-Sequenz. Dafür oben „Normale Sequenz“ wählen.">${esc(f[k].label)}<small>.${f[k].ext} · kein Multicam</small></a>`
+    : `<a href="/api/export/${k}${mc ? "?multicam=1" : ""}" download>${esc(f[k].label)}${mc ? " als Multicam-Sequenz" : ""}<small>.${f[k].ext}</small></a>`).join("") + "</div>").join("");
+  $("expAll").textContent = mc ? "Multicam-Dateien in den Export-Ordner schreiben" : "Alle Dateien in den Export-Ordner schreiben";
   $("expModeHint").textContent = mc
-    ? "FCP-7-XML und FCPXML enthalten einen Multicam-Clip mit allen Kameras der Session als Winkel. Jeder Schnitt zeigt die protokollierte Kamera und lässt sich im Schnittprogramm auf eine andere umschalten. Die Offsets der Kameras stecken in der Synchronisation der Winkel. EDL, ALE und Marker-Listen kennen kein Multicam und bleiben, wie sie sind."
+    ? "FCP-7-XML und FCPXML enthalten einen Multicam-Clip mit allen Kameras der Session als Winkel. Jeder Schnitt zeigt die protokollierte Kamera und lässt sich im Schnittprogramm auf eine andere umschalten. Die Offsets der Kameras stecken in der Synchronisation der Winkel. EDL, ALE, Marker-Listen und die Tabelle kennen kein Multicam. Sie sind hier ausgegraut; für diese Dateien „Normale Sequenz“ wählen."
     : "Jeder Schnitt ist ein eigener Clip der jeweiligen ISO-Aufnahme.";
   const base = "http://127.0.0.1:" + (location.port || "80");
   const rows = detail.config.markers.map((m, i) => [`Marker „${m.label}“` + (m.key ? ` (Taste ${m.key_label || m.key})` : ""), `${base}/api/marker/${i + 1}`])

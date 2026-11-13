@@ -5,7 +5,7 @@
 <title>EDL-Elch Handbuch</title>
 <style>
 @page { size: A4; margin: 22mm 19mm 20mm 19mm;
-  @bottom-left { content: "EDL-Elch Handbuch, Version 0.4.0"; font: 8pt "Helvetica Neue", Helvetica, Arial, sans-serif; color: #666; }
+  @bottom-left { content: "EDL-Elch Handbuch, Version 0.5.0"; font: 8pt "Helvetica Neue", Helvetica, Arial, sans-serif; color: #666; }
   @bottom-right { content: counter(page); font: 8pt "Helvetica Neue", Helvetica, Arial, sans-serif; color: #666; } }
 @page :first { @bottom-left { content: ""; } @bottom-right { content: ""; } }
 * { box-sizing: border-box; }
@@ -51,7 +51,7 @@ figcaption { font-size: 8.5pt; color: #444; margin-top: 3pt; }
   <div class="meta">
     <p>Handbuch: Aufbau, Bedienung, Funktionsweise, Import in die Schnittprogramme</p>
     <p>Hersteller: MCS TEAM GmbH. Proprietäre Software, alle Rechte vorbehalten.</p>
-    <p>Version 0.4.0, Stand 12. November 2026</p>
+    <p>Version 0.5.0, Stand 13. November 2026</p>
   </div>
 </div>
 
@@ -235,17 +235,34 @@ T 01000000           Stand aller Eingänge, erstes Zeichen = Eingang 1, 1 = gesc
 <p>Ist der Arduino verbunden, steht unter den Kamerakacheln im Reiter „Aufnahme“, welche Kontakte gerade geschlossen sind. Wird er abgezogen, sucht EDL-Elch alle zwei Sekunden neu und macht nach dem Einstecken von selbst weiter.</p>
 
 <h2>4.4 Kameras und Offsets</h2>
+<p>Die Zahl der Kameras ist frei wählbar, von 1 bis 99. Im Feld <b>Anzahl der Kameras</b> die Zahl eintragen: EDL-Elch ergänzt Zeilen oder nimmt sie von hinten weg. Einzelne Zeilen entfernt das Kreuz am Zeilenende.</p>
+<figure><img src="bilder/kameras-tally.png" alt="Kameratabelle mit Tally-Nummern und Programm-Rückfall">
+<figcaption>Kameratabelle. Kamera 3 liegt am Mischer auf Eingang 7, Kamera 4 auf Eingang 12. Darunter der Rückfall auf das Programm.</figcaption></figure>
 <table>
   <tr><th style="width:26%">Spalte</th><th>Bedeutung</th></tr>
-  <tr><td>Eingang</td><td>Nummer des Eingangs am Mischer, so wie sie über Tally gemeldet wird.</td></tr>
+  <tr><td>Kamera</td><td>Nummer der Kamera in EDL-Elch, 1 bis 99. Jede Nummer gibt es einmal.</td></tr>
+  <tr><td>Tally</td><td>Nummer, unter der die Quelle diese Kamera meldet. Voreingestellt ist die Kameranummer, also 1, 2, 3. Liegt eine Kamera am Mischer auf einem anderen Eingang, hier dessen Nummer eintragen. TSL: Adresse, gezählt ab der „TSL-Adresse von Eingang 1“. ATEM: Nummer des Eingangs am Mischer. Arduino: Nummer des Kontakts. Jede Tally-Nummer darf nur bei einer Kamera stehen.</td></tr>
   <tr><td>Name</td><td>Anzeigename in EDL-Elch.</td></tr>
   <tr><td>Reel / Bandname</td><td>Steht in der EDL als Quelle. Avid und Resolve ordnen darüber die Medien zu. Leerzeichen werden durch Unterstriche ersetzt, für strenge CMX-Listen höchstens 8 Zeichen verwenden.</td></tr>
   <tr><td>Clipname oder Datei</td><td>Name der ISO-Datei dieser Kamera, zum Beispiel <span class="mono">CAM1_ISO.mov</span>. Premiere findet darüber beim Verknüpfen die übrigen Dateien selbst.</td></tr>
   <tr><td>Offset (Frames)</td><td>Verschiebt den Quell-Timecode dieser Kamera gegenüber dem Programm.</td></tr>
 </table>
+<div class="note">Gewertet werden nur Tally-Nummern, die bei einer Kamera eingetragen sind. Meldet der Mischer Rotlicht für andere Anzeigen, etwa ein dauernd rotes Programm-UMD, Grafik oder Einspieler, stört das die Auswertung nicht. Die erste Meldung zu einer unbekannten Nummer steht im Protokoll.</div>
+<h3>Rückfall auf das Programm</h3>
+<p>Wird das Programm des Mischers mitgezeichnet, kann EDL-Elch darauf zurückfallen, sobald keine Kamera auf Sendung ist, zum Beispiel bei Einspielern, Grafik oder Schwarz. Dazu den Haken <b>Rückfall auf das Programm</b> setzen und Name, Reel, Datei und Offset der Programm-Aufnahme eintragen.</p>
+<table>
+  <tr><th style="width:26%">Zustand</th><th style="width:37%">Ohne Rückfall</th><th>Mit Rückfall</th></tr>
+  <tr><td>Keine Kamera hat Rotlicht</td><td>Die zuletzt gemeldete Kamera bleibt stehen.</td><td>Schnitt auf das Programm, beim nächsten Rotlicht zurück auf die Kamera.</td></tr>
+  <tr><td>ATEM zeigt einen Eingang, der keine Kamera ist</td><td>Die zuletzt gemeldete Kamera bleibt stehen.</td><td>Schnitt auf das Programm.</td></tr>
+  <tr><td>Aufnahme startet, bevor eine Kamera gemeldet wurde</td><td>Der erste Clip beginnt mit dem ersten Schnitt.</td><td>Der erste Clip liegt auf dem Programm.</td></tr>
+</table>
+<p>Das Programm gilt erst, wenn eine Zehntelsekunde lang keine Kamera rot war. So entsteht kein Zwischenclip, wenn der Mischer bei einem harten Schnitt die alte Kamera etwas früher abmeldet als die neue an. Der Schnitt auf das Programm trägt trotzdem den Zeitpunkt, zu dem die letzte Kamera erlosch. Im Reiter „Aufnahme“ erscheint das Programm als eigene Kachel mit gestricheltem Rand, in der Multicam-Sequenz als letzter Winkel.</p>
+<figure><img src="bilder/programm-rueckfall.png" alt="Reiter Aufnahme mit Programm-Kachel">
+<figcaption>Aufnahme mit Rückfall: Gerade ist keine Kamera auf Sendung, die Kachel „Programm“ ist rot, in der Schnittliste steht das Programm als eigener Clip.</figcaption></figure>
 <h3>Offset einer Kamera</h3>
 <p>Der Offset beantwortet die Frage: Welches Bild der ISO-Aufnahme war im Moment des Schnitts im Programm zu sehen? Ohne Laufzeit ist es das Bild mit demselben Timecode, der Offset ist 0. Kommt Kamera 3 über einen Framesynchronizer zwei Bilder später am Mischer an, zeigt das Programm ein Bild, das in der ISO-Aufnahme zwei Bilder früher liegt. Der Offset ist dann <b>−2</b>.</p>
 <p>Der Schnittpunkt im Programm bleibt dabei, wo er ist. Nur der Quell-Timecode der Kamera verschiebt sich. Offsets lassen sich auch nach der Aufnahme noch ändern, sie werden erst beim Export eingerechnet.</p>
+<div class="note">Offsets nachträglich ändern: Eine ältere Session unter „Einrichtung“ öffnen, die Offsets ändern, speichern und neu exportieren. EDL-Elch speichert den rohen Timecode jedes Schnitts und rechnet die Offsets erst beim Anzeigen und Exportieren ein. Das gilt für die Offsets der Kameras, des Programms und den globalen Offset.</div>
 <h3>Globaler Offset</h3>
 <p>Er verschiebt alle Schnitte und gleicht die Laufzeit zwischen Mischer und Rechner aus: Netzwerk, Verarbeitung im Mischer, Latenz der Soundkarte. Positiv legt alle Schnitte später, negativ früher.</p>
 <h3>Offsets ermitteln</h3>
@@ -315,13 +332,15 @@ T 01000000           Stand aller Eingänge, erstes Zeichen = Eingang 1, 1 = gesc
   <tr><th style="width:26%">Element</th><th>Bedeutung</th></tr>
   <tr><td>Timecode</td><td>Der Timecode, den EDL-Elch gerade führt. Weiß: LTC verriegelt. Gelb: Freilauf. Grau: Rechnerzeit.</td></tr>
   <tr><td>Zeile darunter</td><td>Zustand der Uhr, Pegel am LTC-Eingang, Gerät und Kanal. Springt der Timecode im Betrieb, wird die Zahl der Sprünge angezeigt.</td></tr>
-  <tr><td>Kamerakacheln</td><td>Name, Reel, Eingang und Offset. Rot ist die Kamera auf Sendung. Darunter steht, was die Quelle zuletzt gemeldet hat.</td></tr>
+  <tr><td>Kamerakacheln</td><td>Name, Reel, Kameranummer und Offset. Rot ist die Kamera auf Sendung. Darunter steht, was die Quelle zuletzt gemeldet hat. Mit mehr Kameras werden die Kacheln kleiner: ab 11 Kameras kompakter, ab 21 ohne Offset-Zeile, ab 41 nur noch die Kameranummer. Der volle Name steht dann im Hinweis beim Überfahren mit der Maus.</td></tr>
   <tr><td>Kameras von Hand schalten</td><td>Notfall-Schalter unter den Kacheln, sichtbar bei den Quellen TSL, GPIO und ATEM. Fällt das Tally aus, den Haken setzen: Dann protokolliert ein Klick auf eine Kachel den Schnitt von Hand. Bei der Quelle „Manuell“ geht das immer.</td></tr>
   <tr><td>Marker-Schaltflächen</td><td>Setzen den Marker per Klick, zusätzlich zu den Tasten. Sie sind grau, solange keine Aufnahme läuft.</td></tr>
   <tr><td>Schnittliste</td><td>Neuester Clip oben. Record In und Out sind der Timecode im Programm, Source In der Timecode in der ISO-Aufnahme samt Offset. „Blende 12 F“ kennzeichnet eine weiche Blende.</td></tr>
   <tr><td>Markerliste</td><td>Marker der Redaktion mit Notizfeld. Rot sind Hinweise des Programms, etwa DVE.</td></tr>
   <tr><td>Oben rechts</td><td>Zwei Punkte für Timecode und Quelle. Grün heißt verriegelt beziehungsweise verbunden.</td></tr>
 </table>
+<figure><img src="bilder/kacheln-99.png" alt="Kamerakacheln bei 99 Kameras">
+<figcaption>99 Kameras und der Programm-Feed. Kamera 23 ist auf Sendung.</figcaption></figure>
 <h3>Die drei Zustände der Uhr</h3>
 <table>
   <tr><th style="width:26%">Zustand</th><th>Bedeutung</th></tr>
@@ -371,6 +390,7 @@ T 01000000           Stand aller Eingänge, erstes Zeichen = Eingang 1, 1 = gesc
 <h2>6.3 Blenden und DVE</h2>
 <table>
   <tr><th style="width:22%">Rote Kameras</th><th style="width:26%">Bedeutung</th><th>Im Protokoll</th></tr>
+  <tr><td>keine</td><td>kein Kamerabild auf Sendung</td><td>Der letzte Stand bleibt stehen. Mit „Rückfall auf das Programm“: Schnitt auf die Programm-Aufnahme, siehe Abschnitt 4.4.</td></tr>
   <tr><td>eine</td><td>harter Schnitt</td><td>Schnitt auf diese Kamera</td></tr>
   <tr><td>zwei gleichzeitig</td><td>weiche Blende</td><td>Schnitt auf die neue Kamera mit einer Blende über genau die Zeit, in der beide rot waren. Die Blende beginnt, wo die zweite Kamera rot wird, und endet, wenn die erste erlischt.</td></tr>
   <tr><td>mehr als zwei</td><td>DVE-Effekt</td><td>Nicht abbildbar. Kein Schnitt, dafür ein Hinweis-Marker „DVE“ über die Dauer des Effekts mit den beteiligten Kameras. Endet der Effekt auf einer anderen Kamera, steht dort ein Schnitt.</td></tr>
@@ -405,7 +425,7 @@ Source-Timecode = Record-Timecode + Offset der Kamera</pre>
   <tr><th style="width:27%">Datei</th><th style="width:22%">Für</th><th>Inhalt</th></tr>
   <tr><td>EDL (CMX 3600), <span class="mono">.edl</span></td><td>Avid, Resolve, Premiere</td><td>Schnitte mit Reel, Source- und Record-Timecode. Blenden als D-Zeile mit Dauer. Kommentarzeilen mit Clipname und Offset.</td></tr>
   <tr><td>FCP-7-XML, <span class="mono">.xml</span></td><td>Premiere, Resolve</td><td>Sequenz mit allen Clips, Blenden als Cross Dissolve, Marker in der Sequenz.</td></tr>
-  <tr><td>FCPXML, <span class="mono">.fcpxml</span></td><td>Final Cut Pro</td><td>Projekt mit Clips, Blenden und Markern. Version 1.9.</td></tr>
+  <tr><td>FCPXML, <span class="mono">.fcpxml</span></td><td>Final Cut Pro (FCP X)</td><td>Projekt mit Clips, Blenden und Markern. Version 1.9, lesbar ab Final Cut Pro 10.4.9.</td></tr>
   <tr><td>ALE, <span class="mono">.ale</span></td><td>Avid</td><td>Ein Masterclip je Kamera über die ganze Aufnahme, mit Bandname und Timecode.</td></tr>
   <tr><td>Marker-Liste, <span class="mono">.txt</span></td><td>Avid</td><td>Marker mit Timecode, Spur, Farbe und Text.</td></tr>
   <tr><td>Marker-EDL, <span class="mono">.edl</span></td><td>Resolve</td><td>Marker mit Farbe, Text und Dauer.</td></tr>
@@ -422,10 +442,12 @@ Source-Timecode = Record-Timecode + Offset der Kamera</pre>
   <tr><th style="width:27%">Schnittprogramm</th><th style="width:22%">Datei</th><th>Stand</th></tr>
   <tr><td>Adobe Premiere Pro</td><td>FCP-7-XML</td><td>In Premiere Pro 2027 geprüft, siehe Abschnitt 8.1.</td></tr>
   <tr><td>DaVinci Resolve</td><td>FCPXML oder FCP-7-XML</td><td>Nicht geprüft. Resolve ließ sich auf dem Prüfrechner nicht starten.</td></tr>
-  <tr><td>Final Cut Pro</td><td>FCPXML</td><td>Nicht geprüft, Final Cut war nicht verfügbar. Die Datei folgt dem Aufbau von FCPXML 1.9 mit Multicam-Clip.</td></tr>
+  <tr><td>Final Cut Pro (FCP X)</td><td>FCPXML</td><td>Die Datei besteht die Prüfung gegen Apples Formatbeschreibung für FCPXML 1.9. Der Import in Final Cut selbst ist nicht geprüft, siehe Abschnitt 8.4.</td></tr>
   <tr><td>Avid Media Composer</td><td>keine</td><td>Über EDL und ALE lässt sich kein Gruppenclip übergeben. Im Avid die ISO-Clips nach Timecode gruppieren und die EDL als Schnittfolge laden.</td></tr>
 </table>
-<p>EDL, ALE, Marker-Listen und die Tabelle kennen kein Multicam und bleiben bei beiden Einstellungen gleich.</p>
+<p>EDL, ALE, Marker-Listen und die Tabelle kennen kein Multicam. Ist „Multicam-Sequenz“ gewählt, sind sie ausgegraut und lassen sich nicht laden. „Multicam-Dateien in den Export-Ordner schreiben“ legt dann nur die beiden Multicam-Dateien ab. Für die übrigen Dateien „Normale Sequenz“ wählen.</p>
+<figure><img src="bilder/export-multicam.png" alt="Reiter Export mit Auswahl Multicam-Sequenz">
+<figcaption>Export mit der Auswahl „Multicam-Sequenz“: Formate ohne Multicam sind ausgegraut.</figcaption></figure>
 
 <h3>Wie die XML-Formate auf die Medien verweisen</h3>
 <p>EDL-Elch kennt die ISO-Dateien nicht, nur ihren Timecode. Die XML-Dateien beschreiben deshalb je Kamera eine Quelle, die bei 00:00:00:00 beginnt und 24 Stunden dauert. In und Out eines Clips entsprechen so direkt dem Timecode der ISO-Aufnahme. Im Schnittprogramm werden die Clips mit den echten Dateien verknüpft, und zwar <b>über den Timecode</b>. Darauf kommt es beim Import an.</p>
@@ -436,7 +458,7 @@ Source-Timecode = Record-Timecode + Offset der Kamera</pre>
   <tr><td>Adobe Premiere Pro</td><td>FCP-7-XML</td><td>Geprüft mit Premiere Pro 2027: Schnitte, Offsets, Blenden, Marker.</td></tr>
   <tr><td>DaVinci Resolve</td><td>EDL, alternativ FCP-7-XML</td><td>Noch nicht im Programm geprüft.</td></tr>
   <tr><td>Avid Media Composer</td><td>ALE und EDL</td><td>Noch nicht im Programm geprüft.</td></tr>
-  <tr><td>Final Cut Pro</td><td>FCPXML</td><td>Noch nicht im Programm geprüft.</td></tr>
+  <tr><td>Final Cut Pro (FCP X)</td><td>FCPXML</td><td>Formatprüfung bestanden, Import im Programm noch nicht geprüft.</td></tr>
 </table>
 <p>Die Dateien selbst sind für alle Formate gegen den Schnittplan eines Probelaufs geprüft, siehe Abschnitt 9. Die Wege für Resolve, Avid und Final Cut sind nach dem üblichen Vorgehen beschrieben. Menünamen können je nach Version abweichen.</p>
 
@@ -527,8 +549,10 @@ Source-Timecode = Record-Timecode + Offset der Kamera</pre>
 </ol>
 <div class="note">Für den Avid ist noch offen, ob die Zuordnung in eurer Arbeitsweise besser über Bandname oder über Quelldatei läuft. Das zeigt der erste Test. EDL-Elch schreibt in die EDL beides: den Reel als Quelle und den Dateinamen in der Zeile <span class="mono">* FROM CLIP NAME</span>.</div>
 
-<h2>8.4 Final Cut Pro</h2>
-<p class="state">Noch nicht im Programm geprüft</p>
+<h2>8.4 Final Cut Pro (FCP X)</h2>
+<p>Final Cut Pro, früher Final Cut Pro X, liest die Datei <span class="mono">.fcpxml</span>, wahlweise als normale Sequenz oder als Multicam-Sequenz mit einem Winkel je Kamera.</p>
+<p class="state">Stand der Prüfung</p>
+<p>Beide Fassungen bestehen die Prüfung gegen Apples eigene Formatbeschreibung für FCPXML 1.9 (DTD aus dem Programmpaket von Motion), auch mit 50p, Drop-Frame, Programm-Feed, Blenden, Markern und Lücken. Die Prüfung läuft als automatischer Test mit. Der Import in Final Cut selbst und das Verknüpfen der Medien sind nicht geprüft, weil Final Cut auf dem Prüfrechner nicht installiert ist. Offen ist vor allem, ob Final Cut die ISO-Dateien beim erneuten Verknüpfen annimmt: Die Datei beschreibt jede Kamera als Quelle über 24 Stunden ab 00:00:00:00, die echten Aufnahmen sind kürzer.</p>
 <ol class="steps">
   <li><b>Ablage &gt; Importieren &gt; XML…</b> und die <span class="mono">.fcpxml</span> wählen. Es entstehen ein Ereignis und ein Projekt mit dem Namen der Session.</li>
   <li>Die Clips sind zunächst ohne Medien. Im Browser markieren, <b>Ablage &gt; Dateien erneut verknüpfen…</b> und die ISO-Aufnahmen zuweisen.</li>
@@ -576,7 +600,9 @@ Source-Timecode = Record-Timecode + Offset der Kamera</pre>
   <tr><td>Anderes Gerät: „Der Zugriff von anderen Geräten ist abgeschaltet“ oder keine Verbindung</td><td>Unter „Einstellungen“ die Web-App für andere Geräte einschalten und EDL-Elch neu starten. macOS muss eingehende Verbindungen für EDL-Elch erlauben.</td></tr>
   <tr><td>Anmeldung: „Zu viele Fehlversuche“</td><td>Nach fünf falschen Passwörtern ist die Anmeldung für diesen Namen von diesem Gerät eine Minute gesperrt.</td></tr>
   <tr><td>Stream Deck löst nichts mehr aus</td><td>Unter „Einstellungen“ ist die Steuerung über HTTP-Adressen abgeschaltet, oder das Stream Deck hängt an einem anderen Rechner. Die Adressen gelten nur am Rechner von EDL-Elch.</td></tr>
-  <tr><td>Die falsche Kachel wird rot</td><td>„TSL-Adresse von Eingang 1“ passt nicht, oder die Spalte Eingang der Kameras.</td></tr>
+  <tr><td>Eine Kamera wird nie rot, obwohl sie auf Sendung ist</td><td>Ihre Tally-Nummer stimmt nicht mit dem Eingang am Mischer überein. Im Protokoll steht „Tally-Nummer … gehört zu keiner eingerichteten Kamera“ mit der Nummer, die der Mischer meldet. Diese Nummer in die Spalte „Tally“ eintragen.</td></tr>
+  <tr><td>Kurze Clips auf dem Programm zwischen zwei Kameras</td><td>Der Mischer meldet die neue Kamera mehr als eine Zehntelsekunde nach dem Erlöschen der alten. Dann ist tatsächlich kurz keine Kamera rot. Den Rückfall abschalten oder die Tally-Ausgabe am Mischer prüfen.</td></tr>
+  <tr><td>Die falsche Kachel wird rot</td><td>„TSL-Adresse von Eingang 1“ passt nicht, oder die Spalte „Tally“ der Kameras.</td></tr>
   <tr><td>Bei TSL V3.1 werden Kameras rot, die in der Vorschau sind</td><td>„Programm-Tally bei V3.1“ steht auf dem falschen Bit.</td></tr>
   <tr><td>Alle Schnitte liegen gleichmäßig einige Bilder daneben</td><td>Globalen Offset einstellen, siehe Abschnitt 4.4. Über TCP außerdem das TSL-Protokoll fest einstellen.</td></tr>
   <tr><td>Eine Kamera zeigt im Schnitt das Bild von kurz davor oder danach</td><td>Offset dieser Kamera einstellen.</td></tr>
@@ -654,7 +680,8 @@ Source-Timecode = Record-Timecode + Offset der Kamera</pre>
 <ul>
   <li>Mit echter Hardware noch nicht erprobt: Focusrite, TSL von einem echten Mischer, ATEM, Arduino. Alle Prüfungen liefen mit simuliertem LTC, simuliertem Mischer und simuliertem seriellen Anschluss.</li>
   <li>Die Latenz von Soundkarte und Netzwerk ist nicht gemessen. Dafür ist der globale Offset da.</li>
-  <li>Im Schnittprogramm geprüft ist nur der Import der FCP-7-XML in Premiere Pro 2027, als normale Sequenz und als Multicam-Sequenz. Die Multicam-FCPXML für Final Cut und Resolve ist in keinem Programm geprüft.</li>
+  <li>Im Schnittprogramm geprüft ist nur der Import der FCP-7-XML in Premiere Pro 2027, als normale Sequenz und als Multicam-Sequenz. Die FCPXML für Final Cut besteht die Prüfung gegen Apples Formatbeschreibung, ist aber in keinem Programm importiert worden.</li>
+  <li>Der Rückfall auf das Programm ist mit automatischen Tests und im Browser geprüft, nicht mit einem echten Mischer. Ob die Zehntelsekunde Wartezeit zu eurem Mischer passt, zeigt sich erst dort.</li>
   <li>Blenden und DVE erkennen nur die Quellen TSL und GPIO.</li>
   <li>Die Tasten für Marker und Aufnahme wirken nur, solange das Fenster von EDL-Elch im Vordergrund ist.</li>
   <li>Aufnahmeformate mit doppelter Bildrate sind nur im Probelauf geprüft, nicht mit echten 50p-Aufnahmen und nicht im Schnittprogramm.</li>

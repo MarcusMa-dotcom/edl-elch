@@ -5,6 +5,8 @@ gegen den LTC-Timecode und gibt daraus Schnittlisten für Premiere, Avid, Resolv
 
 - **Timecode:** LTC über einen Audio-Eingang, zum Beispiel einer Focusrite
 - **Programmsignal:** TSL UMD Tally (V3.1, V4.0, V5.0), Tally-Kontakte über einen Arduino (GPIO), Blackmagic ATEM oder von Hand
+- **Kameras:** 1 bis 99, jede mit eigener Tally-Nummer, falls sie am Mischer auf einem anderen Eingang liegt
+- **Rückfall auf das Programm:** wahlweise Schnitt auf die Programm-Aufzeichnung, solange keine Kamera auf Sendung ist
 - **Offsets:** je Kamera in Frames und global, auch nach der Aufnahme änderbar
 - **Blenden und DVE:** zwei rote Kameras werden zur weichen Blende, mehr als zwei zum Hinweis-Marker
 - **Marker:** fünf Typen, per Klick, Stream Deck oder Tastatur. Die Tasten lassen sich frei festlegen, indem man sie einmal drückt
@@ -101,13 +103,13 @@ bei Tally mit Spannung einen Optokoppler dazwischen. Einzelheiten im Handbuch, A
 
 ## Stand
 
-- Geprüft: 107 automatische Tests, darunter die Rechte beider Rollen an jeder Adresse der Schnittstelle; Probelauf mit
+- Geprüft: 131 automatische Tests, darunter die Rechte beider Rollen an jeder Adresse der Schnittstelle; Probelauf mit
   Aufnahmeformat 50p auf das einzelne Bild genau; Probeläufe mit simuliertem LTC und TSL bildgenau; Import der FCP-7-XML in
   Premiere Pro 2027 mit Schnitten, Kamera-Offsets, Blenden und Markern, als normale Sequenz und als Multicam-Sequenz
-  (Winkel, aktive Kamera, Offsets, Umschalten, Blende); harter Abbruch der gebauten App mitten in der
+  (Winkel, aktive Kamera, Offsets, Umschalten, Blende); FCPXML für Final Cut Pro X gegen Apples Formatbeschreibung (DTD 1.9); harter Abbruch der gebauten App mitten in der
   Aufnahme ohne Verlust; Arduino-Sketch auf dem Rechner übersetzt und mit prellenden Kontakten geprüft.
 - Noch nicht geprüft: echte Hardware (Focusrite, TSL von einem echten Mischer, ATEM, Arduino), Import in Resolve, Avid und
-  Final Cut (auch die Multicam-FCPXML), Import der EDL in Premiere, 50p mit echten Aufnahmen und im Schnittprogramm, Zugriff auf die Web-App von einem
+  Final Cut selbst (nur das Format ist geprüft), Import der EDL in Premiere, Rückfall auf das Programm an einem echten Mischer, 50p mit echten Aufnahmen und im Schnittprogramm, Zugriff auf die Web-App von einem
   zweiten Gerät.
 - Blenden und DVE erkennen die Quellen TSL und GPIO, der ATEM noch nicht.
 - Die Tasten für Marker und Aufnahme wirken nur, solange das Fenster im Vordergrund ist.

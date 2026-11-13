@@ -72,7 +72,7 @@ def angles(tl: Timeline) -> list[dict]:
                              "clip": cam.get("clip") or "", "offset": int(cam.get("offset", 0) or 0)})
     for c in tl.clips:
         found.setdefault(c.input, {"input": c.input, "name": c.name, "reel": c.reel, "clip": c.clip, "offset": c.offset})
-    return [found[i] for i in sorted(found)]
+    return [found[i] for i in sorted(found, key=lambda i: (i == 0, i))]      # Programm-Feed (0) zuletzt
 
 
 def _fcm(tl: Timeline) -> str:

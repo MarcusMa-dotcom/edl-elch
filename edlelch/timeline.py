@@ -17,7 +17,7 @@ from __future__ import annotations
 
 from dataclasses import dataclass, field, replace
 
-from .store import Event
+from .store import PROGRAM_INPUT, Event
 from .timecode import DEFAULT_RATE, RATES, Rate, doubled, frames_to_tc, record_factor
 
 
@@ -117,6 +117,10 @@ class Timeline:
 
 
 def camera_for(config: dict, input_id: int) -> dict:
+    if int(input_id) == PROGRAM_INPUT:
+        prog = config.get("program") or {}
+        return {"input": PROGRAM_INPUT, "name": prog.get("name") or "Programm", "reel": prog.get("reel") or "PGM",
+                "clip": prog.get("clip") or "", "offset": int(prog.get("offset", 0) or 0)}
     for cam in config.get("cameras", []):
         if int(cam.get("input", -1)) == int(input_id):
             return cam
@@ -218,5 +222,7 @@ def build_timeline(events: list[Event], config: dict, now_frames: int | None = N
                        t.get("label", "Marker"), t.get("color", "blue"), ev.note)
     if current is not None and now_frames is not None:
         close(now_frames, still_open=True)
-    return Timeline(rate, clips, markers, tc_rate, factor, problem,
-                    [dict(c) for c in config.get("cameras", [])])
+    cameras = [dict(c) for c in config.get("cameras", [])]
+    if (config.get("program") or {}).get("enabled"):
+        cameras.append(camera_for(config, PROGRAM_INPUT))     # Programm-Feed als weitere Quelle
+    return Timeline(rate, clips, markers, tc_rate, factor, problem, cameras)

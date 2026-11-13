@@ -14,10 +14,10 @@ exe = EXE(pyz, a.scripts, [], exclude_binaries=True, name="EDL-Elch", console=Fa
           argv_emulation=False, target_arch=None)
 coll = COLLECT(exe, a.binaries, a.datas, name="EDL-Elch")
 app = BUNDLE(coll, name="EDL-Elch.app", icon=None, bundle_identifier="net.mcsteam.edlelch",
-             version="0.4.0",
+             version="0.5.0",
              info_plist={
                  "CFBundleDisplayName": "EDL-Elch",
-                 "CFBundleShortVersionString": "0.4.0",
+                 "CFBundleShortVersionString": "0.5.0",
                  "NSHighResolutionCapable": True,
                  "NSHumanReadableCopyright": "© 2026 MCS TEAM GmbH. Alle Rechte vorbehalten.",
                  "LSMinimumSystemVersion": "12.0",

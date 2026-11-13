@@ -15,7 +15,7 @@ from .log import log
 from .clock import MasterClock, Reading
 from .ltc.audio import LTCReader
 from .sources import Source, make_source
-from .store import Store, normalize_config
+from .store import MAX_CAMERAS, PROGRAM_INPUT, Store, normalize_config
 from .timecode import DEFAULT_RATE, RATES, RECORD_FORMATS, RECORD_LABELS, frames_to_tc, record_factor
 from .timeline import build_timeline
 
@@ -50,6 +50,9 @@ class Engine:
             self.session_id = self.store.create_session(time.strftime("Produktion %d.%m.%Y"))
         self.store.kv_set("active_session", self.session_id)
         self._record_fps = self.config().get("record_fps", "tc")
+        self._tally: dict[int, int] = {}       # Tally-Nummer der Quelle -> Kamera der geöffneten Session
+        self._fallback = False                 # ohne Kamera auf Sendung auf den Programm-Feed schneiden
+        self._cache_session()
         self._access = {"enabled": False, "http_control": True, **(self.store.kv_get("network") or {})}
         self._seen: dict = {}              # letzter protokollierter Zustand von Uhr und Quelle
         log.info("Geöffnete Session: „%s“ (Nr. %s), %s Sessions vorhanden",
@@ -156,7 +159,8 @@ class Engine:
             if self.source:
                 self.source.stop()
             self.program = None if s["source"]["type"] != "manual" else self.program
-            self.source = make_source(s, self.on_program, self._camera_inputs, self.on_signal)
+            self.source = make_source(s, self.on_program, self._camera_inputs, self.on_signal,
+                                      cameras=lambda: self._tally, fallback=lambda: self._fallback)
             self.source.start()
             self._seen.pop("quelle", None)
             self.rev += 1
@@ -167,18 +171,47 @@ class Engine:
     def _camera_inputs(self) -> list[int]:
         return [int(c["input"]) for c in self.config().get("cameras", [])]
 
+    def _cache_session(self) -> None:
+        """Was die Quellen bei jeder Meldung brauchen, aus der geöffneten Session bereitlegen."""
+        config = self.config()
+        self._record_fps = config.get("record_fps", "tc")
+        self._tally = {int(c.get("tally", c["input"])): int(c["input"]) for c in config.get("cameras", [])}
+        self._fallback = bool((config.get("program") or {}).get("enabled"))
+
     # ---- Sessions ----------------------------------------------------------
     def config(self) -> dict:
         return self.store.session(self.session_id)["config"]
 
     def save_config(self, config: dict, name: str | None = None) -> None:
-        cams = []
+        cams, seen, tallies = [], set(), set()
         for c in config.get("cameras", []):
+            try:
+                number = int(c.get("input", 0))
+            except (TypeError, ValueError):
+                continue
+            if not 1 <= number <= MAX_CAMERAS or number in seen:
+                continue                   # Kameranummern 1 bis 99, jede nur einmal
+            seen.add(number)
+            try:
+                tally = int(c.get("tally", number))
+            except (TypeError, ValueError):
+                tally = number
+            if tally < 0 or tally in tallies:
+                raise ValueError(f"Die Tally-Nummer {tally} ist doppelt vergeben oder ungültig (Kamera {number})")
+            tallies.add(tally)
             cams.append({
-                "input": int(c.get("input", 0)), "name": str(c.get("name", "")).strip(),
-                "reel": re.sub(r"\s+", "_", str(c.get("reel", "")).strip()),
+                "input": number, "tally": tally, "name": str(c.get("name", "")).strip() or f"Kamera {number}",
+                "reel": re.sub(r"\s+", "_", str(c.get("reel", "")).strip()) or f"CAM{number}",
                 "clip": str(c.get("clip", "")).strip(), "offset": int(c.get("offset", 0) or 0)})
+        if not cams:
+            raise ValueError("Mindestens eine Kamera ist nötig")
+        if len(cams) > MAX_CAMERAS:
+            raise ValueError(f"Höchstens {MAX_CAMERAS} Kameras")
+        prog = config.get("program") or {}
         clean = {
+            "program": {"enabled": bool(prog.get("enabled")), "name": str(prog.get("name", "")).strip() or "Programm",
+                        "reel": re.sub(r"\s+", "_", str(prog.get("reel", "")).strip()) or "PGM",
+                        "clip": str(prog.get("clip", "")).strip(), "offset": int(prog.get("offset", 0) or 0)},
             "global_offset": int(config.get("global_offset", 0) or 0),
             "mix_min_frames": max(1, int(config.get("mix_min_frames", 2) or 2)),
             "mix_max_seconds": max(0.0, float(config.get("mix_max_seconds", 10) or 0)),
@@ -201,10 +234,13 @@ class Engine:
             if name is not None:
                 name = name.strip() or None
             self.store.update_session(self.session_id, name=name, config=clean)
-            self._record_fps = clean["record_fps"]
+            self._cache_session()
             self.rev += 1
-        log.info("Einrichtung gespeichert: Session „%s“, %s Kameras, Offsets %s, globaler Offset %s, Aufnahmeformat %s, "
-                 "Tasten %s", name or self.store.session(self.session_id)["name"], len(cams),
+        log.info("Einrichtung gespeichert: Session „%s“, %s Kameras, abweichende Tally-Nummern %s, Rückfall auf Programm %s, "
+                 "Offsets %s, globaler Offset %s, Aufnahmeformat %s, Tasten %s",
+                 name or self.store.session(self.session_id)["name"], len(cams),
+                 {c["input"]: c["tally"] for c in cams if c["tally"] != c["input"]} or "keine",
+                 "an" if clean["program"]["enabled"] else "aus",
                  {c["input"]: c["offset"] for c in cams if c["offset"]}, clean["global_offset"], clean["record_fps"],
                  [m["key_label"] or "-" for m in clean["markers"]] + [clean["record_key_label"] or "-"])
 
@@ -224,7 +260,7 @@ class Engine:
     def _activate(self, session_id: int) -> None:
         self.session_id = session_id
         self.store.kv_set("active_session", session_id)
-        self._record_fps = self.config().get("record_fps", "tc")
+        self._cache_session()
         self.rev += 1
 
     def new_session(self, name: str) -> int:
@@ -346,6 +382,8 @@ class Engine:
             if problem:
                 log.warning("Aufnahme nicht gestartet: %s", problem)
                 raise RuntimeError(problem + " Das Aufnahmeformat steht unter „Einrichtung“.")
+            if self.program is None and self._fallback:
+                self.program = PROGRAM_INPUT       # noch keine Kamera gemeldet: Aufnahme beginnt auf dem Programm
             self._rate = r.rate
             self.recording = True
             self.store.add_event(self.session_id, "start", r.frames, r.rate.key, r.state, input=self.program, frac=r.frac)
@@ -572,7 +610,8 @@ class Engine:
         folder = self.data_dir / "exports" / export.safe_name(session["name"])
         folder.mkdir(parents=True, exist_ok=True)
         paths = []
-        for fmt in export.FORMATS:
+        # Mit Multicam nur die Formate, die eine Multicam-Sequenz tragen können
+        for fmt in (export.MULTICAM_FORMATS if multicam else export.FORMATS):
             filename, text = export.render(fmt, session["name"], tl, multicam)
             path = folder / filename
             path.write_text(text, encoding="utf-8", newline="")

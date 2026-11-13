@@ -138,7 +138,7 @@ def test_choice_at_export_through_engine_and_api(tmp_path):
     assert "mc-clip" in client.get("/api/export/fcpxml?multicam=1").get_data(as_text=True)
     assert "_Multicam" not in client.get("/api/export/edl?multicam=1").headers["Content-Disposition"]
     files = client.post("/api/export-all", json={"multicam": True}).json["files"]
-    assert sorted(f.split("/")[-1].replace(name, "X") for f in files) == [
-        "X.ale", "X.csv", "X.edl", "X_Marker_Avid.txt", "X_Marker_Resolve.edl", "X_Multicam.fcpxml", "X_Multicam.xml"]
+    assert sorted(f.split("/")[-1].replace(name, "X") for f in files) == ["X_Multicam.fcpxml", "X_Multicam.xml"]
+    assert len(client.post("/api/export-all", json={}).json["files"]) == 7      # normale Sequenz: alle Formate
     assert any(f["multicam"] for f in client.get("/api/detail").json["formats"])
     engine.shutdown()
