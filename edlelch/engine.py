@@ -17,7 +17,7 @@ from .ltc.audio import LTCReader
 from .sources import Source, make_source
 from .store import MAX_CAMERAS, PROGRAM_INPUT, Store, normalize_config
 from .timecode import DEFAULT_RATE, RATES, RECORD_FORMATS, RECORD_LABELS, frames_to_tc, record_factor
-from .timeline import build_timeline
+from .timeline import build_timeline, select
 
 
 class Engine:
@@ -27,6 +27,8 @@ class Engine:
         log.info("EDL-Elch %s startet, Datenordner %s", __version__, self.data_dir)
         self.store = Store(self.data_dir / "edlelch.sqlite")
         self.clock = MasterClock()
+        self.clock.on_jump = self.on_tc_jump
+        self.jump_alerts: list[dict] = []      # Timecode-Sprünge, die in der Oberfläche noch nicht bestätigt sind
         self.reader = LTCReader(self.clock)
         self._lock = threading.RLock()
         self._audio = audio
@@ -427,6 +429,36 @@ class Engine:
             log.info("Programm: Eingang %s bei %s +%.2f (%s)%s%s", input_id, r.text, r.frac, r.state,
                      ", " + origin if origin else "", "" if self.recording else ", nicht protokolliert: keine Aufnahme")
 
+    def on_tc_jump(self, t: float, old: float, new: float, rate) -> None:
+        """Von der Master-Clock: Der anliegende Timecode ist gesprungen (alter und neuer Stand als Framezahl).
+
+        Läuft eine Aufnahme, endet der laufende Clip beim alten Stand und ein neuer Abschnitt beginnt beim
+        neuen. Der Sprung wird erst nach drei abweichenden LTC-Bildern erkannt, die Stelle ist also um bis zu
+        drei Bilder unscharf.
+        """
+        day = rate.day_frames
+        delta = int(round((new - old + day / 2) % day - day / 2))
+        with self._lock:
+            recorded = self.recording and rate == self._rate
+            if recorded:
+                self.store.add_event(self.session_id, "jumpout", int(old) % day, rate.key, "locked",
+                                     input=self.program, frac=old % 1.0)
+                self.store.add_event(self.session_id, "jumpin", int(new) % day, rate.key, "locked",
+                                     input=self.program, frac=new % 1.0)
+                self.store.kv_set("heartbeat", {"session": self.session_id, "frames": int(new) % day})
+            alert = {"wall": time.time(), "from": frames_to_tc(int(old), rate), "to": frames_to_tc(int(new), rate),
+                     "delta_frames": delta, "delta": ("+" if delta >= 0 else "−") + frames_to_tc(abs(delta), rate),
+                     "recording": recorded, "session": self.store.session(self.session_id)["name"]}
+            self.jump_alerts = (self.jump_alerts + [alert])[-20:]
+            self.rev += 1
+        log.warning("TIMECODE-SPRUNG von %s auf %s (%s, %s Bilder)%s", alert["from"], alert["to"], alert["delta"], delta,
+                    ": Aufnahme läuft, Clip geteilt, neuer Abschnitt beginnt" if recorded else ", keine Aufnahme")
+
+    def dismiss_jumps(self) -> None:
+        with self._lock:
+            self.jump_alerts = []
+            self.rev += 1
+
     def on_signal(self, kind: str, t: float | None = None, input_id: int | None = None, note: str = "") -> None:
         """Von den Quellen: Ende einer Blende ("mixend") oder DVE-Effekt ("dve", "dveend")."""
         if kind not in ("mixend", "dve", "dveend"):
@@ -583,6 +615,10 @@ class Engine:
             "config": session["config"], "settings": self.settings(),
             "clips": clips, "markers": markers, "sessions": self.store.sessions(),
             "recovered": self.recovered,
+            # Abschnitte mit durchgehendem Timecode und alles, was ein Schnittprogramm stören kann
+            "segments": [{**s, "start_tc": tc(s["start"]), "end_tc": tc(s["end"]), "duration_tc": tc(s["duration"])}
+                         for s in tl.segments],
+            "problems": tl.problems, "jumps": tl.jumps, "jump_alerts": self.jump_alerts,
             # Aufnahmeformat: wie viele Bilder der Aufnahme auf eine Timecode-Nummer kommen
             "format": {"record_fps": session["config"].get("record_fps", "tc"),
                        "label": RECORD_LABELS.get(session["config"].get("record_fps", "tc"), ""),
@@ -597,22 +633,39 @@ class Engine:
         }
 
     # ---- Export ------------------------------------------------------------
-    def export(self, fmt: str, session_id: int | None = None, multicam: bool = False) -> tuple[str, str]:
+    def _selection(self, session_id: int | None, segment: int | None, tc_from: str | None, tc_to: str | None):
+        """Timeline für den Export: ganze Session, ein Abschnitt und/oder ein Timecode-Bereich."""
         session, tl = self.timeline(session_id)
-        result = export.render(fmt, session["name"], tl, multicam)
-        log.info("Export %s%s der Session „%s“: %s, %s Clips, %s Marker", fmt,
+        tc_from, tc_to = (tc_from or "").strip() or None, (tc_to or "").strip() or None
+        tl = select(tl, segment, tc_from, tc_to)
+        name = session["name"]
+        if segment is not None:
+            name += f" Abschnitt {segment}"
+        if tc_from or tc_to:
+            dots = lambda tc: re.sub(r"[:;]", ".", tc)          # im Dateinamen keine Doppelpunkte
+            name += " " + (dots(tc_from) if tc_from else "Anfang") + " bis " + (dots(tc_to) if tc_to else "Ende")
+        return session, tl, name
+
+    def export(self, fmt: str, session_id: int | None = None, multicam: bool = False, segment: int | None = None,
+               tc_from: str | None = None, tc_to: str | None = None) -> tuple[str, str]:
+        session, tl, name = self._selection(session_id, segment, tc_from, tc_to)
+        result = export.render(fmt, name, tl, multicam)
+        log.info("Export %s%s der Session „%s“%s: %s, %s Clips, %s Marker%s", fmt,
                  " als Multicam-Sequenz" if multicam and fmt in export.MULTICAM_FORMATS else "", session["name"],
-                 result[0], len(tl.clips), len(tl.markers))
+                 f" (Auswahl „{name}“)" if name != session["name"] else "",
+                 result[0], len(tl.clips), len(tl.markers),
+                 f", Hinweise: {len(tl.problems)}" if tl.problems else "")
         return result
 
-    def export_all(self, session_id: int | None = None, multicam: bool = False) -> list[str]:
-        session, tl = self.timeline(session_id)
+    def export_all(self, session_id: int | None = None, multicam: bool = False, segment: int | None = None,
+                   tc_from: str | None = None, tc_to: str | None = None) -> list[str]:
+        session, tl, name = self._selection(session_id, segment, tc_from, tc_to)
         folder = self.data_dir / "exports" / export.safe_name(session["name"])
         folder.mkdir(parents=True, exist_ok=True)
         paths = []
         # Mit Multicam nur die Formate, die eine Multicam-Sequenz tragen können
         for fmt in (export.MULTICAM_FORMATS if multicam else export.FORMATS):
-            filename, text = export.render(fmt, session["name"], tl, multicam)
+            filename, text = export.render(fmt, name, tl, multicam)
             path = folder / filename
             path.write_text(text, encoding="utf-8", newline="")
             paths.append(str(path))

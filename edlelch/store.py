@@ -63,14 +63,15 @@ DEFAULT_SETTINGS = {
 }
 
 
-EVENT_KINDS = ("start", "cut", "stop", "marker", "mixend", "dve", "dveend")
+# jumpout/jumpin: Timecode-Sprung während der Aufnahme. jumpout trägt den Stand vor dem Sprung, jumpin den danach.
+EVENT_KINDS = ("start", "cut", "stop", "marker", "mixend", "dve", "dveend", "jumpout", "jumpin")
 
 
 @dataclass
 class Event:
     id: int
     session_id: int
-    kind: str            # start | cut | stop | marker | mixend | dve | dveend
+    kind: str            # start | cut | stop | marker | mixend | dve | dveend | jumpout | jumpin
     frames: int          # Timecode als Framezahl, ohne Offsets
     rate: str
     clock: str           # locked | freewheel | system | recovered

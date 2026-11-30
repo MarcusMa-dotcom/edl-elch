@@ -113,6 +113,19 @@ a.btn { color: var(--text); text-decoration: none; display: inline-block; }
 .notice { border: 1px solid var(--amber); border-left-width: 5px; border-radius: 4px; background: #2a2618; padding: 10px 14px;
   margin-bottom: 14px; display: flex; gap: 14px; align-items: center; }
 .notice p { margin: 0; flex: 1; }
+/* Große Warnung: Timecode-Sprung */
+.alarm { border: 2px solid var(--red); border-radius: 6px; background: #3a1512; padding: 16px 20px; margin-bottom: 14px;
+  display: flex; gap: 18px; align-items: flex-start; }
+.alarm h3 { margin: 0 0 6px; font-size: 22px; font-weight: 700; color: #ffb4ad; letter-spacing: .01em; }
+.alarm p { margin: 0 0 6px; font-size: 15px; max-width: 110ch; } .alarm p:last-child { margin-bottom: 0; }
+.alarm .tcs { font-family: var(--mono); font-weight: 600; }
+.alarm > div { flex: 1; }
+.alarm.warn { border-color: var(--amber); background: #2a2618; display: block; }
+.alarm.warn h3 { color: var(--amber); font-size: 18px; }
+.alarm.warn li { margin: 0 0 6px; max-width: 110ch; }
+#segTable td { white-space: nowrap; } #segTable tr.sel td { background: #22262b; }
+.scan { margin-top: 8px; display: grid; gap: 6px; }
+.scan button { text-align: left; }
 .keybox { display: flex; gap: 6px; margin-top: 6px; }
 .keybtn { flex: 1; min-width: 0; text-align: left; background: #121416; border: 1px solid var(--line); border-radius: 3px; padding: 6px 8px;
   cursor: pointer; font-family: var(--mono); font-size: 13px; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
@@ -156,6 +169,7 @@ code { font-family: var(--mono); background: #121416; padding: 1px 5px; border-r
   </div>
 </header>
 <main>
+<div class="alarm" id="jumpAlert" style="display:none" role="alert"><div><h3>Timecode-Sprung</h3><div id="jumpText"></div></div><button class="btn" id="jumpOk">Verstanden</button></div>
 <div class="notice" id="notice" style="display:none"><p id="noticeText"></p><button class="btn" id="noticeOk">Verstanden</button></div>
 
 <section class="view on" id="view-rec">
@@ -239,6 +253,10 @@ code { font-family: var(--mono); background: #121416; padding: 1px 5px; border-r
           <div><label>IP-Adresse des ATEM</label><input type="text" id="qIp" placeholder="192.168.10.240"></div>
           <div><label>M/E</label><select id="qMe"><option value="0">M/E 1</option><option value="1">M/E 2</option><option value="2">M/E 3</option><option value="3">M/E 4</option></select></div>
         </div>
+        <div class="actions" style="margin-top:10px"><button class="btn" id="qScanBtn">Mischer im Netzwerk suchen</button><span id="qScanMsg"></span></div>
+        <div class="scan" id="qScan"></div>
+        <p class="hint">Die Suche läuft über Bonjour und dauert etwa drei Sekunden. Angezeigt werden nur Blackmagic-ATEM-Bildmischer, keine anderen Geräte.
+          Ein Klick auf einen gefundenen Mischer trägt seine IP-Adresse ein. Liegt der Mischer in einem anderen Netz, findet ihn die Suche nicht; dann die Adresse von Hand eintragen.</p>
       </div>
       <div id="qTsl">
         <div class="row">
@@ -328,7 +346,16 @@ code { font-family: var(--mono); background: #121416; padding: 1px 5px; border-r
 <section class="view" id="view-export">
   <div class="panel">
     <h2>Export der aktuellen Session</h2>
+    <div class="alarm warn" id="expWarn" style="display:none"></div>
     <p class="fmt" id="expNote"></p>
+    <label>Abschnitte der Session (durchgehender Timecode je Abschnitt)</label>
+    <table id="segTable"></table>
+    <div class="row" style="max-width:780px">
+      <div><label>Exportieren</label><select id="expSeg"></select></div>
+      <div><label>Von Timecode (leer = Anfang)</label><input type="text" id="expFrom" placeholder="10:00:00:00" autocomplete="off"></div>
+      <div><label>Bis Timecode (leer = Ende)</label><input type="text" id="expTo" placeholder="10:30:00:00" autocomplete="off"></div>
+    </div>
+    <p class="hint" id="expRange"></p>
     <div class="row" style="max-width:520px"><div><label>Sequenz in den XML-Dateien anlegen als</label>
       <select id="expMode"><option value="">Normale Sequenz: fertige Schnittfolge auf einer Spur</option>
         <option value="1">Multicam-Sequenz: Kamera an jedem Schnitt umschaltbar</option></select></div></div>
@@ -385,7 +412,7 @@ code { font-family: var(--mono); background: #121416; padding: 1px 5px; border-r
       <dt>Programm</dt><dd>EDL-Elch, Version <span id="aVersion"></span>. Protokolliert Schnitte und Marker einer Live-Produktion gegen LTC und gibt Schnittlisten aus.</dd>
       <dt>Hersteller</dt><dd>MCS TEAM GmbH</dd>
       <dt>Lizenz</dt><dd>Proprietäre Software. © 2026 MCS TEAM GmbH. Alle Rechte vorbehalten. Nutzung, Vervielfältigung, Veränderung und Weitergabe sind nur mit schriftlicher Zustimmung des Herstellers erlaubt.</dd>
-      <dt>Enthaltene Software Dritter</dt><dd>Flask, Werkzeug, Jinja (BSD), Waitress (ZPL 2.1), NumPy (BSD), sounddevice und PortAudio (MIT), pywebview (BSD), pyserial (BSD), tallytapir (MIT), bmdwire (LGPL 3.0).
+      <dt>Enthaltene Software Dritter</dt><dd>Flask, Werkzeug, Jinja (BSD), Waitress (ZPL 2.1), NumPy (BSD), sounddevice und PortAudio (MIT), pywebview (BSD), pyserial (BSD), tallytapir (MIT), bmdwire (LGPL 3.0), zeroconf (LGPL 2.1).
         Diese Bibliotheken stehen unter ihren eigenen Lizenzen und bleiben Eigentum ihrer Urheber.</dd>
     </dl>
   </div>
@@ -546,6 +573,13 @@ async function loadDetail() {
   document.querySelectorAll("#markers .x").forEach(el => el.onclick = () => api("DELETE", "/api/events/" + el.dataset.id));
   const mixes = detail.clips.filter(c => c.transition).length;
   $("counts").textContent = `${detail.clips.length} Clips` + (mixes ? `, davon ${mixes} mit Blende` : "") + ` · ${detail.markers.filter(m => m.type >= 0).length} Marker`;
+  const ja = detail.jump_alerts || [];
+  $("jumpAlert").style.display = ja.length ? "" : "none";
+  $("jumpText").innerHTML = ja.slice(-3).map(a => `<p><b>${new Date(a.wall * 1000).toLocaleTimeString("de-DE")} Uhr:</b> Der Timecode ist von <span class="tcs">${esc(a.from)}</span> auf <span class="tcs">${esc(a.to)}</span> gesprungen (${esc(a.delta)}). `
+      + (a.recording ? `Die Aufnahme in „${esc(a.session)}“ läuft weiter. Der laufende Clip endet an der Sprungstelle, ein neuer Abschnitt beginnt mit dem neuen Timecode.` : "Es lief keine Aufnahme.") + "</p>").join("")
+    + (ja.length > 3 ? `<p>Dazu ${ja.length - 3} frühere Sprünge.</p>` : "")
+    + (ja.length ? "<p>Bitte prüfen: Timecode-Generator, Kabel und Pegel am LTC-Eingang. Die ISO-Recorder haben den Sprung vermutlich ebenfalls aufgezeichnet. Schnitte direkt an der Sprungstelle können um bis zu drei Bilder ungenau sein. Für den Export stehen die Abschnitte im Reiter „Export“.</p>" : "");
+  if ($("view-export").classList.contains("on")) fillExport();
   const rc = detail.recovered || [];
   $("notice").style.display = rc.length ? "" : "none";
   $("noticeText").textContent = rc.length ? "EDL-Elch wurde beim letzten Mal nicht sauber beendet, während eine Aufnahme lief. Alle Schnitte und Marker sind erhalten, die Aufnahme wurde abgeschlossen: "
@@ -553,6 +587,7 @@ async function loadDetail() {
   if ($("view-setup").classList.contains("on")) fillSessions();
 }
 $("noticeOk").onclick = () => api("POST", "/api/recovered/dismiss");
+$("jumpOk").onclick = () => api("POST", "/api/jumps/dismiss");
 async function setMarker(n) { try { await api("POST", "/api/marker/" + n); } catch (e) { $("counts").textContent = e.message; } }
 function showRecording() {
   const rec = $("rec"), on = !!(state && state.recording), text = on ? "Aufnahme stoppen" : "Aufnahme starten";
@@ -742,6 +777,18 @@ async function fillSetup() {
   showSource();
 }
 $("qGrefresh").onclick = () => loadPorts($("qGport").value);
+$("qScanBtn").onclick = async () => {
+  const btn = $("qScanBtn");
+  btn.disabled = true; btn.textContent = "Suche läuft …"; $("qScan").innerHTML = ""; $("qScanMsg").textContent = "";
+  try {
+    const r = await api("GET", "/api/atem/scan");
+    $("qScan").innerHTML = r.devices.map((d, i) => `<button class="btn" data-ip="${esc(d.ip)}"><b>${esc(d.name)}</b> · ${esc(d.ip)}${d.label && d.label !== d.name ? " · " + esc(d.label) : ""}</button>`).join("");
+    document.querySelectorAll("#qScan [data-ip]").forEach(b => b.onclick = () => { $("qIp").value = b.dataset.ip; flash($("qScanMsg"), "Adresse eingetragen. Mit „Eingang und Quelle übernehmen“ speichern."); });
+    if (!r.devices.length) flash($("qScanMsg"), "Kein Blackmagic-Bildmischer gefunden. Mischer eingeschaltet und im selben Netz? Sonst die IP-Adresse von Hand eintragen.", true);
+    else flash($("qScanMsg"), r.devices.length === 1 ? "1 Mischer gefunden" : r.devices.length + " Mischer gefunden");
+  } catch (e) { flash($("qScanMsg"), e.message, true); }
+  btn.disabled = false; btn.textContent = "Mischer im Netzwerk suchen";
+};
 $("aDev").onchange = fillChannels;
 $("aRefresh").onclick = () => loadDevices($("aDev").value);
 $("qType").onchange = showSource;
@@ -928,10 +975,38 @@ function fillExport() {
                   ["DaVinci Resolve", ["edl", "fcp7xml", "resolve_markers"]], ["Final Cut Pro (FCP X)", ["fcpxml"]], ["Sonstiges", ["csv"]]];
   const f = Object.fromEntries(detail.formats.map(x => [x.key, x]));
   const mc = $("expMode").value === "1";
+  // Abschnitte, Hinweise auf Timecode-Sprünge und die Auswahl des Bereichs
+  const segs = detail.segments || [], probs = detail.problems || [];
+  $("expWarn").style.display = probs.length ? "" : "none";
+  $("expWarn").innerHTML = probs.length ? `<h3>Achtung: Der Timecode dieser Session läuft nicht durchgehend</h3><ul>${probs.map(x => `<li>${esc(x)}</li>`).join("")}</ul>`
+    + `<p><b>Empfehlung:</b> Jeden Abschnitt einzeln exportieren (Auswahl darunter). Innerhalb eines Abschnitts läuft der Timecode durchgehend, damit kommt jedes Schnittprogramm zurecht. `
+    + `Eine EDL oder Sequenz über alle Abschnitte legt die Clips nach ihrem Timecode ab: Bei rückwärts laufendem oder doppeltem Timecode liegen sie dann in falscher Reihenfolge oder übereinander.</p>` : "";
+  const keep = $("expSeg").value;
+  $("expSeg").innerHTML = `<option value="">Alles (${segs.length} ${segs.length === 1 ? "Abschnitt" : "Abschnitte"})</option>` + segs.map(x => `<option value="${x.number}">Nur Abschnitt ${x.number}: ${x.start_tc} bis ${x.end_tc}</option>`).join("");
+  $("expSeg").value = segs.some(x => String(x.number) === keep) ? keep : "";
+  $("segTable").innerHTML = segs.length ? `<thead><tr><th>Abschnitt</th><th>Beginn</th><th class="m">Von</th><th class="m">Bis</th><th class="m">Dauer</th><th class="m">Clips</th><th class="m">Marker</th><th></th></tr></thead><tbody>`
+    + segs.map(x => `<tr class="${String(x.number) === $("expSeg").value ? "sel" : ""}"><td>${x.number}</td><td>${x.origin === "jump" ? `<span class="warn" style="color:var(--amber)">nach Timecode-Sprung</span>` : "Aufnahme gestartet"}${x.midnight ? " · über Mitternacht" : ""}</td>
+        <td class="m">${x.start_tc}</td><td class="m">${x.open ? "läuft" : x.end_tc}</td><td class="m">${x.duration_tc}</td><td class="m">${x.clips}</td><td class="m">${x.markers}</td>
+        <td><button class="btn sm" data-seg="${x.number}">Nur diesen exportieren</button></td></tr>`).join("") + "</tbody>"
+    : `<tbody><tr><td class="empty">Noch keine Aufnahme in dieser Session.</td></tr></tbody>`;
+  document.querySelectorAll("#segTable [data-seg]").forEach(b => b.onclick = () => { $("expSeg").value = b.dataset.seg; $("expFrom").value = $("expTo").value = ""; fillExport(); });
+  const tcOk = v => v === "" || /^\d\d:\d\d:\d\d[:;]\d\d$/.test(v);
+  const from = $("expFrom").value.trim(), to = $("expTo").value.trim(), rangeOk = tcOk(from) && tcOk(to);
+  const q = new URLSearchParams();
+  if (mc) q.set("multicam", "1");
+  if ($("expSeg").value) q.set("segment", $("expSeg").value);
+  if (rangeOk && from) q.set("from", from);
+  if (rangeOk && to) q.set("to", to);
+  const query = [...q].length ? "?" + q.toString() : "";
+  $("expRange").className = "hint" + (rangeOk ? "" : " err");
+  $("expRange").textContent = !rangeOk ? "Timecode bitte als HH:MM:SS:FF eingeben, zum Beispiel 10:05:00:00."
+    : ($("expSeg").value || from || to) ? "Exportiert wird nur die Auswahl. Clips, die über die Grenzen ragen, werden dort beschnitten. Der Dateiname nennt Abschnitt und Bereich."
+    : segs.length > 1 ? "Jede Aufnahme (Start bis Stopp) ist ein Abschnitt. Zwischen den Abschnitten bleibt in der Sequenz eine Lücke, weil der Timecode weitergelaufen ist." : "";
   // Bei „Multicam-Sequenz“ sind Formate ohne Multicam ausgegraut und nicht anklickbar.
   $("exp").innerHTML = groups.map(([name, keys]) => `<div><b>${name}</b>` + keys.map(k => mc && !f[k].multicam
     ? `<a class="off" aria-disabled="true" title="Dieses Format kennt keine Multicam-Sequenz. Dafür oben „Normale Sequenz“ wählen.">${esc(f[k].label)}<small>.${f[k].ext} · kein Multicam</small></a>`
-    : `<a href="/api/export/${k}${mc ? "?multicam=1" : ""}" download>${esc(f[k].label)}${mc ? " als Multicam-Sequenz" : ""}<small>.${f[k].ext}</small></a>`).join("") + "</div>").join("");
+    : !rangeOk ? `<a class="off" aria-disabled="true">${esc(f[k].label)}<small>.${f[k].ext}</small></a>`
+    : `<a href="/api/export/${k}${query}" download>${esc(f[k].label)}${mc ? " als Multicam-Sequenz" : ""}<small>.${f[k].ext}</small></a>`).join("") + "</div>").join("");
   $("expAll").textContent = mc ? "Multicam-Dateien in den Export-Ordner schreiben" : "Alle Dateien in den Export-Ordner schreiben";
   $("expModeHint").textContent = mc
     ? "FCP-7-XML und FCPXML enthalten einen Multicam-Clip mit allen Kameras der Session als Winkel. Jeder Schnitt zeigt die protokollierte Kamera und lässt sich im Schnittprogramm auf eine andere umschalten. Die Offsets der Kameras stecken in der Synchronisation der Winkel. EDL, ALE, Marker-Listen und die Tabelle kennen kein Multicam. Sie sind hier ausgegraut; für diese Dateien „Normale Sequenz“ wählen."
@@ -943,8 +1018,10 @@ function fillExport() {
 }
 $("expMode").onchange = () => { try { localStorage.setItem("edlelch.multicam", $("expMode").value); } catch (e) {} fillExport(); };
 try { $("expMode").value = localStorage.getItem("edlelch.multicam") || ""; } catch (e) {}
+$("expSeg").onchange = $("expFrom").oninput = $("expTo").oninput = () => fillExport();
 $("expAll").onclick = async () => {
-  try { const r = await api("POST", "/api/export-all", {multicam: $("expMode").value === "1"}); flash($("expMsg"), `${r.files.length} Dateien geschrieben nach ${detail.export_dir}`); }
+  try { const r = await api("POST", "/api/export-all", {multicam: $("expMode").value === "1", segment: $("expSeg").value || null, from: $("expFrom").value.trim(), to: $("expTo").value.trim()});
+        flash($("expMsg"), `${r.files.length} Dateien geschrieben nach ${detail.export_dir}`); }
   catch (e) { flash($("expMsg"), e.message, true); }
 };
 

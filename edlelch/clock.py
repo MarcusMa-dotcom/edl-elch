@@ -47,6 +47,8 @@ class MasterClock:
         self._bad = 0
         self._ever_locked = False
         self.jumps = 0            # wie oft der Timecode im Betrieb neu aufgesetzt wurde
+        # Wird bei jedem Sprung aufgerufen: on_jump(zeitpunkt, alter_stand, neuer_stand, rate), Stände als Framezahl
+        self.on_jump = None
 
     def reset(self) -> None:
         with self._lock:
@@ -56,6 +58,7 @@ class MasterClock:
 
     def observe(self, t: float, frame_pos: float, rate: Rate) -> None:
         """Zum Zeitpunkt t (monotonic) stand der Timecode bei frame_pos Frames."""
+        jump = None
         with self._lock:
             if self._rate != rate or self._good == 0:
                 self._jam(t, frame_pos, rate)
@@ -69,6 +72,7 @@ class MasterClock:
                 if self._bad >= 3 or self._good < 2:
                     if self._ever_locked:
                         self.jumps += 1
+                        jump = (t, predicted % day, frame_pos % day, rate)
                     self._jam(t, frame_pos, rate)
             else:
                 self._bad = 0
@@ -78,6 +82,8 @@ class MasterClock:
                 if self._good >= 2:
                     self._ever_locked = True
             self._last_obs = t
+        if jump is not None and self.on_jump is not None:
+            self.on_jump(*jump)             # außerhalb der Sperre: der Empfänger darf die Uhr lesen
 
     def _jam(self, t: float, frame_pos: float, rate: Rate) -> None:
         self._rate = rate

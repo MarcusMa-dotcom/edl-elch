@@ -4,7 +4,7 @@ build-backend = "setuptools.build_meta"
 
 [project]
 name = "edlelch"
-version = "0.5.0"
+version = "0.6.0"
 license = {text = "Proprietary"}
 authors = [{name = "MCS TEAM GmbH"}]
 description = "Schnitte und Marker einer Live-Produktion gegen LTC protokollieren und als EDL/XML ausgeben"
@@ -18,7 +18,7 @@ dependencies = [
 
 [project.optional-dependencies]
 window = ["pywebview>=5"]
-atem = ["bmdwire>=1.12,<2"]
+atem = ["bmdwire>=1.12,<2", "zeroconf>=0.130"]
 tsl = ["tallytapir @ git+https://github.com/MarcusMa-dotcom/tally-tapir-lib@v0.1.0"]
 gpio = ["pyserial>=3.5"]
 dev = ["pytest>=8"]

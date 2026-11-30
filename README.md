@@ -7,6 +7,9 @@ gegen den LTC-Timecode und gibt daraus Schnittlisten für Premiere, Avid, Resolv
 - **Programmsignal:** TSL UMD Tally (V3.1, V4.0, V5.0), Tally-Kontakte über einen Arduino (GPIO), Blackmagic ATEM oder von Hand
 - **Kameras:** 1 bis 99, jede mit eigener Tally-Nummer, falls sie am Mischer auf einem anderen Eingang liegt
 - **Rückfall auf das Programm:** wahlweise Schnitt auf die Programm-Aufzeichnung, solange keine Kamera auf Sendung ist
+- **Timecode-Sprünge:** große Warnung, der Clip wird an der Sprungstelle geteilt, nichts geht verloren. Export nach
+  Abschnitt oder Timecode-Bereich, mit Hinweis auf rückwärts laufenden oder doppelten Timecode
+- **ATEM finden:** Blackmagic-Bildmischer über Bonjour suchen statt die IP-Adresse einzutippen
 - **Offsets:** je Kamera in Frames und global, auch nach der Aufnahme änderbar
 - **Blenden und DVE:** zwei rote Kameras werden zur weichen Blende, mehr als zwei zum Hinweis-Marker
 - **Marker:** fünf Typen, per Klick, Stream Deck oder Tastatur. Die Tasten lassen sich frei festlegen, indem man sie einmal drückt
@@ -23,10 +26,10 @@ Die ausführliche Anleitung steht im Handbuch: **[docs/EDL-Elch-Handbuch.pdf](do
 
 ## Mac-App
 
-Fertig gebaut für Macs mit Apple-Chip: **[release/EDL-Elch-macOS-arm64.zip](release/EDL-Elch-macOS-arm64.zip)**.
-Python und alle Bibliotheken sind enthalten.
+Fertig gebaut für Macs mit Apple-Chip: **[release/EDL-Elch-macOS-arm64.dmg](release/EDL-Elch-macOS-arm64.dmg)**,
+daneben dieselbe App als ZIP. Python und alle Bibliotheken sind enthalten.
 
-1. ZIP entpacken, `EDL-Elch.app` nach „Programme“ ziehen.
+1. DMG öffnen, `EDL-Elch` auf „Programme“ ziehen.
 2. Die App ist nicht bei Apple signiert. Beim ersten Start unter Systemeinstellungen > Datenschutz & Sicherheit
    auf „Dennoch öffnen“ gehen, oder im Terminal:
 
@@ -103,7 +106,7 @@ bei Tally mit Spannung einen Optokoppler dazwischen. Einzelheiten im Handbuch, A
 
 ## Stand
 
-- Geprüft: 131 automatische Tests, darunter die Rechte beider Rollen an jeder Adresse der Schnittstelle; Probelauf mit
+- Geprüft: 142 automatische Tests (13 davon brauchen Apples FCPXML-DTD aus Final Cut oder Motion), darunter die Rechte beider Rollen an jeder Adresse der Schnittstelle; Probelauf mit
   Aufnahmeformat 50p auf das einzelne Bild genau; Probeläufe mit simuliertem LTC und TSL bildgenau; Import der FCP-7-XML in
   Premiere Pro 2027 mit Schnitten, Kamera-Offsets, Blenden und Markern, als normale Sequenz und als Multicam-Sequenz
   (Winkel, aktive Kamera, Offsets, Umschalten, Blende); FCPXML für Final Cut Pro X gegen Apples Formatbeschreibung (DTD 1.9); harter Abbruch der gebauten App mitten in der
@@ -127,6 +130,7 @@ Vervielfältigung, Veränderung und Weitergabe nur mit schriftlicher Zustimmung 
 | [tallytapir](https://github.com/MarcusMa-dotcom/tally-tapir-lib) | TSL UMD empfangen und senden | MIT |
 | [bmdwire](https://github.com/lucas-romanenko/bmdwire) (atemwire) | Blackmagic ATEM | LGPL-3.0 |
 | [pyserial](https://github.com/pyserial/pyserial) | Arduino am USB-Anschluss lesen | BSD |
+| [zeroconf](https://github.com/python-zeroconf/python-zeroconf) | ATEM-Mischer über Bonjour finden | LGPL-2.1 |
 | numpy, sounddevice (PortAudio) | LTC lesen | BSD, MIT |
 | Flask, Werkzeug, Waitress | Web-App, Anmeldung, Passwort-Hashes | BSD, ZPL 2.1 |
 | pywebview | Fenster der App | BSD |

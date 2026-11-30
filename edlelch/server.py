@@ -367,6 +367,19 @@ def create_app(engine: Engine) -> Flask:
     def backup_session(session_id: int):
         return {"path": engine.backup_session(session_id)}
 
+    @app.post("/api/jumps/dismiss")
+    @need("admin")
+    def dismiss_jumps():
+        engine.dismiss_jumps()
+        return {"ok": True}
+
+    @app.get("/api/atem/scan")
+    @need("admin")
+    def atem_scan():
+        """ATEM-Bildmischer im Netzwerk über Bonjour suchen (dauert etwa drei Sekunden)."""
+        from .discover import find_atems
+        return {"devices": find_atems()}
+
     @app.post("/api/recovered/dismiss")
     @need("admin")
     def dismiss_recovered():
@@ -378,12 +391,18 @@ def create_app(engine: Engine) -> Flask:
     @need("admin")
     def export_file(fmt: str):
         return download(*engine.export(fmt, request.args.get("session", type=int),
-                                       request.args.get("multicam", "") in ("1", "true")))
+                                       request.args.get("multicam", "") in ("1", "true"),
+                                       request.args.get("segment", type=int),
+                                       request.args.get("from"), request.args.get("to")))
 
     @app.post("/api/export-all")
     @need("admin")
     def export_all():
-        return {"files": engine.export_all(multicam=bool(body().get("multicam")))}
+        b = body()
+        segment = b.get("segment")
+        return {"files": engine.export_all(multicam=bool(b.get("multicam")),
+                                           segment=int(segment) if segment not in (None, "") else None,
+                                           tc_from=b.get("from"), tc_to=b.get("to"))}
 
     # ---- Einstellungen: Nutzer und Netzwerk --------------------------------
     @app.get("/api/users")

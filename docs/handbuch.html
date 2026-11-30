@@ -5,7 +5,7 @@
 <title>EDL-Elch Handbuch</title>
 <style>
 @page { size: A4; margin: 22mm 19mm 20mm 19mm;
-  @bottom-left { content: "EDL-Elch Handbuch, Version 0.5.0"; font: 8pt "Helvetica Neue", Helvetica, Arial, sans-serif; color: #666; }
+  @bottom-left { content: "EDL-Elch Handbuch, Version 0.6.0"; font: 8pt "Helvetica Neue", Helvetica, Arial, sans-serif; color: #666; }
   @bottom-right { content: counter(page); font: 8pt "Helvetica Neue", Helvetica, Arial, sans-serif; color: #666; } }
 @page :first { @bottom-left { content: ""; } @bottom-right { content: ""; } }
 * { box-sizing: border-box; }
@@ -51,7 +51,7 @@ figcaption { font-size: 8.5pt; color: #444; margin-top: 3pt; }
   <div class="meta">
     <p>Handbuch: Aufbau, Bedienung, Funktionsweise, Import in die Schnittprogramme</p>
     <p>Hersteller: MCS TEAM GmbH. Proprietäre Software, alle Rechte vorbehalten.</p>
-    <p>Version 0.5.0, Stand 13. November 2026</p>
+    <p>Version 0.6.0, Stand 30. November 2026</p>
   </div>
 </div>
 
@@ -62,7 +62,7 @@ figcaption { font-size: 8.5pt; color: #444; margin-top: 3pt; }
   <p class="l1">3 Aufbau und Verkabelung</p><p>3.1 Tally-Kontakte über einen Arduino</p>
   <p class="l1">4 Einrichtung</p><p>4.1 Sessions</p><p>4.2 Timecode</p><p>4.3 Quelle für das Programmsignal</p><p>4.4 Kameras und Offsets</p><p>4.5 Blenden, Marker und Tasten</p><p>4.6 Aufnahmeformat: 50p bei 25er Timecode</p>
   <p class="l1">5 Aufnahme</p><p>5.1 Die Anzeige</p><p>5.2 Ablauf einer Produktion</p><p>5.3 Marker, Tasten und Stream Deck</p>
-  <p class="l1">6 Wie EDL-Elch arbeitet</p><p>6.1 Timecode lesen</p><p>6.2 Schnitte erkennen</p><p>6.3 Blenden und DVE</p><p>6.4 Offsets</p><p>6.5 Datensicherheit und Absturz</p>
+  <p class="l1">6 Wie EDL-Elch arbeitet</p><p>6.1 Timecode lesen</p><p>6.2 Schnitte erkennen</p><p>6.3 Blenden und DVE</p><p>6.4 Offsets</p><p>6.5 Datensicherheit und Absturz</p><p>6.6 Start, Stopp und Timecode-Sprünge</p>
   <p class="l1">7 Export</p>
   <p class="l1">8 Import in die Schnittprogramme</p><p>8.1 Adobe Premiere Pro</p><p>8.2 DaVinci Resolve</p><p>8.3 Avid Media Composer</p><p>8.4 Final Cut Pro</p>
   <p class="l1">9 Probelauf ohne Technik</p>
@@ -122,14 +122,18 @@ figcaption { font-size: 8.5pt; color: #444; margin-top: 3pt; }
 
 <h1>2 Installation</h1>
 <h2>2.1 Mac-App</h2>
-<p>Im Repository liegt unter <code>release/EDL-Elch-macOS-arm64.zip</code> ein fertig gebautes Programm für Macs mit Apple-Chip. Es enthält Python und alle Bibliotheken, es muss nichts weiter installiert werden.</p>
+<p>Im Repository liegt unter <code>release/EDL-Elch-macOS-arm64.dmg</code> ein fertig gebautes Programm für Macs mit Apple-Chip, daneben dieselbe App als ZIP. Es enthält Python und alle Bibliotheken, es muss nichts weiter installiert werden.</p>
 <ol class="steps">
-  <li>ZIP entpacken und <b>EDL-Elch.app</b> in den Ordner „Programme“ ziehen.</li>
+  <li>DMG öffnen und <b>EDL-Elch</b> auf <b>Programme</b> ziehen.</li>
   <li>Beim ersten Start meldet macOS, die App stamme von einem nicht verifizierten Entwickler. Die App ist nicht bei Apple signiert. Einmal freigeben: <b>Systemeinstellungen &gt; Datenschutz &amp; Sicherheit</b>, ganz unten bei EDL-Elch auf <b>Dennoch öffnen</b>. Alternativ im Terminal: <code>xattr -dr com.apple.quarantine /Applications/EDL-Elch.app</code></li>
   <li>macOS fragt nach dem <b>Mikrofon</b>. Erlauben, denn der LTC kommt über einen Audio-Eingang. Ohne die Erlaubnis liefert die Soundkarte nur Stille.</li>
   <li>Je nach System fragt macOS außerdem nach dem Zugriff auf das <b>lokale Netzwerk</b> (für TSL und ATEM) und auf den Ordner <b>Dokumente</b> (dort liegen Datenbank und Exporte).</li>
 </ol>
 <p>Die App öffnet ein Fenster. Dieselbe Oberfläche ist gleichzeitig im Browser unter <code>http://127.0.0.1:8765/</code> erreichbar.</p>
+<h3>Signieren, damit macOS nicht mehr nachfragt</h3>
+<p>Die Rückfrage beim ersten Start verschwindet, wenn die App mit einer <b>Developer ID</b> signiert und von Apple beglaubigt ist. Dafür braucht der Hersteller eine Mitgliedschaft im Apple Developer Program (99 US-Dollar im Jahr, für eine Firma mit D-U-N-S-Nummer). Das Bauskript ist darauf vorbereitet:</p>
+<pre>CODESIGN_IDENTITY="Developer ID Application: Firma GmbH (TEAMID)" NOTARY_PROFILE="edlelch" packaging/build_mac.sh</pre>
+<p>Es signiert die App mit geschützter Laufzeit, signiert die DMG, reicht sie zur Beglaubigung bei Apple ein und heftet die Bestätigung an. Den Zugang für die Beglaubigung legt man einmal mit <code>xcrun notarytool store-credentials</code> im Schlüsselbund ab. Dieser Weg ist vorbereitet, aber mangels Zertifikat nicht erprobt.</p>
 
 <h2>2.2 Aus dem Quelltext</h2>
 <p>Voraussetzung ist Python 3.10 oder neuer. Das Startskript richtet beim ersten Aufruf eine eigene Umgebung im Ordner <code>.venv</code> ein und lädt die Bibliotheken.</p>
@@ -215,6 +219,13 @@ T 01000000           Stand aller Eingänge, erstes Zeichen = Eingang 1, 1 = gesc
   <tr><td>Manuell</td><td>Schnitt per Klick auf eine Kamerakachel oder über die Adresse <code>/api/cut/&lt;Eingang&gt;</code>.</td></tr>
   <tr><td>Simulator</td><td>Schaltet zufällig um. Nur zum Ausprobieren der Oberfläche.</td></tr>
 </table>
+<h3>ATEM im Netzwerk suchen</h3>
+<p>Statt die IP-Adresse einzutippen, findet <b>Mischer im Netzwerk suchen</b> die Blackmagic-Bildmischer über Bonjour. Die Suche dauert etwa drei Sekunden. Ein Klick auf einen Treffer trägt seine Adresse ein, danach mit „Eingang und Quelle übernehmen“ speichern.</p>
+<figure class="narrow"><img src="bilder/atem-suche.png" alt="ATEM im Netzwerk suchen">
+<figcaption>Suche nach ATEM-Mischern. Die beiden Treffer im Bild sind ein Beispiel.</figcaption></figure>
+<p>Angezeigt werden nur ATEM-Bildmischer. Sie melden sich im Netz als Dienst <span class="mono">_blackmagic._tcp</span> mit dem Eintrag <span class="mono">class=AtemSwitcher</span>. EDL-Elch verlangt beides. Drucker und andere Geräte nutzen andere Dienste, andere Blackmagic-Geräte wie HyperDeck tragen eine andere Klasse und erscheinen deshalb nicht. Bonjour reicht nur bis zur Grenze des eigenen Netzes: Steht der Mischer in einem anderen Netz oder VLAN, die Adresse von Hand eintragen.</p>
+<p class="state">Stand der Prüfung</p>
+<p>Die Auswahl ist mit drei im Rechner angemeldeten Testgeräten geprüft (ATEM, HyperDeck, Drucker): Gefunden wird nur der ATEM. Mit einem echten ATEM ist die Suche noch nicht gelaufen. Die Kennung stammt aus der Geräteerkennung von Bitfocus Companion.</p>
 <h3>Einstellungen für TSL</h3>
 <table>
   <tr><th style="width:26%">Feld</th><th>Bedeutung</th></tr>
@@ -417,6 +428,25 @@ Source-Timecode = Record-Timecode + Offset der Kamera</pre>
 <p class="state">Stand der Prüfung</p>
 <p>Geprüft mit der gebauten Mac-App: Das Programm wurde mitten in der Aufnahme hart beendet, unmittelbar nach einem Marker. Nach dem Neustart waren alle sechs Clips und der Marker vorhanden. Ein Stromausfall des Rechners selbst ist nicht geprüft.</p>
 
+<h2>6.6 Start, Stopp und Timecode-Sprünge</h2>
+<p>Ein Schnittprogramm legt jeden Schnitt an die Stelle seines Record-Timecodes. Das gilt für die EDL wie für die XML-Dateien. Daraus folgt, was eine Schnittliste verträgt und was nicht:</p>
+<table>
+  <tr><th style="width:30%">Fall</th><th style="width:22%">Verträgt die EDL das?</th><th>Was EDL-Elch tut</th></tr>
+  <tr><td>Aufnahme stoppen und später wieder starten, der Timecode läuft weiter</td><td>Ja. Zwischen den Aufnahmen bleibt eine Lücke.</td><td>Jede Aufnahme ist ein eigener <b>Abschnitt</b>. Kein Hinweis nötig.</td></tr>
+  <tr><td>Der Timecode springt während der Aufnahme nach vorn</td><td>Ja, es entsteht eine Lücke. Der Clip über der Sprungstelle wäre aber falsch lang.</td><td>Große Warnung. Der laufende Clip endet beim alten Stand, ein neuer Abschnitt beginnt beim neuen.</td></tr>
+  <tr><td>Der Timecode springt zurück, oder eine zweite Aufnahme beginnt bei einem früheren Timecode</td><td>Nein. Die späteren Clips liegen in der Sequenz vor den früheren.</td><td>Warnung und Hinweis im Export. Abschnitte einzeln exportieren.</td></tr>
+  <tr><td>Derselbe Timecode-Bereich kommt zweimal vor, etwa nach einem Neustart des Generators</td><td>Nein. Die Clips liegen übereinander, und in den ISO-Aufnahmen ist der Timecode nicht mehr eindeutig.</td><td>Hinweis im Export. Abschnitte einzeln exportieren und die ISO-Dateien getrennt halten.</td></tr>
+  <tr><td>Die Aufnahme läuft über Mitternacht (Timecode als Uhrzeit)</td><td>Nein. Der Timecode springt von 23:59:59 auf 00:00:00.</td><td>Hinweis im Export. Vor Mitternacht stoppen und neu starten oder einen Timecode ohne Tageswechsel verwenden.</td></tr>
+</table>
+<h3>Wie ein Sprung erkannt wird</h3>
+<p>Die Master-Clock vergleicht jedes gelesene LTC-Bild mit dem erwarteten Stand. Einen einzelnen Ausreißer ignoriert sie. Weichen drei Bilder nacheinander ab, gilt der Timecode als gesprungen: Die Uhr setzt neu auf, die Oberfläche zeigt eine große rote Warnung mit altem und neuem Stand, und im Protokoll steht „TIMECODE-SPRUNG“. Die Warnung bleibt stehen, bis sie mit „Verstanden“ bestätigt wird.</p>
+<figure><img src="bilder/timecode-sprung.png" alt="Warnung bei einem Timecode-Sprung">
+<figcaption>Warnung bei einem Timecode-Sprung während der Aufnahme.</figcaption></figure>
+<p>Läuft eine Aufnahme, geht sie weiter. Es geht kein Clip verloren: Der laufende Clip wird an der Sprungstelle geteilt, die Markerliste bekommt den Hinweis „Timecode-Sprung von … auf …“. Weil der Sprung erst nach drei Bildern feststeht, können Schnitte unmittelbar an der Sprungstelle um bis zu drei Bilder ungenau sein.</p>
+<div class="note">Ein Sprung im LTC kommt in aller Regel auch bei den ISO-Recordern an. Deren Dateien haben dann denselben Bruch oder beginnen neu. Deshalb passt der abschnittsweise Export: Jeder Abschnitt verweist nur auf Timecode, der in den Aufnahmen durchgehend vorhanden ist.</div>
+<p class="state">Stand der Prüfung</p>
+<p>Geprüft mit echtem Audio über ein virtuelles Kabel: LTC mit einem Sprung um 30 Minuten zurück und einem um 90 Minuten nach vorn während der Aufnahme. Beide Sprünge wurden nach drei Bildern erkannt, es entstanden drei Abschnitte mit allen Clips, der rückwärts laufende Timecode wurde gemeldet. Wie sich ein bestimmter ISO-Recorder bei einem Sprung verhält, ist nicht geprüft.</p>
+
 <h1>7 Export</h1>
 <figure><img src="bilder/oberflaeche-export.png" alt="Reiter Export">
 <figcaption>Reiter „Export“. Die Dateien sind nach Schnittprogramm sortiert.</figcaption></figure>
@@ -431,6 +461,17 @@ Source-Timecode = Record-Timecode + Offset der Kamera</pre>
   <tr><td>Marker-EDL, <span class="mono">.edl</span></td><td>Resolve</td><td>Marker mit Farbe, Text und Dauer.</td></tr>
   <tr><td>Tabelle, <span class="mono">.csv</span></td><td>Excel, Numbers</td><td>Alle Schnitte und Marker als Liste.</td></tr>
 </table>
+<h3>Abschnitte und Timecode-Bereich</h3>
+<p>Über der Dateiliste steht die Tabelle der <b>Abschnitte</b>. Ein Abschnitt ist ein Stück mit durchgehendem Timecode: Er beginnt mit jedem Start der Aufnahme und nach jedem Timecode-Sprung. Läuft der Timecode der Session nicht durchgehend, steht darüber eine Warnung mit den einzelnen Befunden.</p>
+<figure><img src="bilder/export-abschnitte.png" alt="Export mit Abschnitten und Timecode-Bereich">
+<figcaption>Session mit Timecode-Sprüngen: Warnung, Abschnitte und die Auswahl von Abschnitt und Bereich.</figcaption></figure>
+<table>
+  <tr><th style="width:27%">Feld</th><th>Wirkung</th></tr>
+  <tr><td>Exportieren</td><td>„Alles“ oder genau ein Abschnitt. Die Schaltfläche „Nur diesen exportieren“ in der Tabelle wählt ihn aus.</td></tr>
+  <tr><td>Von Timecode, Bis Timecode</td><td>Grenzt den Export auf einen Timecode-Bereich ein, mit oder ohne Abschnitt. Eingabe als <span class="mono">HH:MM:SS:FF</span>. Leer heißt Anfang beziehungsweise Ende. „Von“ zählt mit, „Bis“ nicht.</td></tr>
+</table>
+<p>Die Auswahl gilt für jede einzelne Datei und für den Export-Ordner. Clips, die über die Grenzen ragen, werden dort beschnitten, ihr Quell-Timecode wandert mit. Marker außerhalb fallen weg. Der Dateiname nennt die Auswahl, zum Beispiel <span class="mono">Abendshow Abschnitt 2 09.30.02.00 bis 09.30.10.00.edl</span>.</p>
+
 <h3>Normale Sequenz oder Multicam-Sequenz</h3>
 <p>Über der Dateiliste steht die Auswahl <b>Sequenz in den XML-Dateien anlegen als</b>. Sie gilt für die einzelnen Schaltflächen und für „Alle Dateien in den Export-Ordner schreiben“. Die Dateien einer Multicam-Sequenz tragen den Zusatz <span class="mono">_Multicam</span> im Namen.</p>
 <table>
@@ -552,7 +593,7 @@ Source-Timecode = Record-Timecode + Offset der Kamera</pre>
 <h2>8.4 Final Cut Pro (FCP X)</h2>
 <p>Final Cut Pro, früher Final Cut Pro X, liest die Datei <span class="mono">.fcpxml</span>, wahlweise als normale Sequenz oder als Multicam-Sequenz mit einem Winkel je Kamera.</p>
 <p class="state">Stand der Prüfung</p>
-<p>Beide Fassungen bestehen die Prüfung gegen Apples eigene Formatbeschreibung für FCPXML 1.9 (DTD aus dem Programmpaket von Motion), auch mit 50p, Drop-Frame, Programm-Feed, Blenden, Markern und Lücken. Die Prüfung läuft als automatischer Test mit. Der Import in Final Cut selbst und das Verknüpfen der Medien sind nicht geprüft, weil Final Cut auf dem Prüfrechner nicht installiert ist. Offen ist vor allem, ob Final Cut die ISO-Dateien beim erneuten Verknüpfen annimmt: Die Datei beschreibt jede Kamera als Quelle über 24 Stunden ab 00:00:00:00, die echten Aufnahmen sind kürzer.</p>
+<p>Beide Fassungen bestehen die Prüfung gegen Apples eigene Formatbeschreibung für FCPXML 1.9 (DTD aus dem Programmpaket von Motion), auch mit 50p, Drop-Frame, Programm-Feed, Blenden, Markern und Lücken. Die Prüfung läuft als automatischer Test mit, solange Final Cut oder Motion installiert ist. Zuletzt bestanden hat sie am 13. November 2026; seit Motion auf dem Prüfrechner fehlt, wird sie übersprungen. Der Import in Final Cut selbst und das Verknüpfen der Medien sind nicht geprüft, weil Final Cut auf dem Prüfrechner nicht installiert ist. Offen ist vor allem, ob Final Cut die ISO-Dateien beim erneuten Verknüpfen annimmt: Die Datei beschreibt jede Kamera als Quelle über 24 Stunden ab 00:00:00:00, die echten Aufnahmen sind kürzer.</p>
 <ol class="steps">
   <li><b>Ablage &gt; Importieren &gt; XML…</b> und die <span class="mono">.fcpxml</span> wählen. Es entstehen ein Ereignis und ein Projekt mit dem Namen der Session.</li>
   <li>Die Clips sind zunächst ohne Medien. Im Browser markieren, <b>Ablage &gt; Dateien erneut verknüpfen…</b> und die ISO-Aufnahmen zuweisen.</li>
@@ -602,6 +643,9 @@ Source-Timecode = Record-Timecode + Offset der Kamera</pre>
   <tr><td>Stream Deck löst nichts mehr aus</td><td>Unter „Einstellungen“ ist die Steuerung über HTTP-Adressen abgeschaltet, oder das Stream Deck hängt an einem anderen Rechner. Die Adressen gelten nur am Rechner von EDL-Elch.</td></tr>
   <tr><td>Eine Kamera wird nie rot, obwohl sie auf Sendung ist</td><td>Ihre Tally-Nummer stimmt nicht mit dem Eingang am Mischer überein. Im Protokoll steht „Tally-Nummer … gehört zu keiner eingerichteten Kamera“ mit der Nummer, die der Mischer meldet. Diese Nummer in die Spalte „Tally“ eintragen.</td></tr>
   <tr><td>Kurze Clips auf dem Programm zwischen zwei Kameras</td><td>Der Mischer meldet die neue Kamera mehr als eine Zehntelsekunde nach dem Erlöschen der alten. Dann ist tatsächlich kurz keine Kamera rot. Den Rückfall abschalten oder die Tally-Ausgabe am Mischer prüfen.</td></tr>
+  <tr><td>Große rote Warnung „Timecode-Sprung“</td><td>Der anliegende LTC ist gesprungen: Generator neu gestartet oder umgestellt, Kabel gezogen, andere Timecode-Quelle. Die Aufnahme läuft weiter, siehe Abschnitt 6.6. Ursache beheben, ISO-Recorder prüfen, später abschnittsweise exportieren.</td></tr>
+  <tr><td>Im Schnittprogramm liegen Clips übereinander oder in falscher Reihenfolge</td><td>Die Session enthält rückwärts laufenden oder doppelten Timecode. Im Reiter „Export“ jeden Abschnitt einzeln exportieren.</td></tr>
+  <tr><td>Die Suche findet den ATEM nicht</td><td>Mischer aus, in einem anderen Netz oder VLAN, oder macOS hat EDL-Elch den Zugriff auf das lokale Netzwerk nicht erlaubt. Die IP-Adresse lässt sich immer von Hand eintragen.</td></tr>
   <tr><td>Die falsche Kachel wird rot</td><td>„TSL-Adresse von Eingang 1“ passt nicht, oder die Spalte „Tally“ der Kameras.</td></tr>
   <tr><td>Bei TSL V3.1 werden Kameras rot, die in der Vorschau sind</td><td>„Programm-Tally bei V3.1“ steht auf dem falschen Bit.</td></tr>
   <tr><td>Alle Schnitte liegen gleichmäßig einige Bilder daneben</td><td>Globalen Offset einstellen, siehe Abschnitt 4.4. Über TCP außerdem das TSL-Protokoll fest einstellen.</td></tr>
@@ -638,6 +682,9 @@ Source-Timecode = Record-Timecode + Offset der Kamera</pre>
   <tr><td><code>GET /api/sessions/&lt;Nr&gt;/file</code></td><td>Session als Datei laden.</td></tr>
   <tr><td><code>POST /api/sessions/import</code></td><td>Session aus einer Session-Datei anlegen, Inhalt im Feld <span class="mono">data</span>.</td></tr>
   <tr><td><code>GET /api/serial-ports</code></td><td>Serielle Anschlüsse für den Arduino.</td></tr>
+  <tr><td><code>GET /api/atem/scan</code></td><td>ATEM-Bildmischer über Bonjour suchen, dauert etwa drei Sekunden.</td></tr>
+  <tr><td><code>GET /api/export/&lt;Format&gt;?segment=2&amp;from=…&amp;to=…</code></td><td>Nur einen Abschnitt und/oder einen Timecode-Bereich exportieren.</td></tr>
+  <tr><td><code>POST /api/jumps/dismiss</code></td><td>Warnung über Timecode-Sprünge bestätigen.</td></tr>
   <tr><td><code>GET /api/export/&lt;Format&gt;</code></td><td>Datei laden. Formate: <span class="mono">edl, fcp7xml, fcpxml, ale, avid_markers, resolve_markers, csv</span>.</td></tr>
   <tr><td><code>POST /api/export-all</code></td><td>Alle Formate in den Export-Ordner schreiben.</td></tr>
   <tr><td><code>GET /api/source/log</code></td><td>Was die Quelle zuletzt empfangen hat und woher jeder Programmwechsel kam.</td></tr>

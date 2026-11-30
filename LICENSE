@@ -22,6 +22,7 @@ von dieser Lizenz nicht erfasst:
   pyserial                                                           BSD-3-Clause
   tallytapir                                                         MIT
   bmdwire (atemwire)                                                 LGPL-3.0
+  zeroconf (Bonjour-Suche)                                           LGPL-2.1-or-later
 
-Hinweis zu bmdwire: Die LGPL verlangt unter anderem, dass die Bibliothek austauschbar bleibt
+Hinweis zu bmdwire und zeroconf: Die LGPL verlangt unter anderem, dass die Bibliothek austauschbar bleibt
 und ihr Lizenztext mitgeliefert wird. In der Mac-App liegt sie als eigenes Python-Paket vor.
