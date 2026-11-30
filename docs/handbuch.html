@@ -5,7 +5,7 @@
 <title>EDL-Elch Handbuch</title>
 <style>
 @page { size: A4; margin: 22mm 19mm 20mm 19mm;
-  @bottom-left { content: "EDL-Elch Handbuch, Version 0.6.0"; font: 8pt "Helvetica Neue", Helvetica, Arial, sans-serif; color: #666; }
+  @bottom-left { content: "EDL-Elch Handbuch, Version 0.6.1"; font: 8pt "Helvetica Neue", Helvetica, Arial, sans-serif; color: #666; }
   @bottom-right { content: counter(page); font: 8pt "Helvetica Neue", Helvetica, Arial, sans-serif; color: #666; } }
 @page :first { @bottom-left { content: ""; } @bottom-right { content: ""; } }
 * { box-sizing: border-box; }
@@ -50,8 +50,8 @@ figcaption { font-size: 8.5pt; color: #444; margin-top: 3pt; }
   </div>
   <div class="meta">
     <p>Handbuch: Aufbau, Bedienung, Funktionsweise, Import in die Schnittprogramme</p>
-    <p>Hersteller: MCS TEAM GmbH. Proprietäre Software, alle Rechte vorbehalten.</p>
-    <p>Version 0.6.0, Stand 30. November 2026</p>
+    <p>Hersteller: MCS TEAM GmbH. Freie Software unter der MIT-Lizenz.</p>
+    <p>Version 0.6.1, Stand 30. November 2026</p>
   </div>
 </div>
 
@@ -808,8 +808,8 @@ Source-Timecode = Record-Timecode + Offset der Kamera</pre>
 <table>
   <tr><th style="width:26%">Angabe</th><th>Inhalt</th></tr>
   <tr><td>Hersteller</td><td>MCS TEAM GmbH</td></tr>
-  <tr><td>Lizenz</td><td>Proprietäre Software. © 2026 MCS TEAM GmbH. Alle Rechte vorbehalten. Nutzung, Vervielfältigung, Veränderung und Weitergabe sind nur mit schriftlicher Zustimmung des Herstellers erlaubt. Der vollständige Text steht in der Datei <span class="mono">LICENSE</span>.</td></tr>
-  <tr><td>Software Dritter</td><td>Flask, Werkzeug, Jinja (BSD), Waitress (ZPL 2.1), NumPy (BSD), sounddevice und PortAudio (MIT), pywebview (BSD), pyserial (BSD), tallytapir (MIT), bmdwire (LGPL 3.0). Diese Bibliotheken stehen unter ihren eigenen Lizenzen.</td></tr>
+  <tr><td>Lizenz</td><td>MIT-Lizenz, seit Version 0.6.1. © 2026 MCS TEAM GmbH. Das Programm darf frei benutzt, kopiert, verändert und weitergegeben werden, auch kommerziell, solange der Urheberrechtsvermerk und der Lizenztext erhalten bleiben. Es wird ohne Gewähr bereitgestellt. Der vollständige Text steht in der Datei <span class="mono">LICENSE</span>.</td></tr>
+  <tr><td>Software Dritter</td><td>Flask, Werkzeug, Jinja (BSD), Waitress (ZPL 2.1), NumPy (BSD), sounddevice und PortAudio (MIT), pywebview (BSD), pyserial (BSD), tallytapir (MIT), bmdwire (LGPL 3.0), zeroconf (LGPL 2.1). Diese Bibliotheken stehen unter ihren eigenen Lizenzen, siehe <span class="mono">THIRD-PARTY.md</span>.</td></tr>
 </table>
 <p>Dieselben Angaben stehen im Programm unter „Einstellungen“, Abschnitt „Über EDL-Elch“.</p>
 

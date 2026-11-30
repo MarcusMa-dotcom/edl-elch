@@ -120,8 +120,8 @@ bei Tally mit Spannung einen Optokoppler dazwischen. Einzelheiten im Handbuch, A
 
 ## Hersteller und Lizenz
 
-EDL-Elch ist proprietäre Software der MCS TEAM GmbH. © 2026 MCS TEAM GmbH, alle Rechte vorbehalten. Nutzung,
-Vervielfältigung, Veränderung und Weitergabe nur mit schriftlicher Zustimmung des Herstellers, siehe [LICENSE](LICENSE).
+Hersteller ist die MCS TEAM GmbH. EDL-Elch steht seit Version 0.6.1 unter der MIT-Lizenz, © 2026 MCS TEAM GmbH,
+siehe [LICENSE](LICENSE). Die Lizenzen der verwendeten Bibliotheken stehen in [THIRD-PARTY.md](THIRD-PARTY.md).
 
 ## Verwendete Bibliotheken
 

@@ -1,7 +1,7 @@
 # PyInstaller-Bauanleitung für die Mac-App. Aufruf über packaging/build_mac.sh
 from PyInstaller.utils.hooks import collect_data_files, collect_submodules
 
-datas = [("../edlelch/web", "edlelch/web")]
+datas = [("../edlelch/web", "edlelch/web"), ("../LICENSE", "."), ("../THIRD-PARTY.md", ".")]
 datas += collect_data_files("_sounddevice_data")
 datas += collect_data_files("webview")
 hidden = (collect_submodules("waitress") + collect_submodules("flask") + collect_submodules("webview")
@@ -14,13 +14,13 @@ exe = EXE(pyz, a.scripts, [], exclude_binaries=True, name="EDL-Elch", console=Fa
           argv_emulation=False, target_arch=None)
 coll = COLLECT(exe, a.binaries, a.datas, name="EDL-Elch")
 app = BUNDLE(coll, name="EDL-Elch.app", icon=None, bundle_identifier="net.mcsteam.edlelch",
-             version="0.6.0",
+             version="0.6.1",
              info_plist={
                  "CFBundleDisplayName": "EDL-Elch",
-                 "CFBundleShortVersionString": "0.6.0",
+                 "CFBundleShortVersionString": "0.6.1",
                  "NSHighResolutionCapable": True,
                  "NSBonjourServices": ["_blackmagic._tcp"],
-                 "NSHumanReadableCopyright": "© 2026 MCS TEAM GmbH. Alle Rechte vorbehalten.",
+                 "NSHumanReadableCopyright": "© 2026 MCS TEAM GmbH. MIT-Lizenz.",
                  "LSMinimumSystemVersion": "12.0",
                  "NSMicrophoneUsageDescription":
                      "EDL-Elch liest den LTC-Timecode über den gewählten Audio-Eingang.",

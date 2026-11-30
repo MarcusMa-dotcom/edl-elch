@@ -1,28 +1,21 @@
-EDL-Elch
-Copyright © 2026 MCS TEAM GmbH. Alle Rechte vorbehalten.
+MIT License
 
-Proprietäre Software
+Copyright (c) 2026 MCS TEAM GmbH
 
-Diese Software einschließlich Quelltext, Dokumentation und Testmaterial ist Eigentum der
-MCS TEAM GmbH. Nutzung, Vervielfältigung, Veränderung und Weitergabe, ganz oder in Teilen,
-sind nur mit vorheriger schriftlicher Zustimmung der MCS TEAM GmbH erlaubt.
+Permission is hereby granted, free of charge, to any person obtaining a copy
+of this software and associated documentation files (the "Software"), to deal
+in the Software without restriction, including without limitation the rights
+to use, copy, modify, merge, publish, distribute, sublicense, and/or sell
+copies of the Software, and to permit persons to whom the Software is
+furnished to do so, subject to the following conditions:
 
-Die Software wird ohne Gewähr bereitgestellt, soweit dies gesetzlich zulässig ist.
+The above copyright notice and this permission notice shall be included in all
+copies or substantial portions of the Software.
 
-Software Dritter
-
-EDL-Elch verwendet Bibliotheken Dritter. Sie stehen unter ihren eigenen Lizenzen und sind
-von dieser Lizenz nicht erfasst:
-
-  Flask, Werkzeug, Jinja, MarkupSafe, itsdangerous, click, blinker   BSD-3-Clause / MIT
-  Waitress                                                           ZPL 2.1
-  NumPy                                                              BSD-3-Clause
-  sounddevice, PortAudio                                             MIT
-  pywebview                                                          BSD-3-Clause
-  pyserial                                                           BSD-3-Clause
-  tallytapir                                                         MIT
-  bmdwire (atemwire)                                                 LGPL-3.0
-  zeroconf (Bonjour-Suche)                                           LGPL-2.1-or-later
-
-Hinweis zu bmdwire und zeroconf: Die LGPL verlangt unter anderem, dass die Bibliothek austauschbar bleibt
-und ihr Lizenztext mitgeliefert wird. In der Mac-App liegt sie als eigenes Python-Paket vor.
+THE SOFTWARE IS PROVIDED "AS IS", WITHOUT WARRANTY OF ANY KIND, EXPRESS OR
+IMPLIED, INCLUDING BUT NOT LIMITED TO THE WARRANTIES OF MERCHANTABILITY,
+FITNESS FOR A PARTICULAR PURPOSE AND NONINFRINGEMENT. IN NO EVENT SHALL THE
+AUTHORS OR COPYRIGHT HOLDERS BE LIABLE FOR ANY CLAIM, DAMAGES OR OTHER
+LIABILITY, WHETHER IN AN ACTION OF CONTRACT, TORT OR OTHERWISE, ARISING FROM,
+OUT OF OR IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN THE
+SOFTWARE.

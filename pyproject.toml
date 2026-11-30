@@ -4,8 +4,8 @@ build-backend = "setuptools.build_meta"
 
 [project]
 name = "edlelch"
-version = "0.6.0"
-license = {text = "Proprietary"}
+version = "0.6.1"
+license = {text = "MIT"}
 authors = [{name = "MCS TEAM GmbH"}]
 description = "Schnitte und Marker einer Live-Produktion gegen LTC protokollieren und als EDL/XML ausgeben"
 requires-python = ">=3.10"
